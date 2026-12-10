@@ -12,6 +12,7 @@ This is the Phase 0 web MVP from the strategy and roadmap.
 | Rewards | `/rewards` | Streak freeze forgives one missed day a week. Fitu the mascot coaches on Today with lines that follow progress and time of day. Family level (Beginner to Grandmaster), 13 badges, leaderboard, next milestone per member. XP and badges are derived from the log, so they cannot drift. |
 | Weekly report | `/report` | Each member's week vs the last: tasks done, active days, water, XP, best habit and next focus. Shares to WhatsApp with names and percentages only. |
 | Join and backup | `/join`, Family screen | "Send to another phone" makes a link with the profiles in the URL fragment (never sent to the server); `/join` previews and adds them. Full JSON backup and restore for changing phones. |
+| Account and cloud backup | `/account` | Google sign-in (Neon Auth). The family syncs to a Postgres row per user: the phone sends its copy, the server merges (members by id, highest tick per task, newest profile edits, deleted members stay deleted) and returns the result. Sign out keeps data on the phone; "Delete my cloud data" removes the row. |
 | Reminders | `/reminders` | Editable daily reminders. Notifications while the app is open, plus Google Calendar links and an .ics export for alarms that always ring. Server push is planned with accounts. |
 | 16 calculators | `/tools`, `/tools/[slug]` | BMI (Indian cut-offs), calorie/TDEE, BMR, ideal weight, body fat, waist-to-hip, water, protein, macros, calories burned, steps to km, heart-rate zones, period/ovulation, due date, pregnancy weight gain, sleep cycle. Height in cm or ft/in. FAQ structured data on every page. |
 | Indian food calories | `/calories`, `/calories/[slug]` | 77 foods with English + Hindi names, per serving and per 100 g, veg/egg/non-veg markers, search in English or Hindi. |
@@ -60,3 +61,17 @@ Set `NEXT_PUBLIC_SITE_URL` (for example `https://fitly.in`) in production so can
 - [ ] Accounts and cloud sync for the tracker (needs DPDP consent flow)
 - [ ] Push notification reminders (water, sleep) — needs a small backend for Web Push
 - [ ] Publish the PWA to Google Play as a Trusted Web Activity (Bubblewrap), then decide whether a native app is still needed
+
+
+## Environment (production)
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon Postgres (project `fitly`), table `family_data(user_id, data jsonb, updated_at, created_at)` |
+| `NEON_AUTH_BASE_URL` | Neon Auth URL for the branch; production origin is a trusted domain |
+| `NEON_AUTH_COOKIE_SECRET` | 32+ characters, signs session cookies |
+
+Without these the app still works fully offline; `/account` shows that sign-in is being set up.
+Google sign-in currently uses Neon's shared Google keys (consent screen shows Neon). Before a public launch,
+create a Google OAuth client and add it in Neon Console → Auth → OAuth providers, with redirect URI
+`{NEON_AUTH_BASE_URL}/callback/google`.

@@ -9,6 +9,8 @@ import {
 } from "@/lib/family";
 import { fx, getFamily, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
+import { useSync } from "@/lib/sync";
+import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
 import MemberForm from "./MemberForm";
@@ -123,10 +125,8 @@ export default function FamilyApp() {
           </div>
         </section>
       )}
+      <CloudCard count={s.members.length} />
       {s.members.length > 0 && <MovePanel />}
-      <p className="muted small privacy-note">
-        <Icon3D name="shield" size={18} /> Profiles are stored only on this phone. Clearing browser data or uninstalling deletes them.
-      </p>
     </div>
   );
 }
@@ -305,7 +305,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
               const weights2 = { ...st2.weights };
               delete weights2[m.id];
               const members = st2.members.filter((x) => x.id !== m.id);
-              return { ...st2, members, logs, weights: weights2, activeId: st2.activeId === m.id ? members[0]?.id ?? null : st2.activeId, reminders: st2.reminders.map((r) => (r.memberId === m.id ? { ...r, memberId: null } : r)) };
+              return { ...st2, members, logs, weights: weights2, removed: [...(st2.removed ?? []), m.id], activeId: st2.activeId === m.id ? members[0]?.id ?? null : st2.activeId, reminders: st2.reminders.map((r) => (r.memberId === m.id ? { ...r, memberId: null } : r)) };
             });
             onDeleted();
           }}
@@ -451,5 +451,38 @@ function MovePanel() {
       {msg && <p className="notice">{msg}</p>}
       <p className="muted small">The family link carries profiles only (names, ages, height, weight, goals, conditions), not check-ins. Send it only to family.</p>
     </section>
+  );
+}
+
+function CloudCard({ count }: { count: number }) {
+  const sync = useSync();
+  if (sync.phase === "loading") return null;
+  if (sync.phase === "unavailable")
+    return (
+      <p className="muted small privacy-note">
+        <Icon3D name="shield" size={18} /> Profiles are stored only on this phone. Clearing browser data or uninstalling deletes them.
+      </p>
+    );
+  if (sync.user)
+    return (
+      <Link href="/account" className="card cloud-card on">
+        <Icon3D name="shield" size={34} />
+        <span>
+          <b>{sync.phase === "error" ? "Not synced yet" : "Backed up to your Google account"}</b>
+          <span className="muted small">{sync.user.email}. Sign in on any phone to see the same family.</span>
+        </span>
+      </Link>
+    );
+  return (
+    <div className="card cloud-card">
+      <Icon3D name="shield" size={34} />
+      <span>
+        <b>{count ? "Back up your family" : "Already use Fitly on another phone?"}</b>
+        <span className="muted small">
+          {count ? "Right now profiles live only on this phone. Sign in to keep them safe and use them on every phone." : "Sign in with the same Google account to bring your family here."}
+        </span>
+        <GoogleButton next="/account?signedin=1" label="Sign in with Google" />
+      </span>
+    </div>
   );
 }

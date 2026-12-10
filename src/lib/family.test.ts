@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as f from "./family";
+import { blankMember, defaultFamily, mergeFamily, sameFamily, type FamilyState } from "./family";
+
 import { addDays } from "./calculators";
 
 const today = "2026-12-10";
@@ -217,5 +219,49 @@ describe("sharing profiles", () => {
     expect(f.mergeMembers(once.state, back).added).toBe(0);
     expect(f.decodeMembers("garbage")).toBeNull();
     expect(f.decodeMembers(f.SHARE_PREFIX + "!!!")).toBeNull();
+  });
+});
+
+describe("mergeFamily (cloud sync)", () => {
+  const mk = (name: string, rel: Parameters<typeof blankMember>[0] = "self") => ({ ...blankMember(rel, "2026-12-10"), name });
+  it("unites members and keeps the higher tick count per task", () => {
+    const a = mk("Asha");
+    const b = mk("Ravi", "spouse");
+    const local = { ...defaultFamily(), members: [a], activeId: a.id, logs: { "2026-12-10": { [a.id]: { water: 5, steps: 1 } } }, savedAt: "2026-12-10T10:00:00Z" };
+    const remote: FamilyState = { ...defaultFamily(), members: [a, b], activeId: b.id, logs: { "2026-12-10": { [a.id]: { water: 3, fruitveg: 1 }, [b.id]: { water: 2 } } }, savedAt: "2026-12-10T09:00:00Z" };
+    const m = mergeFamily(local, remote);
+    expect(m.members.map((x) => x.name)).toEqual(["Asha", "Ravi"]);
+    expect(m.logs["2026-12-10"][a.id]).toEqual({ water: 5, steps: 1, fruitveg: 1 });
+    expect(m.logs["2026-12-10"][b.id]).toEqual({ water: 2 });
+    expect(m.activeId).toBe(a.id);
+    expect(m.savedAt).toBe("2026-12-10T10:00:00Z");
+  });
+  it("takes profile edits and reminders from the newer copy", () => {
+    const a = mk("Asha");
+    const older = { ...defaultFamily(), members: [{ ...a, weightKg: 70 }], savedAt: "2026-12-01T00:00:00Z" };
+    const newerCopy = { ...defaultFamily(), members: [{ ...a, weightKg: 66 }], reminders: [], savedAt: "2026-12-09T00:00:00Z" };
+    const m = mergeFamily(older, newerCopy);
+    expect(m.members[0].weightKg).toBe(66);
+    expect(m.reminders).toEqual([]);
+  });
+  it("never brings back a deleted member", () => {
+    const a = mk("Asha");
+    const b = mk("Ravi", "spouse");
+    const local = { ...defaultFamily(), members: [a], removed: [b.id], savedAt: "2026-12-10T00:00:00Z" };
+    const remote = { ...defaultFamily(), members: [a, b], logs: { "2026-12-09": { [b.id]: { water: 4 } } }, weights: { [b.id]: [{ date: "2026-12-09", kg: 70 }] }, savedAt: "2026-12-09T00:00:00Z" };
+    const m = mergeFamily(local, remote);
+    expect(m.members.map((x) => x.id)).toEqual([a.id]);
+    expect(m.logs["2026-12-09"]?.[b.id]).toBeUndefined();
+    expect(m.weights[b.id]).toBeUndefined();
+    expect(m.removed).toEqual([b.id]);
+  });
+  it("unites weigh-ins by date and is stable when merged again", () => {
+    const a = mk("Asha");
+    const local = { ...defaultFamily(), members: [a], weights: { [a.id]: [{ date: "2026-12-01", kg: 70 }, { date: "2026-12-08", kg: 69 }] }, savedAt: "2026-12-10T00:00:00Z" };
+    const remote = { ...defaultFamily(), members: [a], weights: { [a.id]: [{ date: "2026-12-05", kg: 69.5 }, { date: "2026-12-08", kg: 68 }] }, savedAt: "2026-12-02T00:00:00Z" };
+    const m = mergeFamily(local, remote);
+    expect(m.weights[a.id]).toEqual([{ date: "2026-12-01", kg: 70 }, { date: "2026-12-05", kg: 69.5 }, { date: "2026-12-08", kg: 69 }]);
+    expect(sameFamily(mergeFamily(m, remote), m)).toBe(true);
+    expect(sameFamily(mergeFamily(remote, m), m)).toBe(true);
   });
 });

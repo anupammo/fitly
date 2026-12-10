@@ -186,7 +186,7 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
             <label className="check consent">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>
-                I agree to save this health information on this phone only. Nothing is uploaded; I can delete it any time.
+                I agree to save this health information on this phone. It is uploaded only if I sign in to back up my family, and I can delete it any time.
                 {stageOf(age) !== "adult" && stageOf(age) !== "senior" ? " I am this child's parent or guardian." : ""}
               </span>
             </label>

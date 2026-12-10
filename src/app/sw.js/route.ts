@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12);
 
 // Pages available offline from the first visit. Food and blog pages are cached as people open them.
-const PRECACHE_PAGES = ["/", "/offline", "/today", "/family", "/rewards", "/reminders", "/report", "/join", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
+const PRECACHE_PAGES = ["/", "/offline", "/today", "/family", "/rewards", "/reminders", "/report", "/join", "/account", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
 const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg"];
 
 function serviceWorker(version: string, pages: string[], files: string[]) {
@@ -134,6 +134,8 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
     // and Next.js falls back to a full page load, which the navigation handler below serves from cache.
     if (request.headers.get("RSC") || url.searchParams.has("_rsc")) return;
     if (url.pathname === "/sw.js") return;
+    // Sign-in, session and sync calls must always reach the server and never be cached.
+    if (url.pathname.startsWith("/api/")) return;
 
     if (request.mode === "navigate") return event.respondWith(networkFirstPage(request));
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/screenshots/"))

@@ -33,7 +33,17 @@ function subscribe(fn: () => void) {
 }
 
 export function updateFamily(fn: (s: FamilyState) => FamilyState) {
-  cache = fn(read());
+  cache = { ...fn(read()), savedAt: new Date().toISOString() };
+  write();
+}
+
+/** Replace the stored family as-is (keeps its savedAt). Used after a cloud sync. */
+export function replaceFamily(next: FamilyState) {
+  cache = next;
+  write();
+}
+
+function write() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
   } catch {

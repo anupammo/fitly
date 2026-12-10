@@ -66,6 +66,10 @@ export type FamilyState = {
   logs: Record<string, DayLog>;
   weights: Record<string, WeightEntry[]>;
   reminders: Reminder[];
+  /** When this copy was last changed (ISO time). Used to pick the newer side when syncing. */
+  savedAt?: string;
+  /** Ids of deleted members, so a sync never brings them back. */
+  removed?: string[];
 };
 
 export const STORAGE_KEY = "fitly:family:v1";
@@ -834,4 +838,59 @@ export function mergeMembers(s: FamilyState, incoming: Member[]): { state: Famil
   const have = new Set(s.members.map((m) => m.id));
   const fresh = incoming.filter((m) => !have.has(m.id)).slice(0, Math.max(0, MAX_MEMBERS - s.members.length));
   return { state: { ...s, members: [...s.members, ...fresh], activeId: s.activeId ?? fresh[0]?.id ?? null }, added: fresh.length };
+}
+
+
+// ---------- Cloud sync ----------
+
+const newer = (a: FamilyState, b: FamilyState) => ((a.savedAt ?? "") >= (b.savedAt ?? "") ? a : b);
+
+/**
+ * Merge two copies of the family (this phone and the cloud, or two phones). Nothing logged on
+ * either side is lost: members are united by id, each day's ticks keep the higher count, and
+ * weights are united by date. Where both sides changed the same profile, reminder list or
+ * weigh-in, the copy saved most recently wins. Deleted members stay deleted.
+ */
+export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyState {
+  const win = newer(local, remote);
+  const lose = win === local ? remote : local;
+  const removed = [...new Set([...(local.removed ?? []), ...(remote.removed ?? [])])];
+  const gone = new Set(removed);
+
+  const members: Member[] = [];
+  const seen = new Set<string>();
+  for (const m of [...win.members, ...lose.members]) {
+    if (seen.has(m.id) || gone.has(m.id)) continue;
+    seen.add(m.id);
+    members.push(m);
+  }
+  members.splice(MAX_MEMBERS);
+  const keep = new Set(members.map((m) => m.id));
+
+  const logs: Record<string, DayLog> = {};
+  for (const src of [local.logs, remote.logs])
+    for (const [date, day] of Object.entries(src ?? {}))
+      for (const [mid, tasks] of Object.entries(day ?? {})) {
+        if (!keep.has(mid)) continue;
+        const out = ((logs[date] ??= {})[mid] ??= {});
+        for (const [task, v] of Object.entries(tasks ?? {})) if (typeof v === "number") out[task] = Math.max(out[task] ?? 0, v);
+      }
+
+  const weights: Record<string, WeightEntry[]> = {};
+  for (const mid of keep) {
+    const byDate = new Map<string, WeightEntry>();
+    for (const e of lose.weights?.[mid] ?? []) byDate.set(e.date, e);
+    for (const e of win.weights?.[mid] ?? []) byDate.set(e.date, e);
+    if (byDate.size) weights[mid] = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  const activeId = local.activeId && keep.has(local.activeId) ? local.activeId : members[0]?.id ?? null;
+  const reminders = win.reminders.map((r) => (r.memberId && !keep.has(r.memberId) ? { ...r, memberId: null } : r));
+  return { version: 1, members, activeId, logs, weights, reminders, savedAt: win.savedAt, removed };
+}
+
+/** True when two copies hold the same data (ignoring which member is open on this phone). */
+export function sameFamily(a: FamilyState, b: FamilyState): boolean {
+  const strip = (s: FamilyState) => JSON.stringify({ ...s, activeId: null, savedAt: null });
+  return strip(a) === strip(b);
 }

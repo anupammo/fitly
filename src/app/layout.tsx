@@ -6,6 +6,7 @@ import HeaderInstall from "@/components/HeaderInstall";
 import TabBar from "@/components/app/TabBar";
 import Celebrations from "@/components/app/Celebrations";
 import ReminderAgent from "@/components/app/ReminderAgent";
+import SyncAgent from "@/components/app/SyncAgent";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/tracker">Food and water tracker</Link>
               <Link href="/calories">Indian food calories</Link>
               <Link href="/blog">Blog</Link>
+              <Link href="/account">Account and backup</Link>
               <Link href="/install">Install the app</Link>
               <Link href="/about">About &amp; disclaimer</Link>
             </nav>
@@ -83,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TabBar />
         <Celebrations />
         <ReminderAgent />
+        <SyncAgent />
         <PwaManager />
       </body>
     </html>
