@@ -170,3 +170,52 @@ describe("storage", () => {
     expect(f.parseFamily(null).reminders.length).toBeGreaterThan(0);
   });
 });
+
+describe("streak freeze", () => {
+  it("forgives one missed day a week, not two in a row", () => {
+    const on = (days: number[]) => new Set(days.map((d) => addDays(today, -d)));
+    let active = on([0, 1, 3, 4, 5]); // missed 2 days ago
+    expect(f.streakInfo((d) => active.has(d), today)).toEqual({ days: 5, frozen: [addDays(today, -2)] });
+    active = on([0, 2, 4, 5]); // two separate misses within a week: only the first is forgiven
+    expect(f.currentStreak((d) => active.has(d), today)).toBe(2);
+    active = on([0, 3, 4]); // two missed days in a row break the streak
+    expect(f.currentStreak((d) => active.has(d), today)).toBe(1);
+    active = on([2, 3]); // missed yesterday, today not done yet: still alive
+    expect(f.currentStreak((d) => active.has(d), today)).toBe(2);
+  });
+});
+
+describe("weekly report and coach", () => {
+  it("summarises each member's week", () => {
+    const s = f.defaultFamily();
+    const m = adult({ createdAt: addDays(today, -20) });
+    s.members = [m];
+    for (let i = 0; i < 4; i++) doAll(s, m, addDays(today, -i));
+    const r = f.weeklyReport(s, today);
+    expect(r.members[0].activeDays).toBe(4);
+    expect(r.members[0].pct).toBeCloseTo(4 / 7);
+    expect(r.members[0].prevPct).toBe(0);
+    expect(f.reportText(r, "https://x.test")).toContain("Asha: 57%");
+  });
+  it("coach line reacts to progress and time", () => {
+    const m = adult();
+    expect(f.coachLine(m, 1, 0, 10, 0).mood).toBe("proud");
+    expect(f.coachLine(m, 0.2, 5, 20, 3).mood).toBe("worried");
+    expect(f.coachLine(m, 0, 0, 8, 10).text).toMatch(/Good morning/);
+  });
+});
+
+describe("sharing profiles", () => {
+  it("round-trips through a link and merges without duplicates", () => {
+    const a = adult();
+    const code = f.encodeMembers([{ ...a, name: "आशा" }]);
+    const back = f.decodeMembers(code)!;
+    expect(back[0].name).toBe("आशा");
+    const s = f.defaultFamily();
+    const once = f.mergeMembers(s, back);
+    expect(once.added).toBe(1);
+    expect(f.mergeMembers(once.state, back).added).toBe(0);
+    expect(f.decodeMembers("garbage")).toBeNull();
+    expect(f.decodeMembers(f.SHARE_PREFIX + "!!!")).toBeNull();
+  });
+});

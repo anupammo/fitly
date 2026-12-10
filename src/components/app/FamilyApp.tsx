@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  analyze, blankMember, currentWeight, levelFor, localIso, MAX_MEMBERS, memberStats, memberXp, milestones, RELATIONS, scoreLabel,
+  analyze, blankMember, encodeMembers, parseFamily, currentWeight, levelFor, localIso, MAX_MEMBERS, memberStats, memberXp, milestones, RELATIONS, scoreLabel,
   type Member, type Relation,
 } from "@/lib/family";
-import { fx, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
+import { fx, getFamily, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
@@ -123,6 +123,7 @@ export default function FamilyApp() {
           </div>
         </section>
       )}
+      {s.members.length > 0 && <MovePanel />}
       <p className="muted small privacy-note">
         <Icon3D name="shield" size={18} /> Profiles are stored only on this phone. Clearing browser data or uninstalling deletes them.
       </p>
@@ -382,5 +383,73 @@ function WeightChart({ start, entries, range }: { start: { date: string; kg: num
         {last.date}
       </text>
     </svg>
+  );
+}
+
+function MovePanel() {
+  const [msg, setMsg] = useState<string | null>(null);
+  const sendLink = async () => {
+    const url = `${window.location.origin}/join#f=${encodeMembers(getFamily().members)}`;
+    const text = `Join our family on Fitly. Open this link on your phone to add our profiles:\n${url}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Join our family on Fitly", text });
+        return;
+      }
+    } catch {
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+  const download = () => {
+    const blob = new Blob([JSON.stringify(getFamily(), null, 1)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `fitly-family-backup-${localIso()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setMsg("Backup saved to your downloads.");
+  };
+  const restore = async (file: File) => {
+    const next = parseFamily(await file.text());
+    if (!next.members.length) {
+      setMsg("That file is not a Fitly backup.");
+      return;
+    }
+    if (!window.confirm(`Replace everything on this phone with the backup (${next.members.length} profiles)?`)) return;
+    updateFamily(() => next);
+    setMsg(`Restored ${next.members.length} profiles with all check-ins and rewards.`);
+  };
+  return (
+    <section className="move-panel">
+      <h2>Share and back up</h2>
+      <div className="quick-grid">
+        <button className="quick" onClick={sendLink}>
+          <Icon3D name="family" size={36} />
+          <span>
+            <b>Send to another phone</b>
+            <small>Spouse or parents get the same profiles</small>
+          </span>
+        </button>
+        <button className="quick" onClick={download}>
+          <Icon3D name="shield" size={36} />
+          <span>
+            <b>Download backup</b>
+            <small>Everything, including rewards</small>
+          </span>
+        </button>
+        <label className="quick">
+          <Icon3D name="calendar" size={36} />
+          <span>
+            <b>Restore a backup</b>
+            <small>When you change phones</small>
+          </span>
+          <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} />
+        </label>
+      </div>
+      {msg && <p className="notice">{msg}</p>}
+      <p className="muted small">The family link carries profiles only (names, ages, height, weight, goals, conditions), not check-ins. Send it only to family.</p>
+    </section>
   );
 }

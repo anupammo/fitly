@@ -279,16 +279,30 @@ export const isActiveDay = (m: Member, log: DayLog | undefined, dateIso: string)
   return p.total > 0 && p.done >= activeThreshold(p.total);
 };
 
-/** Consecutive active days ending today, or yesterday so a streak survives until the user checks in today. */
-export function currentStreak(test: (iso: string) => boolean, todayIso: string): number {
+/**
+ * Consecutive active days ending today, or yesterday so a streak survives until the user checks in today.
+ * Streak freeze: one missed day in any 7 days is forgiven, as long as the days on both sides were active.
+ * Frozen days keep the streak alive but do not add to its length.
+ */
+export function streakInfo(test: (iso: string) => boolean, todayIso: string): { days: number; frozen: string[] } {
   let cursor = test(todayIso) ? todayIso : c.addDays(todayIso, -1);
   let n = 0;
-  while (test(cursor) && n < 3660) {
-    n++;
+  const frozen: string[] = [];
+  for (let guard = 0; guard < 3660; guard++) {
+    if (test(cursor)) {
+      n++;
+    } else {
+      const before = c.addDays(cursor, -1);
+      const recentFreeze = frozen.some((f) => c.daysBetween(cursor, f) < 7);
+      if (recentFreeze || !test(before)) break;
+      frozen.push(cursor);
+    }
     cursor = c.addDays(cursor, -1);
   }
-  return n;
+  return { days: n, frozen };
 }
+
+export const currentStreak = (test: (iso: string) => boolean, todayIso: string) => streakInfo(test, todayIso).days;
 
 export function bestStreak(test: (iso: string) => boolean, dates: string[]): number {
   const sorted = [...new Set(dates)].sort();
@@ -340,13 +354,15 @@ export function memberStats(s: FamilyState, m: Member, todayIso: string) {
     if (w && isDone(w, p.values.water)) waterDays++;
     xp += dayXp(m, s.logs[d], d);
   }
+  const info = streakInfo(active, todayIso);
   return {
     tasksDone,
     perfectDays,
     waterDays,
     activeDays: dates.filter(active).length,
-    streak: currentStreak(active, todayIso),
-    best: bestStreak(active, dates),
+    streak: info.days,
+    frozen: info.frozen,
+    best: Math.max(bestStreak(active, dates), info.days),
     taskXp: xp,
   };
 }
@@ -408,7 +424,8 @@ export function familyStats(s: FamilyState, todayIso: string) {
   const familyPerfect = dates.filter((d) => familyDay(s, d).allPerfect).length;
   const memberXps = s.members.map((m) => memberXp(s, m, todayIso));
   const xp = memberXps.reduce((a, b) => a + b, 0) + (s.members.length > 1 ? familyPerfect * FAMILY_DAY_BONUS : 0);
-  return { xp, familyPerfect, streak: currentStreak(allActive, todayIso), best: bestStreak(allActive, dates), memberXps };
+  const streak = currentStreak(allActive, todayIso);
+  return { xp, familyPerfect, streak, best: Math.max(streak, bestStreak(allActive, dates)), memberXps };
 }
 
 export type Badge = { id: string; title: string; detail: string; icon: IconName; earned: boolean; progress: number };
@@ -695,4 +712,126 @@ export function nextReminder(reminders: Reminder[], now: Date): Reminder | null 
   if (later.length) return later[0].r;
   const first = on.sort((a, b) => a.at - b.at)[0];
   return first ? first.r : null;
+}
+
+// ---------- Weekly report ----------
+
+export type MemberWeek = {
+  m: Member;
+  pct: number; // share of tasks done this week
+  prevPct: number; // the week before
+  activeDays: number;
+  waterAvg: number;
+  waterTarget: number;
+  xp: number;
+  best: { title: string; rate: number } | null;
+  weakest: { title: string; rate: number } | null;
+};
+
+function weekOf(s: FamilyState, m: Member, endIso: string) {
+  let done = 0;
+  let total = 0;
+  let activeDays = 0;
+  let water = 0;
+  let xp = 0;
+  const perTask = new Map<string, { title: string; done: number; days: number }>();
+  for (let i = 0; i < 7; i++) {
+    const d = c.addDays(endIso, -i);
+    if (d < m.createdAt) continue;
+    const p = dayProgress(m, s.logs[d], d);
+    done += p.done;
+    total += p.total;
+    if (isActiveDay(m, s.logs[d], d)) activeDays++;
+    water += p.values.water ?? 0;
+    xp += dayXp(m, s.logs[d], d);
+    for (const t of p.tasks) {
+      const e = perTask.get(t.id) ?? { title: t.title, done: 0, days: 0 };
+      e.days++;
+      if (isDone(t, p.values[t.id])) e.done++;
+      perTask.set(t.id, e);
+    }
+  }
+  const rates = [...perTask.values()].filter((e) => e.days > 0).map((e) => ({ title: e.title, rate: e.done / e.days }));
+  rates.sort((a, b) => b.rate - a.rate);
+  const days = Math.max(1, Math.min(7, c.daysBetween(m.createdAt, endIso) + 1));
+  return { pct: total ? done / total : 0, activeDays, waterAvg: water / days, xp, rates };
+}
+
+export function weeklyReport(s: FamilyState, todayIso: string) {
+  const members: MemberWeek[] = s.members.map((m) => {
+    const w = weekOf(s, m, todayIso);
+    const prev = weekOf(s, m, c.addDays(todayIso, -7));
+    const best = w.rates[0] && w.rates[0].rate > 0 ? w.rates[0] : null;
+    const weakest = w.rates.length > 1 && w.rates[w.rates.length - 1].rate < 1 ? w.rates[w.rates.length - 1] : null;
+    return { m, pct: w.pct, prevPct: prev.pct, activeDays: w.activeDays, waterAvg: Math.round(w.waterAvg * 10) / 10, waterTarget: targets(m, todayIso).water, xp: w.xp, best, weakest };
+  });
+  const xp = members.reduce((a, x) => a + x.xp, 0);
+  const pct = members.length ? members.reduce((a, x) => a + x.pct, 0) / members.length : 0;
+  const star = [...members].sort((a, b) => b.pct - a.pct || b.xp - a.xp)[0] ?? null;
+  return { from: c.addDays(todayIso, -6), to: todayIso, members, xp, pct, star };
+}
+
+export function reportText(r: ReturnType<typeof weeklyReport>, url: string): string {
+  const lines = [`Our Fitly family week (${r.from} to ${r.to})`, `Family score: ${Math.round(r.pct * 100)}% of daily tasks · ${r.xp} XP`];
+  if (r.star && r.members.length > 1) lines.push(`Star of the week: ${r.star.m.name}`);
+  for (const x of r.members) lines.push(`${x.m.name}: ${Math.round(x.pct * 100)}% · active ${x.activeDays}/7 days${x.best ? ` · best at "${x.best.title}"` : ""}`);
+  lines.push(`Make your family's plan free: ${url}`);
+  return lines.join("\n");
+}
+
+// ---------- Coach (the mascot's line) ----------
+
+export type Mood = "wave" | "cheer" | "proud" | "sleepy" | "worried";
+
+export function coachLine(m: Member, pct: number, streak: number, hour: number, waterLeft: number): { mood: Mood; text: string } {
+  if (pct >= 1) return { mood: "proud", text: `Perfect day, ${m.name}! Every task done. See you tomorrow.` };
+  if (hour >= 22) return { mood: "sleepy", text: pct > 0 ? "Great effort today. Tick what you finished, then off to bed!" : "Quick: tick anything you did today before bed." };
+  if (hour >= 19 && streak >= 3 && pct < 0.4) return { mood: "worried", text: `Your ${streak}-day streak needs 3 tasks today. You can do it!` };
+  if (pct >= 0.5) return { mood: "cheer", text: waterLeft > 0 ? `Halfway there! ${waterLeft} more glass${waterLeft === 1 ? "" : "es"} of water to go.` : "More than halfway. Keep going!" };
+  if (pct > 0) return { mood: "cheer", text: "Nice start! Every tick earns XP." };
+  if (hour < 12) return { mood: "wave", text: `Good morning, ${m.name}! Start with a glass of water.` };
+  return { mood: "wave", text: "Let's tick off the first task. A glass of water counts!" };
+}
+
+// ---------- Moving profiles between phones ----------
+
+export const SHARE_PREFIX = "fitly1.";
+
+function toBase64Url(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(code: string): string {
+  const b64 = code.replaceAll("-", "+").replaceAll("_", "/");
+  const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+  return new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)));
+}
+
+/** Profiles only (no check-ins), for the link that copies a family onto another phone. */
+export function encodeMembers(members: Member[]): string {
+  return SHARE_PREFIX + toBase64Url(JSON.stringify(members));
+}
+
+export function decodeMembers(code: string): Member[] | null {
+  try {
+    if (!code.startsWith(SHARE_PREFIX)) return null;
+    const list = JSON.parse(fromBase64Url(code.slice(SHARE_PREFIX.length)));
+    if (!Array.isArray(list)) return null;
+    const ok = list.filter(
+      (x) => x && typeof x.id === "string" && typeof x.name === "string" && typeof x.birthYear === "number" && typeof x.heightCm === "number" && typeof x.weightKg === "number" && x.relation in RELATIONS,
+    );
+    return ok.slice(0, MAX_MEMBERS).map((x) => ({ ...blankMember(x.relation, x.createdAt ?? "2026-01-01"), ...x, conditions: Array.isArray(x.conditions) ? x.conditions.filter((k: string) => k in CONDITIONS) : [] }));
+  } catch {
+    return null;
+  }
+}
+
+/** Adds profiles that are not on this phone yet (matched by id). Returns the new state and how many were added. */
+export function mergeMembers(s: FamilyState, incoming: Member[]): { state: FamilyState; added: number } {
+  const have = new Set(s.members.map((m) => m.id));
+  const fresh = incoming.filter((m) => !have.has(m.id)).slice(0, Math.max(0, MAX_MEMBERS - s.members.length));
+  return { state: { ...s, members: [...s.members, ...fresh], activeId: s.activeId ?? fresh[0]?.id ?? null }, added: fresh.length };
 }

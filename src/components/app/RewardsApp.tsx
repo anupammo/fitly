@@ -103,6 +103,16 @@ export default function RewardsApp() {
         </section>
       )}
 
+      {s.members.length > 0 && (
+        <Link href="/report" className="quick report-link">
+          <Icon3D name="calendar" size={36} />
+          <span>
+            <b>This week&apos;s family report</b>
+            <small>See progress and share it on WhatsApp</small>
+          </span>
+        </Link>
+      )}
+
       <section className="section-tight how-xp">
         <h2>How to earn XP</h2>
         <ul>

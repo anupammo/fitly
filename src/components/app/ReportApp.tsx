@@ -1,0 +1,132 @@
+"use client";
+// Weekly family report: a card per member with this week vs last week, shareable on WhatsApp.
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { localIso, reportText, weeklyReport } from "@/lib/family";
+import { useFamily, useHydrated } from "@/lib/useFamily";
+import { SITE } from "@/lib/site";
+import Icon3D from "@/components/Icon3D";
+import Avatar from "./Avatar";
+import Mascot from "./Mascot";
+
+const fmt = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+export default function ReportApp() {
+  const hydrated = useHydrated();
+  const s = useFamily();
+  const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
+  const [copied, setCopied] = useState(false);
+  if (!hydrated) return <div className="skeleton" aria-busy="true" />;
+  if (!s.members.length)
+    return (
+      <p className="notice">
+        Create a profile on the <Link href="/today">Today</Link> screen first. Your weekly report appears here.
+      </p>
+    );
+
+  const year = Number(today.slice(0, 4));
+  const r = weeklyReport(s, today);
+  const text = reportText(r, `${SITE.url}/?ref=report`);
+  const pct = Math.round(r.pct * 100);
+
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Our Fitly week", text });
+        return;
+      }
+    } catch {
+      return; // the user closed the share sheet
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+
+  return (
+    <div className="report-week">
+      <section className="week-hero">
+        <Mascot mood={pct >= 70 ? "proud" : pct >= 30 ? "cheer" : "wave"} size={96} />
+        <div>
+          <p className="eyebrow">
+            Weekly report · {fmt(r.from)} to {fmt(r.to)}
+          </p>
+          <h1>{pct >= 70 ? "A brilliant week!" : pct >= 30 ? "A good week. Keep it up!" : "A fresh start this week"}</h1>
+          <div className="week-kpis">
+            <span>
+              <b>{pct}%</b> of tasks
+            </span>
+            <span>
+              <b>{r.xp.toLocaleString("en-IN")}</b> XP
+            </span>
+            {r.star && r.members.length > 1 && (
+              <span>
+                <b>{r.star.m.name}</b> star of the week
+              </span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="week-grid">
+        {r.members.map((x) => {
+          const delta = Math.round((x.pct - x.prevPct) * 100);
+          return (
+            <article key={x.m.id} className="week-card">
+              <header>
+                <Avatar member={x.m} year={year} size={44} />
+                <div>
+                  <b>{x.m.name}</b>
+                  <small className={delta > 0 ? "up" : delta < 0 ? "down" : undefined}>
+                    {Math.round(x.pct * 100)}% of tasks {delta !== 0 && x.prevPct > 0 ? `(${delta > 0 ? "+" : ""}${delta} vs last week)` : ""}
+                  </small>
+                </div>
+              </header>
+              <div className="week-days" aria-label={`Active ${x.activeDays} of 7 days`}>
+                {Array.from({ length: 7 }, (_, i) => (
+                  <i key={i} className={i < x.activeDays ? "on" : undefined} />
+                ))}
+                <span>{x.activeDays}/7 active days</span>
+              </div>
+              <ul>
+                <li>
+                  <Icon3D name="water" size={22} /> {x.waterAvg} of {x.waterTarget} glasses a day
+                </li>
+                <li>
+                  <Icon3D name="coin" size={22} /> {x.xp} XP this week
+                </li>
+                {x.best && (
+                  <li>
+                    <Icon3D name="star" size={22} /> Best: {x.best.title} ({Math.round(x.best.rate * 100)}%)
+                  </li>
+                )}
+                {x.weakest && (
+                  <li>
+                    <Icon3D name="target" size={22} /> Next focus: {x.weakest.title}
+                  </li>
+                )}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="btn-row">
+        <button className="btn btn-lg whatsapp" onClick={share}>
+          Share on WhatsApp
+        </button>
+        <button
+          className="btn ghost btn-lg"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {}
+          }}
+        >
+          {copied ? "Copied!" : "Copy text"}
+        </button>
+      </div>
+      <p className="muted small">The shared text has names and percentages only, never weights or health conditions.</p>
+    </div>
+  );
+}

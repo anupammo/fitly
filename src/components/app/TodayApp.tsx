@@ -2,14 +2,16 @@
 // The daily home screen: member switcher, rings, checklist with rewards, family board.
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { addDays } from "@/lib/calculators";
 import {
-  analyze, blankMember, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
+  analyze, blankMember, coachLine, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
   type Member, type Task,
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
 import Avatar from "./Avatar";
 import Rings, { ProgressRing } from "./Rings";
+import Mascot, { CoachBubble } from "./Mascot";
 import MemberForm from "./MemberForm";
 
 function greeting(h: number) {
@@ -74,6 +76,8 @@ export default function TodayApp() {
   const move = p.tasks.find((t) => t.id === "steps" || t.id === "play");
   const next = nextReminder(s.reminders, new Date());
   const tip = scope.focus[0] ?? scope.care[0];
+  const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, water.target - (p.values.water ?? 0)));
+  const freezeUsed = stats.frozen.find((d) => d >= addDays(today, -6));
 
   const setValue = (task: Task, value: number) => {
     const before = getFamily();
@@ -151,6 +155,13 @@ export default function TodayApp() {
           </Link>
         )}
       </div>
+
+      <CoachBubble mood={coach.mood} text={coach.text} />
+      {freezeUsed && (
+        <p className="freeze-note">
+          <span aria-hidden>❄️</span> Streak freeze used on {new Date(`${freezeUsed}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long" })}. Your streak is safe; the next freeze is ready in a week.
+        </p>
+      )}
 
       <section className="hero-card">
         <Rings
@@ -311,11 +322,11 @@ export default function TodayApp() {
             <small>Calories and protein</small>
           </span>
         </Link>
-        <Link href="/tools" className="quick">
-          <Icon3D name="gauge" size={36} />
+        <Link href="/report" className="quick">
+          <Icon3D name="calendar" size={36} />
           <span>
-            <b>Health tools</b>
-            <small>BMI, calories, more</small>
+            <b>Weekly report</b>
+            <small>Share the family&apos;s week</small>
           </span>
         </Link>
       </section>
@@ -331,7 +342,9 @@ function Welcome({ onStart }: { onStart: () => void }) {
     <div className="welcome">
       <div className="welcome-art" aria-hidden>
         <div className="orb" />
-        <Icon3D name="family" size={120} className="float-a" />
+        <span className="float-a welcome-mascot">
+          <Mascot mood="wave" size={150} />
+        </span>
         <Icon3D name="water" size={56} className="float-b" />
         <Icon3D name="flame" size={52} className="float-c" />
         <Icon3D name="trophy" size={60} className="float-d" />
