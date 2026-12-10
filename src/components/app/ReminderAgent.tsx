@@ -3,7 +3,8 @@
 // Uses a system notification when allowed, otherwise an in-app toast.
 import { useEffect } from "react";
 import { dueReminders, localIso } from "@/lib/family";
-import { fx, getFamily } from "@/lib/useFamily";
+import { fx, getFamily, useFamily } from "@/lib/useFamily";
+import { syncPush } from "@/lib/pushClient";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
 
@@ -24,6 +25,14 @@ export async function notify(title: string, body: string, url = "/today", tag?: 
 }
 
 export default function ReminderAgent() {
+  const family = useFamily();
+  // Keep the server's copy of reminder times current so they arrive even when Fitly is closed.
+  const pushKey = JSON.stringify([family.reminders, family.members.map((m) => [m.id, m.name])]);
+  useEffect(() => {
+    const t = window.setTimeout(() => void syncPush(getFamily()).catch(() => {}), 2000);
+    return () => clearTimeout(t);
+  }, [pushKey]);
+
   useEffect(() => {
     const check = () => {
       const s = getFamily();

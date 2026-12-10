@@ -70,8 +70,18 @@ Set `NEXT_PUBLIC_SITE_URL` (for example `https://fitly.in`) in production so can
 | `DATABASE_URL` | Neon Postgres (project `fitly`), table `family_data(user_id, data jsonb, updated_at, created_at)` |
 | `NEON_AUTH_BASE_URL` | Neon Auth URL for the branch; production origin is a trusted domain |
 | `NEON_AUTH_COOKIE_SECRET` | 32+ characters, signs session cookies |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web push keys |
+| `PUSH_TICK_SECRET` | Shared with the Neon function `pushtick`, which POSTs to `/api/push/tick` every 15 minutes |
 
 Without these the app still works fully offline; `/account` shows that sign-in is being set up.
 Google sign-in currently uses Neon's shared Google keys (consent screen shows Neon). Before a public launch,
 create a Google OAuth client and add it in Neon Console → Auth → OAuth providers, with redirect URI
 `{NEON_AUTH_BASE_URL}/callback/google`.
+
+### Push reminders
+
+The Reminders screen subscribes the phone for web push and sends its reminder times, converted to UTC
+quarter hours, to `/api/push/subscribe` (table `push_subs`). A Neon Function `pushtick` with a schedule
+trigger (`*/15 0-18 * * *` UTC, about 05:30 to 00:15 in India) calls `/api/push/tick`, which sends what is due in that quarter hour
+and removes subscriptions the push service reports as gone. The service worker skips a push while
+Fitly is open on screen, because the app shows the reminder itself. On iPhone, push needs Fitly added to the Home Screen.

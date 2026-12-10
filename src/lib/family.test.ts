@@ -265,3 +265,33 @@ describe("mergeFamily (cloud sync)", () => {
     expect(sameFamily(mergeFamily(remote, m), m)).toBe(true);
   });
 });
+
+import { buildSchedule, currentSlot, utcSlot, validEndpoint } from "./push";
+describe("push schedule", () => {
+  it("converts India time to UTC quarter hours", () => {
+    expect(utcSlot("09:00", 330)).toBe("03:30");
+    expect(utcSlot("05:00", 330)).toBe("23:30");
+    expect(utcSlot("21:07", 330)).toBe("15:30");
+    expect(utcSlot("23:55", 0)).toBe("00:00");
+  });
+  it("finds the slot for a sender run a few seconds late or early", () => {
+    expect(currentSlot(new Date("2026-12-10T03:30:20Z"))).toBe("03:30");
+    expect(currentSlot(new Date("2026-12-10T03:44:50Z"))).toBe("03:45");
+  });
+  it("builds entries only for reminders that are on, with the member's name", () => {
+    const rs = [
+      { id: "a", time: "09:00", label: "Water", memberId: null, enabled: true },
+      { id: "b", time: "10:00", label: "Tablet", memberId: "m1", enabled: true },
+      { id: "c", time: "11:00", label: "Off", memberId: null, enabled: false },
+    ];
+    const s = buildSchedule(rs, [{ id: "m1", name: "Papa" }], 330);
+    expect(s.map((e) => [e.slot, e.body])).toEqual([["03:30", "Water"], ["04:30", "Papa: Tablet"]]);
+  });
+  it("accepts only real push services", () => {
+    expect(validEndpoint("https://fcm.googleapis.com/fcm/send/abc")).toBe(true);
+    expect(validEndpoint("https://web.push.apple.com/xyz")).toBe(true);
+    expect(validEndpoint("https://updates.push.services.mozilla.com/wpush/v2/x")).toBe(true);
+    expect(validEndpoint("https://evil.example.com/fcm.googleapis.com")).toBe(false);
+    expect(validEndpoint("http://fcm.googleapis.com/x")).toBe(false);
+  });
+});

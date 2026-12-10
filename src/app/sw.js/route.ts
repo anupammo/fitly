@@ -20,6 +20,7 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
     skipWaiting: () => Promise<void>;
     clients: { claim: () => Promise<void> };
     location: Location;
+    registration: ServiceWorkerRegistration;
   };
 
   // Cache each page plus the JS/CSS it references, so precached pages also work (hydrate) offline.
@@ -105,6 +106,29 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
   // The page asks the waiting worker to take over when the user taps "Update".
   sw.addEventListener("message", (event) => {
     if (event.data?.type === "SKIP_WAITING") sw.skipWaiting();
+  });
+
+  // A reminder pushed from the server. Skipped when Fitly is open on screen: the app shows it itself.
+  sw.addEventListener("push", (event) => {
+    let data: { title?: string; body?: string; url?: string; tag?: string } = {};
+    try {
+      data = event.data?.json() ?? {};
+    } catch {
+      data = { body: event.data?.text() };
+    }
+    event.waitUntil(
+      (async () => {
+        const all = await (sw.clients as unknown as { matchAll: (o: object) => Promise<any[]> }).matchAll({ type: "window", includeUncontrolled: true });
+        if (all.some((c) => c.visibilityState === "visible" && c.focused)) return;
+        await sw.registration.showNotification(data.title ?? "Fitly reminder", {
+          body: data.body ?? "Time for a quick health check-in.",
+          icon: "/icons/icon-192.png",
+          badge: "/icons/favicon-32.png",
+          tag: data.tag,
+          data: { url: data.url ?? "/today" },
+        });
+      })(),
+    );
   });
 
   // Tapping a reminder focuses an open Fitly window, or opens one.

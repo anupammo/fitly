@@ -6,6 +6,7 @@ import { updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import { SITE } from "@/lib/site";
 import Icon3D from "@/components/Icon3D";
 import { notify } from "./ReminderAgent";
+import { disablePush, enablePush, pushSupported, pushWanted } from "@/lib/pushClient";
 
 type Perm = "default" | "granted" | "denied" | "unsupported";
 
@@ -14,10 +15,13 @@ export default function RemindersApp() {
   const s = useFamily();
   const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
   const [perm, setPerm] = useState<Perm>("default");
+  const [push, setPush] = useState<"on" | "off" | "failed" | "unsupported">("off");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     // Read the browser's permission once on mount; it is not available during server render.
     setPerm(typeof Notification === "undefined" ? "unsupported" : (Notification.permission as Perm));
+    setPush(!pushSupported() ? "unsupported" : pushWanted() ? "on" : "off");
   }, []);
 
   if (!hydrated) return <div className="skeleton" aria-busy="true" />;
@@ -25,11 +29,18 @@ export default function RemindersApp() {
   const setR = (id: string, patch: Partial<Reminder>) => updateFamily((st) => ({ ...st, reminders: st.reminders.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
   const sorted = [...s.reminders].sort((a, b) => a.time.localeCompare(b.time));
 
-  const ask = async () => {
-    if (typeof Notification === "undefined") return;
-    const p = await Notification.requestPermission();
-    setPerm(p as Perm);
-    if (p === "granted") notify("Fitly reminders are on", "We'll nudge you for water, walks and your checklist.", "/today", "fitly-welcome");
+  const turnOn = async () => {
+    setBusy(true);
+    const r = await enablePush(s);
+    setBusy(false);
+    setPerm(typeof Notification === "undefined" ? "unsupported" : (Notification.permission as Perm));
+    setPush(r === "on" ? "on" : r === "failed" ? "failed" : "off");
+    if (r === "on") notify("Fitly reminders are on", "We'll nudge you for water, walks and your checklist.", "/today", "fitly-welcome");
+  };
+
+  const turnOff = async () => {
+    await disablePush();
+    setPush("off");
   };
 
   const downloadIcs = () => {
@@ -54,12 +65,13 @@ export default function RemindersApp() {
       </header>
 
       <section className="perm-card">
-        {perm === "granted" ? (
+        {perm === "granted" && push === "on" ? (
           <>
-            <Icon3D name="shield" size={40} />
+            <Icon3D name="bell" size={40} />
             <div>
-              <b>Notifications are on</b>
-              <p className="small muted">Reminders appear while Fitly is open or running in the background. For alarms that always ring, add them to your calendar below.</p>
+              <b>Reminders are on, even when Fitly is closed</b>
+              <p className="small muted">They arrive within a few minutes of the time you set.</p>
+              <button className="link-button" onClick={turnOff}>Turn off</button>
             </div>
             <button className="btn ghost small-btn" onClick={() => notify("Test reminder", "Time for a glass of water!", "/today", "fitly-test")}>
               Test
@@ -73,23 +85,23 @@ export default function RemindersApp() {
               <p className="small muted">Allow them in your browser&apos;s site settings for this site, or use calendar alarms below.</p>
             </div>
           </>
-        ) : perm === "unsupported" ? (
+        ) : perm === "unsupported" || push === "unsupported" ? (
           <>
             <Icon3D name="bell" size={40} muted />
             <div>
-              <b>This browser cannot show notifications</b>
-              <p className="small muted">On iPhone, add Fitly to the Home Screen first. Calendar alarms below work everywhere.</p>
+              <b>{perm === "granted" ? "Reminders work while Fitly is open" : "This browser cannot show notifications"}</b>
+              <p className="small muted">On iPhone, add Fitly to the Home Screen first and open it from there. Calendar alarms below work everywhere.</p>
             </div>
           </>
         ) : (
           <>
             <Icon3D name="bell" size={40} />
             <div>
-              <b>Turn on notifications</b>
-              <p className="small muted">So Fitly can remind you while the app is open.</p>
+              <b>Get reminders even when Fitly is closed</b>
+              <p className="small muted">{push === "failed" ? "That didn't work. Check your internet and try again." : "Water, walks, medicines and your check-in, right on your lock screen."}</p>
             </div>
-            <button className="btn small-btn" onClick={ask}>
-              Turn on
+            <button className="btn small-btn" disabled={busy} onClick={turnOn}>
+              {busy ? "…" : "Turn on"}
             </button>
           </>
         )}
