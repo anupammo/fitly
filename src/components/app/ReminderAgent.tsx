@@ -1,0 +1,66 @@
+"use client";
+// Fires reminders while Fitly is open (or was opened within the reminder window).
+// Uses a system notification when allowed, otherwise an in-app toast.
+import { useEffect } from "react";
+import { dueReminders, localIso } from "@/lib/family";
+import { fx, getFamily } from "@/lib/useFamily";
+
+const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
+
+export async function notify(title: string, body: string, url = "/today", tag?: string) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+  const options: NotificationOptions & { renotify?: boolean } = { body, icon: "/icons/icon-192.png", badge: "/icons/favicon-32.png", tag, data: { url } };
+  try {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+    if (reg) {
+      await reg.showNotification(title, options);
+      return true;
+    }
+    new Notification(title, options);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export default function ReminderAgent() {
+  useEffect(() => {
+    const check = () => {
+      const s = getFamily();
+      if (!s.members.length) return;
+      const today = localIso();
+      let fired: string[] = [];
+      try {
+        fired = JSON.parse(localStorage.getItem(firedKey(today)) ?? "[]");
+      } catch {}
+      const due = dueReminders(s.reminders, new Date(), new Set(fired));
+      if (!due.length) return;
+      for (const r of due) {
+        const who = r.memberId ? s.members.find((m) => m.id === r.memberId)?.name : null;
+        const text = who ? `${who}: ${r.label}` : r.label;
+        notify("Fitly reminder", text, "/today", r.id).then((shown) => {
+          if (!shown || document.visibilityState === "visible") fx({ kind: "toast", text, href: "/today" });
+        });
+        fired.push(r.id);
+      }
+      try {
+        localStorage.setItem(firedKey(today), JSON.stringify(fired));
+        // Drop older days' keys.
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k?.startsWith("fitly:reminders-fired:") && k !== firedKey(today)) localStorage.removeItem(k);
+        }
+      } catch {}
+    };
+    const first = window.setTimeout(check, 3000);
+    const id = window.setInterval(check, 30_000);
+    const onVis = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+  return null;
+}

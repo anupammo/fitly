@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
+import Icon3D from "@/components/Icon3D";
 
 export const metadata: Metadata = {
   title: "Free Health & Fitness Calculators",
@@ -13,6 +14,29 @@ export default function ToolsPage() {
     <>
       <h1>Free health &amp; fitness tools</h1>
       <p className="lead">{TOOLS.length} calculators built on medical formulas, with Indian guidelines where they differ.</p>
+      <div className="quick-grid">
+        <Link href="/calories" className="quick">
+          <Icon3D name="bowl" size={36} />
+          <span>
+            <b>Indian food calories</b>
+            <small>Roti, dal, idli, biryani and more</small>
+          </span>
+        </Link>
+        <Link href="/tracker" className="quick">
+          <Icon3D name="apple" size={36} />
+          <span>
+            <b>Food and water tracker</b>
+            <small>Log meals, calories and protein</small>
+          </span>
+        </Link>
+        <Link href="/reminders" className="quick">
+          <Icon3D name="bell" size={36} />
+          <span>
+            <b>Reminders</b>
+            <small>Water, walks and medicines</small>
+          </span>
+        </Link>
+      </div>
       {TOOL_CATEGORIES.map((cat) => (
         <section key={cat} className="section">
           <h2>{cat}</h2>

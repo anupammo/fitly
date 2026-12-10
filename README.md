@@ -7,6 +7,10 @@ This is the Phase 0 web MVP from the strategy and roadmap.
 
 | Area | Route | Notes |
 | --- | --- | --- |
+| Daily checklist | `/today` | The installed app opens here. Member switcher, progress rings, a checklist built from each profile (water, steps or play, fruit and veg, protein, bedtime, yoga or balance, no sugar, medicines, sugar and salt checks), XP with haptics, confetti on a perfect day, level-up card, family board. |
+| Family health | `/family` | Up to 8 profiles via a 3-step wizard (with on-device consent). Each member gets a 0 to 100 health scope that updates from check-ins, daily targets, a step-by-step improvement plan, a care plan for conditions, milestones and a weight log. Children are never scored on adult BMI. |
+| Rewards | `/rewards` | Family level (Beginner to Grandmaster), 13 badges, leaderboard, next milestone per member. XP and badges are derived from the log, so they cannot drift. |
+| Reminders | `/reminders` | Editable daily reminders. Notifications while the app is open, plus Google Calendar links and an .ics export for alarms that always ring. Server push is planned with accounts. |
 | 16 calculators | `/tools`, `/tools/[slug]` | BMI (Indian cut-offs), calorie/TDEE, BMR, ideal weight, body fat, waist-to-hip, water, protein, macros, calories burned, steps to km, heart-rate zones, period/ovulation, due date, pregnancy weight gain, sleep cycle. Height in cm or ft/in. FAQ structured data on every page. |
 | Indian food calories | `/calories`, `/calories/[slug]` | 77 foods with English + Hindi names, per serving and per 100 g, veg/egg/non-veg markers, search in English or Hindi. |
 | Blog | `/blog`, `/blog/[slug]` | Markdown files in `content/blog`. Posts without `reviewedBy` show a notice, get `noindex` and stay out of the sitemap. |
@@ -41,6 +45,9 @@ Set `NEXT_PUBLIC_SITE_URL` (for example `https://fitly.in`) in production so can
 - `src/lib/toolDefs.ts` — each tool's form fields and result layout
 - `src/data/foods.ts` — food database seed
 - `src/lib/tracker.ts` — tracker state, goals and streak logic
+- `src/lib/family.ts` — profiles, targets, daily tasks, health scope, XP, levels, streaks, milestones, badges, reminder exports (all tested)
+- `src/lib/useFamily.ts` — the shared localStorage store and the confetti/XP/toast event bus
+- `src/components/Icon3D.tsx` — the 3D-style vector icon set; `src/components/app/*` — app screens, avatars, rings, tab bar
 - `content/blog/*.md` — articles (front matter: title, description, date, author, reviewedBy, tags, relatedTool)
 
 ## Before launch

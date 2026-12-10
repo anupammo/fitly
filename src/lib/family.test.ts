@@ -1,0 +1,172 @@
+import { describe, expect, it } from "vitest";
+import * as f from "./family";
+import { addDays } from "./calculators";
+
+const today = "2026-12-10";
+const adult = (over: Partial<f.Member> = {}): f.Member => ({
+  ...f.blankMember("self", today),
+  id: "a",
+  name: "Asha",
+  sex: "female",
+  birthYear: 1990,
+  heightCm: 160,
+  weightKg: 68,
+  activity: "light",
+  goal: "lose",
+  ...over,
+});
+
+const doAll = (s: f.FamilyState, m: f.Member, date: string) => {
+  const tasks = f.dailyTasks(m, date);
+  s.logs[date] = { ...(s.logs[date] ?? {}), [m.id]: Object.fromEntries(tasks.map((t) => [t.id, t.target])) };
+};
+
+describe("tasks", () => {
+  it("adults get steps and protein, children get play and screen time", () => {
+    const ids = f.dailyTasks(adult(), today).map((t) => t.id);
+    expect(ids).toContain("steps");
+    expect(ids).toContain("protein");
+    expect(ids).toContain("nosugar"); // goal lose
+    const kid = f.dailyTasks(adult({ birthYear: 2017, goal: "maintain" }), today).map((t) => t.id);
+    expect(kid).toContain("play");
+    expect(kid).toContain("screen");
+    expect(kid).not.toContain("steps");
+    expect(kid).not.toContain("nosugar");
+  });
+  it("conditions add care tasks", () => {
+    const ids = f.dailyTasks(adult({ conditions: ["diabetes", "bp"] }), today).map((t) => t.id);
+    expect(ids).toEqual(expect.arrayContaining(["meds", "sugar", "salt"]));
+  });
+  it("pregnancy has no calorie target and gentler steps", () => {
+    const t = f.targets(adult({ conditions: ["pregnant"] }), today);
+    expect(t.calories).toBeNull();
+    expect(t.steps).toBe(5000);
+  });
+});
+
+describe("xp, levels, streaks", () => {
+  it("levels follow 0, 100, 300, 600", () => {
+    expect(f.levelFor(0).level).toBe(1);
+    expect(f.levelFor(99).level).toBe(1);
+    expect(f.levelFor(100).level).toBe(2);
+    expect(f.levelFor(650)).toMatchObject({ level: 4, xpInto: 50, xpSpan: 400 });
+  });
+  it("a perfect day earns task xp plus the bonus", () => {
+    const s = f.defaultFamily();
+    const m = adult();
+    s.members = [m];
+    doAll(s, m, today);
+    const sum = f.dailyTasks(m, today).reduce((a, t) => a + t.xp, 0);
+    expect(f.dayXp(m, s.logs[today], today)).toBe(sum + f.PERFECT_DAY_BONUS);
+  });
+  it("partial water earns half-rate credit", () => {
+    const m = adult();
+    const water = f.dailyTasks(m, today).find((t) => t.id === "water")!;
+    const log = { [m.id]: { water: Math.floor(water.target / 2) } };
+    expect(f.dayXp(m, log, today)).toBeGreaterThan(0);
+    expect(f.dayXp(m, log, today)).toBeLessThan(water.xp);
+  });
+  it("streak survives until today is logged, best streak finds the longest run", () => {
+    const active = new Set([addDays(today, -1), addDays(today, -2), addDays(today, -5)]);
+    const test = (d: string) => active.has(d);
+    expect(f.currentStreak(test, today)).toBe(2);
+    expect(f.bestStreak(test, [...active, today])).toBe(2);
+  });
+});
+
+describe("milestones and badges", () => {
+  it("a week of perfect days unlocks streak and perfect-day rewards", () => {
+    const s = f.defaultFamily();
+    const m = adult();
+    s.members = [m];
+    for (let i = 0; i < 7; i++) doAll(s, m, addDays(today, -i));
+    const ms = f.milestones(s, m, today);
+    expect(ms.find((x) => x.id === "streak7")!.done).toBe(true);
+    expect(ms.find((x) => x.id === "water7")!.done).toBe(true);
+    const b = f.badges(s, today);
+    expect(b.find((x) => x.id === "streak-7")!.earned).toBe(true);
+    expect(b.find((x) => x.id === "streak-30")!.earned).toBe(false);
+    expect(f.memberStats(s, m, today).streak).toBe(7);
+  });
+  it("weight loss milestones track logged weights", () => {
+    const s = f.defaultFamily();
+    const m = adult({ weightKg: 70 });
+    s.members = [m];
+    s.weights[m.id] = [{ date: today, kg: 68.5 }];
+    const ms = f.milestones(s, m, today);
+    expect(ms.find((x) => x.id === "kg1")!.done).toBe(true);
+    expect(ms.find((x) => x.id === "pct5")!.done).toBe(false);
+  });
+  it("family day bonus needs everyone to finish", () => {
+    const s = f.defaultFamily();
+    const a = adult();
+    const b = adult({ id: "b", name: "Ravi", sex: "male" });
+    s.members = [a, b];
+    doAll(s, a, today);
+    expect(f.familyDay(s, today).allPerfect).toBe(false);
+    doAll(s, b, today);
+    expect(f.familyDay(s, today).allPerfect).toBe(true);
+    expect(f.familyStats(s, today).familyPerfect).toBe(1);
+  });
+});
+
+describe("health scope", () => {
+  it("overweight adult gets a weight focus with step-by-step tips", () => {
+    const s = f.defaultFamily();
+    const m = adult({ weightKg: 70, activity: "sedentary", sleepHours: 5 });
+    const a = f.analyze(s, m, today);
+    expect(a.bmiLabel).toBe("Obese"); // 27.3 on Asian cut-offs
+    expect(a.score).toBeLessThan(60);
+    expect(a.focus.map((x) => x.key)).toContain("weight");
+    expect(a.focus[0].steps.length).toBeGreaterThanOrEqual(3);
+  });
+  it("score improves as the member checks in", () => {
+    const s = f.defaultFamily();
+    const m = adult({ activity: "sedentary", sleepHours: 5, waterGlasses: 3 });
+    s.members = [m];
+    const before = f.analyze(s, m, today).score;
+    for (let i = 0; i < 5; i++) doAll(s, m, addDays(today, -i));
+    expect(f.analyze(s, m, today).score).toBeGreaterThan(before);
+  });
+  it("children are not scored on adult BMI", () => {
+    const a = f.analyze(f.defaultFamily(), adult({ birthYear: 2016 }), today);
+    expect(a.bmi).toBeNull();
+    expect(a.parts.find((p) => p.key === "weight")).toBeUndefined();
+    expect(a.notes.join(" ")).toMatch(/growth chart/);
+  });
+  it("conditions produce a care plan", () => {
+    const a = f.analyze(f.defaultFamily(), adult({ conditions: ["thyroid"] }), today);
+    expect(a.care[0].title).toMatch(/thyroid/i);
+  });
+});
+
+describe("reminders", () => {
+  const r: f.Reminder = { id: "x", time: "09:00", label: "Water, now", memberId: null, enabled: true };
+  it("due within the window and only once", () => {
+    const at = new Date(2026, 11, 10, 9, 10);
+    expect(f.dueReminders([r], at, new Set())).toHaveLength(1);
+    expect(f.dueReminders([r], at, new Set(["x"]))).toHaveLength(0);
+    expect(f.dueReminders([r], new Date(2026, 11, 10, 8, 59), new Set())).toHaveLength(0);
+    expect(f.dueReminders([r], new Date(2026, 11, 10, 10, 0), new Set())).toHaveLength(0);
+  });
+  it("calendar exports repeat daily", () => {
+    const link = f.googleCalendarLink(r, today);
+    expect(link).toContain("recur=RRULE%3AFREQ%3DDAILY");
+    expect(link).toContain("20261210T090000%2F20261210T090500");
+    const ics = f.remindersIcs([r], today, "https://example.com");
+    expect(ics).toContain("RRULE:FREQ=DAILY");
+    expect(ics).toContain("DTSTART:20261210T090000");
+    expect(ics).toContain("SUMMARY:Fitly: Water\\, now");
+  });
+  it("next reminder wraps to tomorrow", () => {
+    expect(f.nextReminder([r], new Date(2026, 11, 10, 20, 0))?.id).toBe("x");
+  });
+});
+
+describe("storage", () => {
+  it("bad data falls back to an empty family", () => {
+    expect(f.parseFamily("{bad").members).toEqual([]);
+    expect(f.parseFamily(JSON.stringify({ version: 2 })).members).toEqual([]);
+    expect(f.parseFamily(null).reminders.length).toBeGreaterThan(0);
+  });
+});

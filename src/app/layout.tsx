@@ -3,13 +3,16 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import PwaManager from "@/components/PwaManager";
 import HeaderInstall from "@/components/HeaderInstall";
+import TabBar from "@/components/app/TabBar";
+import Celebrations from "@/components/app/Celebrations";
+import ReminderAgent from "@/components/app/ReminderAgent";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description:
-    "Free BMI, calorie, protein and pregnancy calculators, calories in 75+ Indian foods, expert health articles and a daily water, steps and food tracker.",
+    "Your family's daily health game: health profiles and scores, a daily checklist with XP and badges, reminders, free calculators and calories in Indian food.",
   openGraph: { siteName: SITE.name, type: "website", locale: "en_IN" },
   alternates: { canonical: "/" },
   applicationName: SITE.name,
@@ -44,13 +47,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Fit<span>ly</span>
             </Link>
             <nav className="nav" aria-label="Main">
+              <Link href="/today">Today</Link>
+              <Link href="/family">Family</Link>
+              <Link href="/rewards">Rewards</Link>
               <Link href="/tools">Tools</Link>
-              <Link href="/calories">
-                <span className="hide-sm">Food calories</span>
-                <span className="show-sm">Calories</span>
-              </Link>
+              <Link href="/calories">Food calories</Link>
               <Link href="/blog">Blog</Link>
-              <Link href="/tracker">Tracker</Link>
             </nav>
             <HeaderInstall />
           </div>
@@ -61,7 +63,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer">
           <div className="container">
             <nav aria-label="Footer">
+              <Link href="/today">Daily checklist</Link>
+              <Link href="/family">Family health</Link>
+              <Link href="/reminders">Reminders</Link>
               <Link href="/tools">All tools</Link>
+              <Link href="/tracker">Food and water tracker</Link>
               <Link href="/calories">Indian food calories</Link>
               <Link href="/blog">Blog</Link>
               <Link href="/install">Install the app</Link>
@@ -74,6 +80,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>© {new Date().getFullYear()} Fitly</p>
           </div>
         </footer>
+        <TabBar />
+        <Celebrations />
+        <ReminderAgent />
         <PwaManager />
       </body>
     </html>

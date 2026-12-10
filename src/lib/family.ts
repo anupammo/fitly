@@ -1,0 +1,698 @@
+// Family profiles, health scope, daily checklist, rewards and milestones.
+// Pure functions only (no React, no storage) so every rule is unit-tested.
+// Everything is derived from the profile and the check-in log, so XP and badges can never drift.
+import * as c from "./calculators";
+
+// ---------- Types ----------
+
+export type IconName =
+  | "water" | "steps" | "flame" | "moon" | "apple" | "dumbbell" | "heart" | "leaf" | "pill" | "sun" | "eye"
+  | "trophy" | "medal" | "medalplain" | "star" | "coin" | "shield" | "crown" | "scale" | "family" | "bell" | "sparkle"
+  | "yoga" | "salt" | "nosugar" | "drop" | "gauge" | "play" | "bowl" | "baby" | "calendar" | "target";
+
+export type Relation =
+  | "self" | "spouse" | "father" | "mother" | "son" | "daughter" | "grandfather" | "grandmother" | "brother" | "sister" | "other";
+
+export const RELATIONS: Record<Relation, string> = {
+  self: "Me", spouse: "Spouse", father: "Father", mother: "Mother", son: "Son", daughter: "Daughter",
+  grandfather: "Grandfather", grandmother: "Grandmother", brother: "Brother", sister: "Sister", other: "Other",
+};
+
+export type Condition = "diabetes" | "bp" | "thyroid" | "pcos" | "heart" | "pregnant";
+
+export const CONDITIONS: Record<Condition, string> = {
+  diabetes: "Diabetes or pre-diabetes",
+  bp: "High blood pressure",
+  thyroid: "Thyroid",
+  pcos: "PCOS / PCOD",
+  heart: "Heart condition",
+  pregnant: "Pregnant",
+};
+
+export type Goal = "lose" | "maintain" | "gain" | "fitness";
+export const GOALS: Record<Goal, string> = { lose: "Lose weight", maintain: "Stay healthy", gain: "Gain weight", fitness: "Get fitter and stronger" };
+
+export type Diet = "veg" | "egg" | "nonveg";
+export const DIETS: Record<Diet, string> = { veg: "Vegetarian", egg: "Eggetarian", nonveg: "Non-vegetarian" };
+
+export type Member = {
+  id: string;
+  name: string;
+  relation: Relation;
+  avatar: number; // colour index for the vector avatar
+  birthYear: number;
+  sex: c.Sex;
+  heightCm: number;
+  weightKg: number; // weight when the profile was created (start weight)
+  waistCm: number | null;
+  activity: c.ActivityLevel;
+  goal: Goal;
+  diet: Diet;
+  conditions: Condition[];
+  sleepHours: number; // typical night, as reported
+  waterGlasses: number; // typical day, as reported
+  createdAt: string; // ISO date
+};
+
+/** memberId -> taskId -> value (1 for a ticked task, a count for counters such as water) */
+export type DayLog = Record<string, Record<string, number>>;
+export type WeightEntry = { date: string; kg: number };
+export type Reminder = { id: string; time: string; label: string; memberId: string | null; enabled: boolean };
+
+export type FamilyState = {
+  version: 1;
+  members: Member[];
+  activeId: string | null;
+  logs: Record<string, DayLog>;
+  weights: Record<string, WeightEntry[]>;
+  reminders: Reminder[];
+};
+
+export const STORAGE_KEY = "fitly:family:v1";
+export const MAX_MEMBERS = 8;
+
+export const defaultReminders = (): Reminder[] => [
+  { id: "r-water-1", time: "09:00", label: "Water break: drink a glass", memberId: null, enabled: true },
+  { id: "r-breakfast", time: "08:30", label: "Breakfast with protein", memberId: null, enabled: true },
+  { id: "r-water-2", time: "11:30", label: "Water break: drink a glass", memberId: null, enabled: true },
+  { id: "r-water-3", time: "15:00", label: "Water break: drink a glass", memberId: null, enabled: true },
+  { id: "r-walk", time: "18:30", label: "Evening walk: 20 minutes", memberId: null, enabled: true },
+  { id: "r-checkin", time: "21:00", label: "Tick off today's checklist", memberId: null, enabled: true },
+  { id: "r-sleep", time: "22:30", label: "Wind down: screens off, bed soon", memberId: null, enabled: false },
+];
+
+export const defaultFamily = (): FamilyState => ({ version: 1, members: [], activeId: null, logs: {}, weights: {}, reminders: defaultReminders() });
+
+export function parseFamily(raw: string | null): FamilyState {
+  if (!raw) return defaultFamily();
+  try {
+    const s = JSON.parse(raw);
+    if (s?.version !== 1 || !Array.isArray(s.members)) return defaultFamily();
+    return {
+      ...defaultFamily(),
+      ...s,
+      logs: s.logs && typeof s.logs === "object" ? s.logs : {},
+      weights: s.weights && typeof s.weights === "object" ? s.weights : {},
+      reminders: Array.isArray(s.reminders) ? s.reminders : defaultReminders(),
+    };
+  } catch {
+    return defaultFamily();
+  }
+}
+
+export const newId = () => Math.random().toString(36).slice(2, 10);
+
+export function blankMember(relation: Relation, todayIso: string, avatar = 0): Member {
+  const adultMale = relation === "father" || relation === "grandfather" || relation === "son" || relation === "brother";
+  const year = Number(todayIso.slice(0, 4));
+  const age = { self: 30, spouse: 30, father: 58, mother: 55, son: 10, daughter: 10, grandfather: 75, grandmother: 72, brother: 25, sister: 25, other: 30 }[relation];
+  return {
+    id: newId(),
+    name: "",
+    relation,
+    avatar,
+    birthYear: year - age,
+    sex: ["mother", "grandmother", "daughter", "sister"].includes(relation) ? "female" : "male",
+    heightCm: age < 15 ? 135 : adultMale ? 170 : 158,
+    weightKg: age < 15 ? 32 : adultMale ? 70 : 60,
+    waistCm: null,
+    activity: "light",
+    goal: "maintain",
+    diet: "veg",
+    conditions: [],
+    sleepHours: age < 15 ? 9 : 7,
+    waterGlasses: 6,
+    createdAt: todayIso,
+  };
+}
+
+// ---------- Dates ----------
+
+/** Local calendar date (the user's day, not UTC). */
+export function localIso(d = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export const ageOf = (m: Member, todayIso: string) => Math.max(0, Number(todayIso.slice(0, 4)) - m.birthYear);
+
+export type Stage = "child" | "teen" | "adult" | "senior";
+export function stageOf(age: number): Stage {
+  if (age < 13) return "child";
+  if (age < 18) return "teen";
+  if (age < 60) return "adult";
+  return "senior";
+}
+
+export const isPregnant = (m: Member) => m.conditions.includes("pregnant");
+export const currentWeight = (s: FamilyState, m: Member) => {
+  const w = s.weights[m.id];
+  return w && w.length ? w[w.length - 1].kg : m.weightKg;
+};
+
+// ---------- Targets ----------
+
+const ACTIVITY_MINUTES: Record<c.ActivityLevel, number> = { sedentary: 0, light: 20, moderate: 40, active: 60, athlete: 90 };
+
+export function sleepRange(stage: Stage): [number, number] {
+  return { child: [9, 12], teen: [8, 10], adult: [7, 9], senior: [7, 8] }[stage] as [number, number];
+}
+
+export function targets(m: Member, todayIso: string, weightKg = m.weightKg) {
+  const age = ageOf(m, todayIso);
+  const stage = stageOf(age);
+  const pregnant = isPregnant(m);
+  const grown = stage === "adult" || stage === "senior";
+  let water: number;
+  if (stage === "child") water = age < 9 ? 6 : 8;
+  else if (stage === "teen") water = 9;
+  else water = Math.min(12, Math.max(8, Math.round(c.waterIntakeMl(weightKg, ACTIVITY_MINUTES[m.activity], false) / 250)));
+  if (pregnant) water = Math.min(14, water + 2);
+
+  let calories: number | null = null;
+  let proteinG: number | null = null;
+  if (grown && !pregnant) {
+    const t = c.tdee(c.bmr(weightKg, m.heightCm, age, m.sex), m.activity);
+    calories = c.calorieTarget(t, m.goal === "fitness" ? "maintain" : m.goal, m.sex);
+    const pg: c.ProteinGoal = stage === "senior" ? "senior" : m.goal === "lose" ? "loss" : m.goal === "fitness" || m.goal === "gain" ? "active" : "sedentary";
+    proteinG = c.proteinGrams(weightKg, pg)[0];
+  }
+
+  let steps: number | null = null;
+  if (grown) steps = pregnant ? 5000 : stage === "senior" ? 6000 : m.goal === "lose" || m.goal === "fitness" ? 8000 : 7000;
+
+  return { age, stage, water, calories, proteinG, steps, sleep: sleepRange(stage), healthyRange: grown ? c.healthyWeightRange(m.heightCm) : null };
+}
+
+// ---------- Daily checklist ----------
+
+export type Task = { id: string; title: string; detail: string; icon: IconName; xp: number; target: number; unit?: string };
+
+const PROTEIN_IDEAS: Record<Diet, string> = {
+  veg: "dal, paneer, curd, chana, rajma or soya",
+  egg: "eggs, dal, paneer, curd or chana",
+  nonveg: "eggs, chicken, fish, dal or curd",
+};
+
+export function dailyTasks(m: Member, todayIso: string): Task[] {
+  const t = targets(m, todayIso);
+  const young = t.stage === "child" || t.stage === "teen";
+  const tasks: Task[] = [
+    { id: "water", title: `Drink ${t.water} glasses of water`, detail: "Tap + after every glass (250 ml)", icon: "water", xp: 15, target: t.water, unit: "glasses" },
+  ];
+
+  if (young) {
+    tasks.push({ id: "play", title: "60 minutes of active play", detail: "Cycling, running, sport or dance", icon: "play", xp: 15, target: 1 });
+  } else {
+    tasks.push({
+      id: "steps",
+      title: `Walk ${t.steps!.toLocaleString("en-IN")} steps`,
+      detail: isPregnant(m) ? "Gentle walking, only if your doctor agrees" : "A 20-minute brisk walk is about 2,500 steps",
+      icon: "steps",
+      xp: 15,
+      target: 1,
+    });
+  }
+
+  tasks.push({ id: "fruitveg", title: "5 servings of fruit and vegetables", detail: "A serving is one fruit or a katori of sabzi", icon: "apple", xp: 10, target: 5, unit: "servings" });
+
+  if (!young) tasks.push({ id: "protein", title: "Protein in every meal", detail: `Try ${PROTEIN_IDEAS[m.diet]}`, icon: "bowl", xp: 10, target: 1 });
+
+  const bed = t.stage === "child" ? "21:30" : t.stage === "teen" ? "22:30" : "23:00";
+  tasks.push({ id: "sleep", title: `In bed by ${bed}`, detail: `Aim for ${t.sleep[0]} to ${t.sleep[1]} hours of sleep`, icon: "moon", xp: 10, target: 1 });
+
+  if (t.stage === "senior") tasks.push({ id: "balance", title: "5 minutes of balance exercises", detail: "Stand on one leg holding a chair, heel-to-toe walk", icon: "yoga", xp: 10, target: 1 });
+  else if (young) tasks.push({ id: "screen", title: "Screen time under 2 hours", detail: "Outside school work", icon: "eye", xp: 10, target: 1 });
+  else tasks.push({ id: "stretch", title: "10 minutes of yoga or stretching", detail: "Surya namaskar, or any stretch routine", icon: "yoga", xp: 10, target: 1 });
+
+  if (!young && (m.goal === "lose" || m.conditions.includes("diabetes") || m.conditions.includes("pcos")))
+    tasks.push({ id: "nosugar", title: "No sugary drinks or sweets", detail: "Swap for chaas, nimbu pani without sugar, or fruit", icon: "nosugar", xp: 10, target: 1 });
+
+  const meds = m.conditions.filter((x) => x !== "pcos");
+  if (meds.length)
+    tasks.push({
+      id: "meds",
+      title: isPregnant(m) && meds.length === 1 ? "Prenatal vitamins as prescribed" : "Medicines on time",
+      detail: "Exactly as your doctor prescribed",
+      icon: "pill",
+      xp: 10,
+      target: 1,
+    });
+  if (m.conditions.includes("diabetes")) tasks.push({ id: "sugar", title: "Check and note blood sugar", detail: "As often as your doctor advised", icon: "drop", xp: 10, target: 1 });
+  if (m.conditions.includes("bp")) tasks.push({ id: "salt", title: "Low salt today", detail: "Under 1 teaspoon in total; go easy on pickle, papad and namkeen", icon: "salt", xp: 10, target: 1 });
+
+  return tasks;
+}
+
+export const isDone = (task: Task, value: number | undefined) => (value ?? 0) >= task.target;
+
+export function dayProgress(m: Member, log: DayLog | undefined, dateIso: string) {
+  const tasks = dailyTasks(m, dateIso);
+  const values = log?.[m.id] ?? {};
+  const done = tasks.filter((t) => isDone(t, values[t.id])).length;
+  return { tasks, values, done, total: tasks.length, pct: tasks.length ? done / tasks.length : 0 };
+}
+
+// ---------- XP, levels, streaks ----------
+
+export const PERFECT_DAY_BONUS = 20;
+export const FAMILY_DAY_BONUS = 30;
+
+const activeThreshold = (total: number) => Math.min(3, total);
+
+export function dayXp(m: Member, log: DayLog | undefined, dateIso: string): number {
+  const p = dayProgress(m, log, dateIso);
+  let xp = 0;
+  for (const t of p.tasks) {
+    const v = p.values[t.id] ?? 0;
+    if (isDone(t, v)) xp += t.xp;
+    else if (t.target > 1) xp += Math.floor((t.xp * Math.min(v, t.target)) / t.target / 2); // partial credit, half rate
+  }
+  if (p.total && p.done === p.total) xp += PERFECT_DAY_BONUS;
+  return xp;
+}
+
+export const isActiveDay = (m: Member, log: DayLog | undefined, dateIso: string) => {
+  const p = dayProgress(m, log, dateIso);
+  return p.total > 0 && p.done >= activeThreshold(p.total);
+};
+
+/** Consecutive active days ending today, or yesterday so a streak survives until the user checks in today. */
+export function currentStreak(test: (iso: string) => boolean, todayIso: string): number {
+  let cursor = test(todayIso) ? todayIso : c.addDays(todayIso, -1);
+  let n = 0;
+  while (test(cursor) && n < 3660) {
+    n++;
+    cursor = c.addDays(cursor, -1);
+  }
+  return n;
+}
+
+export function bestStreak(test: (iso: string) => boolean, dates: string[]): number {
+  const sorted = [...new Set(dates)].sort();
+  let best = 0;
+  let run = 0;
+  let prev: string | null = null;
+  for (const d of sorted) {
+    if (!test(d)) {
+      run = 0;
+      prev = d;
+      continue;
+    }
+    run = prev && c.daysBetween(prev, d) === 1 && run > 0 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}
+
+export const LEVEL_TITLES = ["Beginner", "Starter", "Mover", "Achiever", "Fit Warrior", "Champion", "Yodha", "Legend", "Fit Guru", "Grandmaster"];
+
+/** XP needed to reach a level: 0, 100, 300, 600, 1000 ... (50 × n × (n − 1)) */
+export const xpForLevel = (level: number) => 50 * level * (level - 1);
+
+export function levelFor(xp: number) {
+  let level = 1;
+  while (xpForLevel(level + 1) <= xp) level++;
+  const base = xpForLevel(level);
+  const next = xpForLevel(level + 1);
+  return { level, title: LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)], xpInto: xp - base, xpSpan: next - base, next };
+}
+
+// ---------- Member stats, milestones ----------
+
+export type Milestone = { id: string; title: string; detail: string; icon: IconName; xp: number; progress: number; done: boolean };
+
+export function memberStats(s: FamilyState, m: Member, todayIso: string) {
+  const dates = Object.keys(s.logs).filter((d) => d <= todayIso);
+  const active = (d: string) => isActiveDay(m, s.logs[d], d);
+  let tasksDone = 0;
+  let perfectDays = 0;
+  let waterDays = 0;
+  let xp = 0;
+  for (const d of dates) {
+    const p = dayProgress(m, s.logs[d], d);
+    tasksDone += p.done;
+    if (p.total && p.done === p.total) perfectDays++;
+    const w = p.tasks.find((t) => t.id === "water");
+    if (w && isDone(w, p.values.water)) waterDays++;
+    xp += dayXp(m, s.logs[d], d);
+  }
+  return {
+    tasksDone,
+    perfectDays,
+    waterDays,
+    activeDays: dates.filter(active).length,
+    streak: currentStreak(active, todayIso),
+    best: bestStreak(active, dates),
+    taskXp: xp,
+  };
+}
+
+export function milestones(s: FamilyState, m: Member, todayIso: string): Milestone[] {
+  const st = memberStats(s, m, todayIso);
+  const t = targets(m, todayIso);
+  const ms: Milestone[] = [];
+  const add = (id: string, title: string, detail: string, icon: IconName, xp: number, value: number, goal: number) =>
+    ms.push({ id, title, detail, icon, xp, progress: Math.max(0, Math.min(1, value / goal)), done: value >= goal });
+
+  add("first", "First check-in", "Tick your first task", "sparkle", 20, st.tasksDone, 1);
+  add("streak3", "3-day streak", "Be active 3 days in a row", "flame", 30, st.best, 3);
+  add("water7", "Hydration hero", "Hit your water goal on 7 days", "water", 50, st.waterDays, 7);
+  add("streak7", "7-day streak", "A full week of check-ins", "flame", 70, st.best, 7);
+  add("perfect1", "Perfect day", "Finish every task in one day", "star", 20, st.perfectDays, 1);
+  add("perfect10", "10 perfect days", "All tasks done on 10 days", "medal", 100, st.perfectDays, 10);
+
+  const weight = currentWeight(s, m);
+  const range = t.healthyRange;
+  if (range && !isPregnant(m)) {
+    const start = m.weightKg;
+    if (m.goal === "lose" && start > range[1]) {
+      const lost = Math.max(0, start - weight);
+      add("kg1", "First kilogram", "Lose your first 1 kg", "scale", 50, lost, 1);
+      add("pct5", "5% lighter", `Lose ${(start * 0.05).toFixed(1)} kg, 5% of your start weight`, "target", 150, lost, start * 0.05);
+      add("healthy", "Healthy BMI", `Reach ${range[1]} kg (BMI under 23)`, "trophy", 300, lost, start - range[1]);
+    } else if (m.goal === "gain" && start < range[0]) {
+      const gained = Math.max(0, weight - start);
+      add("kg1", "First kilogram", "Gain your first 1 kg", "scale", 50, gained, 1);
+      add("healthy", "Healthy BMI", `Reach ${range[0]} kg (BMI 18.5)`, "trophy", 300, gained, range[0] - start);
+    }
+  }
+  const weighWeeks = new Set((s.weights[m.id] ?? []).map((w) => Math.floor(c.daysBetween("2024-01-01", w.date) / 7))).size;
+  add("weigh4", "Weekly weigh-ins", "Log your weight in 4 different weeks", "calendar", 40, weighWeeks, 4);
+  add("streak30", "30-day streak", "A month without a break", "crown", 300, st.best, 30);
+  return ms;
+}
+
+export function memberXp(s: FamilyState, m: Member, todayIso: string): number {
+  const st = memberStats(s, m, todayIso);
+  const bonus = milestones(s, m, todayIso).filter((x) => x.done).reduce((a, x) => a + x.xp, 0);
+  return st.taskXp + bonus;
+}
+
+// ---------- Family ----------
+
+export function familyDay(s: FamilyState, dateIso: string) {
+  const log = s.logs[dateIso];
+  const per = s.members.map((m) => ({ m, ...dayProgress(m, log, dateIso) }));
+  const done = per.reduce((a, p) => a + p.done, 0);
+  const total = per.reduce((a, p) => a + p.total, 0);
+  return { per, done, total, pct: total ? done / total : 0, allPerfect: per.length > 0 && per.every((p) => p.total > 0 && p.done === p.total) };
+}
+
+export function familyStats(s: FamilyState, todayIso: string) {
+  const dates = Object.keys(s.logs).filter((d) => d <= todayIso);
+  const allActive = (d: string) => s.members.length > 0 && s.members.every((m) => isActiveDay(m, s.logs[d], d));
+  const familyPerfect = dates.filter((d) => familyDay(s, d).allPerfect).length;
+  const memberXps = s.members.map((m) => memberXp(s, m, todayIso));
+  const xp = memberXps.reduce((a, b) => a + b, 0) + (s.members.length > 1 ? familyPerfect * FAMILY_DAY_BONUS : 0);
+  return { xp, familyPerfect, streak: currentStreak(allActive, todayIso), best: bestStreak(allActive, dates), memberXps };
+}
+
+export type Badge = { id: string; title: string; detail: string; icon: IconName; earned: boolean; progress: number };
+
+export function badges(s: FamilyState, todayIso: string): Badge[] {
+  const per = s.members.map((m) => memberStats(s, m, todayIso));
+  const fam = familyStats(s, todayIso);
+  const max = (f: (x: ReturnType<typeof memberStats>) => number) => per.reduce((a, x) => Math.max(a, f(x)), 0);
+  const sum = (f: (x: ReturnType<typeof memberStats>) => number) => per.reduce((a, x) => a + f(x), 0);
+  const lostAny = s.members.reduce((a, m) => Math.max(a, m.goal === "lose" ? m.weightKg - currentWeight(s, m) : 0), 0);
+  const level = levelFor(fam.xp).level;
+  const list: [string, string, string, IconName, number, number][] = [
+    ["first-step", "First step", "Tick your first task", "sparkle", sum((x) => x.tasksDone), 1],
+    ["profile", "Know yourself", "Create a health profile", "heart", s.members.length, 1],
+    ["squad", "Family squad", "Add 3 family members", "family", s.members.length, 3],
+    ["streak-3", "On fire", "3-day streak", "flame", max((x) => x.best), 3],
+    ["streak-7", "Week warrior", "7-day streak", "shield", max((x) => x.best), 7],
+    ["streak-30", "Unstoppable", "30-day streak", "crown", max((x) => x.best), 30],
+    ["hydration", "Hydration hero", "Water goal on 7 days", "water", max((x) => x.waterDays), 7],
+    ["perfect", "Perfect day", "Every task in a day", "star", max((x) => x.perfectDays), 1],
+    ["perfect-10", "Perfectionist", "10 perfect days", "medal", max((x) => x.perfectDays), 10],
+    ["family-day", "Team Fitly", "Whole family finishes the day", "trophy", s.members.length > 1 ? fam.familyPerfect : 0, 1],
+    ["century", "Century", "100 tasks done", "target", sum((x) => x.tasksDone), 100],
+    ["kg-1", "Lighter", "Lose your first kilogram", "scale", lostAny, 1],
+    ["level-5", "Fit Warrior", "Reach level 5", "dumbbell", level, 5],
+  ];
+  return list.map(([id, title, detail, icon, v, goal]) => ({ id, title, detail, icon, earned: v >= goal, progress: Math.max(0, Math.min(1, v / goal)) }));
+}
+
+// ---------- Health scope (score, focus areas, tips) ----------
+
+export type Part = { key: string; label: string; score: number; max: number; note: string };
+export type Focus = { key: string; title: string; why: string; steps: string[]; icon: IconName };
+
+/** Share of the last 7 logged days on which a task was done, or null with fewer than 3 logged days. */
+function recentRate(s: FamilyState, m: Member, taskId: string, todayIso: string, measure?: (v: number, target: number) => number): number | null {
+  let days = 0;
+  let total = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = c.addDays(todayIso, -i);
+    const values = s.logs[d]?.[m.id];
+    if (!values || Object.keys(values).length === 0) continue;
+    const task = dailyTasks(m, d).find((t) => t.id === taskId);
+    if (!task) continue;
+    days++;
+    const v = values[taskId] ?? 0;
+    total += measure ? measure(v, task.target) : isDone(task, v) ? 1 : 0;
+  }
+  return days >= 3 ? total / days : null;
+}
+
+export function analyze(s: FamilyState, m: Member, todayIso: string) {
+  const weight = currentWeight(s, m);
+  const t = targets(m, todayIso, weight);
+  const pregnant = isPregnant(m);
+  const grown = t.stage === "adult" || t.stage === "senior";
+  const parts: Part[] = [];
+  const b = grown ? c.bmi(weight, m.heightCm) : null;
+
+  if (grown && !pregnant && b !== null) {
+    const label = c.bmiCategory(b);
+    const score = label === "Normal" ? 20 : label === "Overweight" ? 12 : label === "Underweight" ? 10 : 5;
+    parts.push({ key: "weight", label: "Weight", score, max: 20, note: `BMI ${b} (${label}, Asian cut-offs)` });
+  }
+  if (grown && !pregnant && m.waistCm) {
+    const limit = m.sex === "male" ? 90 : 80;
+    parts.push({ key: "waist", label: "Waist", score: m.waistCm < limit ? 20 : m.waistCm < limit + 10 ? 10 : 5, max: 20, note: `${m.waistCm} cm (healthy under ${limit} cm)` });
+  }
+
+  const moveTask = grown ? "steps" : "play";
+  const moveRate = recentRate(s, m, moveTask, todayIso);
+  const reported = { sedentary: 4, light: 10, moderate: 16, active: 20, athlete: 20 }[m.activity];
+  parts.push({
+    key: "activity",
+    label: "Activity",
+    score: moveRate === null ? reported : Math.round(moveRate * 20),
+    max: 20,
+    note: moveRate === null ? c.ACTIVITY_LEVELS[m.activity].label : `Goal met on ${Math.round(moveRate * 100)}% of recent days`,
+  });
+
+  const sleepRate = recentRate(s, m, "sleep", todayIso);
+  const [lo, hi] = t.sleep;
+  const sleepReported = m.sleepHours >= lo && m.sleepHours <= hi ? 20 : m.sleepHours >= lo - 1 && m.sleepHours <= hi + 1 ? 12 : 5;
+  parts.push({
+    key: "sleep",
+    label: "Sleep",
+    score: sleepRate === null ? sleepReported : Math.round(sleepRate * 20),
+    max: 20,
+    note: sleepRate === null ? `About ${m.sleepHours} h a night (aim ${lo} to ${hi} h)` : `On time to bed on ${Math.round(sleepRate * 100)}% of recent days`,
+  });
+
+  const waterRate = recentRate(s, m, "water", todayIso, (v, target) => Math.min(1, v / target));
+  parts.push({
+    key: "water",
+    label: "Water",
+    score: Math.round((waterRate ?? Math.min(1, m.waterGlasses / t.water)) * 20),
+    max: 20,
+    note: waterRate === null ? `About ${m.waterGlasses} of ${t.water} glasses a day` : `${Math.round(waterRate * 100)}% of your water goal recently`,
+  });
+
+  const foodRate = recentRate(s, m, "fruitveg", todayIso, (v, target) => Math.min(1, v / target));
+  parts.push({
+    key: "food",
+    label: "Food",
+    score: foodRate === null ? 10 : Math.round(foodRate * 20),
+    max: 20,
+    note: foodRate === null ? "Log fruit and vegetables to score this" : `${Math.round(foodRate * 100)}% of your fruit and veg goal recently`,
+  });
+
+  const sumMax = parts.reduce((a, p) => a + p.max, 0);
+  const score = Math.round((parts.reduce((a, p) => a + p.score, 0) / sumMax) * 100);
+
+  const weak = parts.filter((p) => p.score / p.max < 0.75).sort((a, b2) => a.score / a.max - b2.score / b2.max);
+  const focus = weak.slice(0, 3).map((p) => focusFor(p.key, m, t, weight, b)).filter((f): f is Focus => !!f);
+  const care = m.conditions.map((cond) => careFor(cond, m, todayIso));
+  const notes: string[] = [];
+  if (grown && !pregnant && !m.waistCm) notes.push("Add your waist size for a more accurate score.");
+  if (!grown) notes.push("Adult BMI does not apply under 18. Ask your paediatrician to plot height and weight on a growth chart.");
+
+  return { weight, bmi: b, bmiLabel: b === null ? null : c.bmiCategory(b), targets: t, parts, score, focus, care, notes };
+}
+
+export function scoreLabel(score: number): { label: string; tone: "good" | "warn" | "bad" } {
+  if (score >= 80) return { label: "Great", tone: "good" };
+  if (score >= 60) return { label: "Good, room to grow", tone: "warn" };
+  return { label: "Needs attention", tone: "bad" };
+}
+
+function focusFor(key: string, m: Member, t: ReturnType<typeof targets>, weight: number, b: number | null): Focus | null {
+  const protein = PROTEIN_IDEAS[m.diet];
+  const young = t.stage === "child" || t.stage === "teen";
+  switch (key) {
+    case "weight": {
+      if (b === null || !t.healthyRange) return null;
+      if (b < 18.5)
+        return {
+          key, icon: "scale", title: "Build a healthy weight",
+          why: `BMI ${b} is under 18.5. Gaining ${(t.healthyRange[0] - weight).toFixed(1)} kg brings you into the healthy range.`,
+          steps: [
+            "Add one extra snack a day: a banana shake, peanut chikki or a handful of nuts",
+            `Include ${protein} in every meal`,
+            "Strength exercise 3 days a week so the weight you gain is muscle",
+            "Weigh yourself once a week and log it here",
+          ],
+        };
+      return {
+        key, icon: "scale", title: "Reach a healthy weight",
+        why: `BMI ${b} is above the Asian healthy limit of 22.9. Losing ${(weight - t.healthyRange[1]).toFixed(1)} kg brings you into the healthy range.`,
+        steps: [
+          "Week 1: fill half your plate with sabzi or salad at lunch and dinner",
+          "Week 2: swap one roti or one serving of rice for an extra katori of dal or curd",
+          "Week 3: walk 10 minutes after each main meal",
+          "Every week: weigh yourself on the same day and log it; aim for 0.5 kg a week",
+        ],
+      };
+    }
+    case "waist":
+      return {
+        key, icon: "target", title: "Trim belly fat",
+        why: `A waist of ${m.waistCm} cm raises the risk of diabetes and heart disease for Indians.`,
+        steps: ["Cut fried snacks and sweets to twice a week", "Brisk walk 30 minutes, 5 days a week", "Sleep 7 or more hours; short sleep adds belly fat", "Measure your waist every 2 weeks at the navel"],
+      };
+    case "activity":
+      return young
+        ? { key, icon: "play", title: "Play 60 minutes a day", why: "Children need an hour of active play every day for strong bones, focus and sleep.", steps: ["Start with 20 minutes outdoors after school", "Make it a family game: badminton, cycling or a dance-off", "Swap one hour of screens for play on weekends"] }
+        : {
+            key, icon: "steps", title: "Move more every day",
+            why: `Your goal is ${t.steps?.toLocaleString("en-IN")} steps. Regular walking lowers blood pressure, sugar and stress.`,
+            steps: [
+              "Week 1: a 15-minute walk after dinner",
+              "Week 2: reach 5,000 steps a day; take stairs, walk while on calls",
+              "Week 3: add 2 days of 20-minute strength work (squats, wall push-ups)",
+              `Week 4: hit ${t.steps?.toLocaleString("en-IN")} steps on 5 days`,
+            ],
+          };
+    case "sleep":
+      return {
+        key, icon: "moon", title: `Sleep ${t.sleep[0]} to ${t.sleep[1]} hours`,
+        why: "Good sleep controls hunger, mood, immunity and recovery.",
+        steps: ["Fix one wake-up time, weekends too", "Screens off 30 minutes before bed", "No tea or coffee after 4 pm", "Keep the room dark and cool"],
+      };
+    case "water":
+      return {
+        key, icon: "water", title: `Drink ${t.water} glasses a day`,
+        why: "Indian summers and long commutes dehydrate you faster than you notice.",
+        steps: ["One glass as soon as you wake up", "Keep a 1-litre bottle on your desk and refill it twice", "One glass before every meal", "Tap + in Fitly after each glass"],
+      };
+    case "food":
+      return {
+        key, icon: "apple", title: "Eat a balanced Indian plate",
+        why: "Half vegetables, a quarter protein and a quarter grains keeps energy steady.",
+        steps: ["Add one seasonal fruit to breakfast", "A katori of sabzi or salad with lunch and dinner", `Protein in every meal: ${protein}`, "Prefer millets, whole-wheat roti or brown rice"],
+      };
+  }
+  return null;
+}
+
+function careFor(cond: Condition, m: Member, todayIso: string): Focus {
+  switch (cond) {
+    case "diabetes":
+      return { key: cond, icon: "drop", title: "Keep blood sugar steady", why: "Small daily habits make the biggest difference to sugar control.", steps: ["Take medicines at the same time every day", "Pair carbs with protein; prefer millets and whole grains", "Walk 10 to 15 minutes after meals", "Check sugar as your doctor advised and keep a record"] };
+    case "bp":
+      return { key: cond, icon: "gauge", title: "Keep blood pressure in check", why: "Salt, stress and inactivity push blood pressure up.", steps: ["Under 1 teaspoon (5 g) of salt a day, counting pickle, papad and namkeen", "30 minutes of walking on most days", "Check BP at home weekly at the same time", "Never stop BP tablets without asking your doctor"] };
+    case "thyroid":
+      return { key: cond, icon: "pill", title: "Manage thyroid", why: "Thyroid tablets work best when taken the same way every day.", steps: ["Take the tablet on an empty stomach, 30 to 60 minutes before breakfast", "Keep tea, coffee, calcium and iron 4 hours away from it", "Test TSH as often as your doctor advises"] };
+    case "pcos":
+      return { key: cond, icon: "heart", title: "Support PCOS with lifestyle", why: "Regular exercise and steady meals improve PCOS symptoms.", steps: ["150 minutes of exercise a week, with strength work twice", "Protein and fibre in every meal; fewer sweets and refined flour", "Sleep 7 to 9 hours at regular times"] };
+    case "heart":
+      return { key: cond, icon: "heart", title: "Protect your heart", why: "Daily routine matters as much as medicine for heart health.", steps: ["Medicines exactly as prescribed", "Only the activity your cardiologist approved", "Avoid smoking and second-hand smoke", "Seek help at once for chest pain or breathlessness"] };
+    case "pregnant": {
+      const gain = c.pregnancyWeightGain(m.weightKg, m.heightCm);
+      return { key: cond, icon: "baby", title: "Healthy pregnancy", why: `Recommended total weight gain for your pre-pregnancy BMI (${gain.bmi}) is ${gain.range[0]} to ${gain.range[1]} kg.`, steps: ["Iron, folic acid and calcium exactly as prescribed", "Do not skip antenatal check-ups", "Gentle walking only if your doctor agrees", "Eat small, frequent meals with protein"] };
+    }
+  }
+  void todayIso;
+  throw new Error(`unknown condition ${cond as string}`);
+}
+
+// ---------- Reminders: calendar links ----------
+
+/** A Google Calendar link that adds one daily recurring event (works on Android without any file). */
+export function googleCalendarLink(r: Reminder, todayIso: string, timeZone = "Asia/Kolkata"): string {
+  const d = todayIso.replaceAll("-", "");
+  const [h, mi] = r.time.split(":").map(Number);
+  const end = h * 60 + mi + 5;
+  const hhmm = (mins: number) => `${String(Math.floor(mins / 60) % 24).padStart(2, "0")}${String(mins % 60).padStart(2, "0")}00`;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Fitly: ${r.label}`,
+    details: "Daily reminder from Fitly. Open the app to tick it off.",
+    dates: `${d}T${hhmm(h * 60 + mi)}/${d}T${hhmm(end)}`,
+    ctz: timeZone,
+    recur: "RRULE:FREQ=DAILY",
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+/** An .ics file with every enabled reminder as a daily event with an alarm (iPhone, Samsung, Outlook). */
+export function remindersIcs(reminders: Reminder[], todayIso: string, url: string): string {
+  const d = todayIso.replaceAll("-", "");
+  const esc = (s: string) => s.replace(/[\\;,]/g, (ch) => `\\${ch}`);
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fitly//Reminders//EN", "CALSCALE:GREGORIAN"];
+  for (const r of reminders.filter((x) => x.enabled)) {
+    const [h, mi] = r.time.split(":");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${r.id}-${d}@fitly`,
+      `DTSTAMP:${d}T000000Z`,
+      `DTSTART:${d}T${h}${mi}00`,
+      "DURATION:PT5M",
+      "RRULE:FREQ=DAILY",
+      `SUMMARY:${esc(`Fitly: ${r.label}`)}`,
+      `URL:${url}`,
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${esc(r.label)}`,
+      "TRIGGER:PT0M",
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
+/** Reminders due now: time reached within the last `windowMin` minutes and not yet fired today. */
+export function dueReminders(reminders: Reminder[], now: Date, fired: Set<string>, windowMin = 30): Reminder[] {
+  const mins = now.getHours() * 60 + now.getMinutes();
+  return reminders.filter((r) => {
+    if (!r.enabled || fired.has(r.id)) return false;
+    const [h, m] = r.time.split(":").map(Number);
+    const at = h * 60 + m;
+    return mins >= at && mins - at < windowMin;
+  });
+}
+
+export function nextReminder(reminders: Reminder[], now: Date): Reminder | null {
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const on = reminders.filter((r) => r.enabled).map((r) => {
+    const [h, m] = r.time.split(":").map(Number);
+    return { r, at: h * 60 + m };
+  });
+  const later = on.filter((x) => x.at > mins).sort((a, b) => a.at - b.at);
+  if (later.length) return later[0].r;
+  const first = on.sort((a, b) => a.at - b.at)[0];
+  return first ? first.r : null;
+}

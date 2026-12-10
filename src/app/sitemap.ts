@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const u = (path: string) => `${SITE.url}${path}`;
   return [
     { url: u("/"), changeFrequency: "daily", priority: 1 },
+    { url: u("/today"), changeFrequency: "monthly", priority: 0.9 },
+    { url: u("/family"), changeFrequency: "monthly", priority: 0.8 },
     { url: u("/tools"), changeFrequency: "weekly", priority: 0.9 },
     { url: u("/calories"), changeFrequency: "weekly", priority: 0.9 },
     { url: u("/blog"), changeFrequency: "daily", priority: 0.8 },

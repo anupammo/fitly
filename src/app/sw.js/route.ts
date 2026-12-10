@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12);
 
 // Pages available offline from the first visit. Food and blog pages are cached as people open them.
-const PRECACHE_PAGES = ["/", "/offline", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
+const PRECACHE_PAGES = ["/", "/offline", "/today", "/family", "/rewards", "/reminders", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
 const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg"];
 
 function serviceWorker(version: string, pages: string[], files: string[]) {
@@ -105,6 +105,24 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
   // The page asks the waiting worker to take over when the user taps "Update".
   sw.addEventListener("message", (event) => {
     if (event.data?.type === "SKIP_WAITING") sw.skipWaiting();
+  });
+
+  // Tapping a reminder focuses an open Fitly window, or opens one.
+  sw.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const target = new URL(event.notification.data?.url ?? "/today", sw.location.origin).href;
+    event.waitUntil(
+      (async () => {
+        const all = await (sw.clients as unknown as { matchAll: (o: object) => Promise<any[]> }).matchAll({ type: "window", includeUncontrolled: true });
+        const open = all.find((c) => new URL(c.url).origin === sw.location.origin);
+        if (open) {
+          await open.focus();
+          if ("navigate" in open) await open.navigate(target);
+          return;
+        }
+        await (sw.clients as unknown as { openWindow: (u: string) => Promise<unknown> }).openWindow(target);
+      })(),
+    );
   });
 
   sw.addEventListener("fetch", (event) => {
