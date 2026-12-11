@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import * as f from "./family";
+import { insights } from "./habits";
+import { addDays } from "./calculators";
 import { ACTIVITY_LEVELS } from "./calculators";
 import { _setLangForTest, t } from "./i18n";
 
@@ -26,6 +28,8 @@ const people: f.Member[] = [
   base({ id: "s", birthYear: 1950, relation: "grandmother", goal: "maintain" }),
   base({ id: "c", birthYear: 2017, relation: "son", weightKg: 25, heightCm: 125, goal: "maintain" }),
   base({ id: "t", birthYear: 2011, relation: "daughter", weightKg: 45, heightCm: 155, goal: "maintain" }),
+  base({ id: "r", routine: { ...f.defaultRoutine("adult"), sports: ["badminton", "gym"], days: 4, membership: true, work: "desk" } }),
+  base({ id: "h", routine: { ...f.defaultRoutine("adult"), work: "home" } }),
 ];
 
 const devanagari = /[ऀ-ॿ]/;
@@ -60,7 +64,19 @@ describe("Hindi", () => {
       ...f.LEVEL_TITLES, ...Object.values(ACTIVITY_LEVELS).map((a) => a.label),
       ...s.reminders.map((r) => r.label),
       ...["Great", "Good, room to grow", "Needs attention"],
+      ...Object.values(f.SPORTS), ...Object.values(f.WORK_TYPES),
+      ...people.flatMap((m) => f.checkinReminders(m).map((r) => r.label)),
     ];
+    // Habits that trigger every tip.
+    const busy: f.FamilyState = { ...s, habits: {} };
+    const calm: f.FamilyState = { ...s, habits: {} };
+    for (let i = 0; i < 7; i++) {
+      busy.habits![addDays(today, -i)] = Object.fromEntries(people.map((m) => [m.id, { bed: i % 2 ? "00:45" : "22:00", wake: "05:30", sit: 9, work: 11, minutes: 0 }]));
+      calm.habits![addDays(today, -i)] = Object.fromEntries(people.map((m) => [m.id, { bed: "22:15", wake: "06:30", sit: 3, work: 0, minutes: 40 }]));
+      busy.logs[addDays(today, -i)] = Object.fromEntries(people.map((m) => [m.id, { water: 2 }]));
+    }
+    for (const st of [s, busy, calm])
+      for (const m of people) for (const x of insights(st, m, today)) texts.push(t(x.title, x.vars), t(x.text, x.vars));
     for (const m of people) {
       for (const task of f.dailyTasks(m, today)) texts.push(task.title, task.detail, task.unit ?? "");
       const a = f.analyze(s, m, today);

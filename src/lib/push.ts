@@ -27,7 +27,7 @@ export function buildSchedule(reminders: Reminder[], members: Pick<Member, "id" 
     .slice(0, 40)
     .map((r) => {
       const who = r.memberId ? members.find((m) => m.id === r.memberId)?.name : null;
-      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: "/today" };
+      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: typeof r.url === "string" && /^\/[a-z?=&/-]*$/.test(r.url) ? r.url : "/today" };
     });
 }
 

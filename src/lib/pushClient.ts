@@ -2,6 +2,7 @@
 // Web push on this phone: subscribe, keep the server's copy of the reminder times current, unsubscribe.
 import type { FamilyState } from "./family";
 import { t } from "./i18n";
+import { dailyTip } from "./tip";
 
 const FLAG = "fitly:push";
 const HASH = "fitly:push-hash";
@@ -45,7 +46,7 @@ function payload(sub: PushSubscription, s: FamilyState) {
     tzOffset: -new Date().getTimezoneOffset(),
     // Labels and title go out in the language the app is set to.
     title: t("Fitly reminder"),
-    reminders: s.reminders.map((r) => ({ ...r, label: t(r.label) })),
+    reminders: s.reminders.map((r) => ({ ...r, label: r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label) })),
     members: s.members.map((m) => ({ id: m.id, name: m.name })),
   });
 }

@@ -6,6 +6,7 @@ import { dueReminders, localIso } from "@/lib/family";
 import { fx, getFamily, useFamily } from "@/lib/useFamily";
 import { syncPush } from "@/lib/pushClient";
 import { t, useLang } from "@/lib/i18n";
+import { dailyTip } from "@/lib/tip";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
 
@@ -29,7 +30,7 @@ export default function ReminderAgent() {
   const family = useFamily();
   // Keep the server's copy of reminder times current so they arrive even when Fitly is closed.
   const lang = useLang();
-  const pushKey = JSON.stringify([family.reminders, family.members.map((m) => [m.id, m.name]), lang]);
+  const pushKey = JSON.stringify([family.reminders, family.members.map((m) => [m.id, m.name]), lang, dailyTip(family)]);
   useEffect(() => {
     const t = window.setTimeout(() => void syncPush(getFamily()).catch(() => {}), 2000);
     return () => clearTimeout(t);
@@ -48,9 +49,10 @@ export default function ReminderAgent() {
       if (!due.length) return;
       for (const r of due) {
         const who = r.memberId ? s.members.find((m) => m.id === r.memberId)?.name : null;
-        const text = who ? `${who}: ${t(r.label)}` : t(r.label);
-        notify(t("Fitly reminder"), text, "/today", r.id).then((shown) => {
-          if (!shown || document.visibilityState === "visible") fx({ kind: "toast", text, href: "/today" });
+        const label = r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label);
+        const text = who ? `${who}: ${label}` : label;
+        notify(t("Fitly reminder"), text, r.url ?? "/today", r.id).then((shown) => {
+          if (!shown || document.visibilityState === "visible") fx({ kind: "toast", text, href: r.url ?? "/today" });
         });
         fired.push(r.id);
       }

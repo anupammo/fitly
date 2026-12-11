@@ -1,0 +1,39 @@
+// Accepts an invite: this account starts sharing the inviter's family. Anything this account
+// already had in the cloud is merged into it, so nothing is lost.
+import { currentUserId } from "@/lib/auth/server";
+import { sql } from "@/lib/db";
+import { familyIdFor } from "@/lib/familyAccess";
+import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
+
+export const dynamic = "force-dynamic";
+const noStore = { "Cache-Control": "no-store" };
+const fail = (error: string, status = 400) => Response.json({ error }, { status, headers: noStore });
+
+export async function POST(req: Request) {
+  const me = await currentUserId();
+  if (!me) return fail("Not signed in", 401);
+  const { code } = ((await req.json().catch(() => ({}))) ?? {}) as { code?: string };
+  if (typeof code !== "string" || !/^[a-z0-9]{6,32}$/.test(code)) return fail("This invite link is not valid.");
+  const inv = (await sql()`SELECT family_id FROM family_invites WHERE code = ${code} AND expires_at > now()`) as { family_id: string }[];
+  if (!inv.length) return fail("This invite has expired. Ask for a new link.", 410);
+  const familyId = inv[0].family_id;
+
+  const current = await familyIdFor(me);
+  if (current === familyId) return Response.json({ ok: true, already: true }, { headers: noStore });
+  if (current !== me) return fail("You already share another family. Leave it first on the Account screen.", 409);
+  const sharing = (await sql()`SELECT 1 FROM family_access WHERE family_id = ${me} LIMIT 1`) as unknown[];
+  if (sharing.length) return fail("Others already share your family, so you cannot join another one.", 409);
+
+  // Fold this account's own cloud copy into the family it is joining.
+  const mine = (await sql()`SELECT data FROM family_data WHERE user_id = ${me}`) as { data: FamilyState }[];
+  if (mine.length) {
+    const theirs = (await sql()`SELECT data FROM family_data WHERE user_id = ${familyId}`) as { data: FamilyState }[];
+    const merged = theirs.length ? mergeFamily(parseFamily(JSON.stringify(theirs[0].data)), parseFamily(JSON.stringify(mine[0].data))) : parseFamily(JSON.stringify(mine[0].data));
+    await sql()`
+      INSERT INTO family_data (user_id, data) VALUES (${familyId}, ${JSON.stringify(merged)}::jsonb)
+      ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    await sql()`DELETE FROM family_data WHERE user_id = ${me}`;
+  }
+  await sql()`INSERT INTO family_access (user_id, family_id) VALUES (${me}, ${familyId}) ON CONFLICT (user_id) DO UPDATE SET family_id = EXCLUDED.family_id, joined_at = now()`;
+  return Response.json({ ok: true }, { headers: noStore });
+}

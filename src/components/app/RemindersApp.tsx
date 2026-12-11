@@ -114,9 +114,9 @@ export default function RemindersApp() {
       <ul className="reminder-list">
         {sorted.map((r) => (
           <li key={r.id} className={r.enabled ? undefined : "is-off"}>
-            <input type="time" value={r.time} aria-label={tr("Time")} onChange={(e) => e.target.value && setR(r.id, { time: e.target.value })} />
+            <input type="time" value={r.time} aria-label={tr("Time")} onChange={(e) => e.target.value && setR(r.id, { time: e.target.value, auto: false })} />
             <div className="rem-main">
-              <input value={tr(r.label)} aria-label={tr("Reminder text")} maxLength={60} onChange={(e) => setR(r.id, { label: e.target.value })} />
+              <input value={tr(r.label)} aria-label={tr("Reminder text")} maxLength={90} onChange={(e) => setR(r.id, { label: e.target.value, auto: false })} />
               <div className="rem-meta">
                 <select value={r.memberId ?? ""} aria-label={tr("For")} onChange={(e) => setR(r.id, { memberId: e.target.value || null })}>
                   <option value="">{tr("Everyone")}</option>
@@ -126,6 +126,11 @@ export default function RemindersApp() {
                     </option>
                   ))}
                 </select>
+                {r.url?.startsWith("/checkin") && (
+                  <a href={r.url} className="tag">
+                    {tr("Check-in")}
+                  </a>
+                )}
                 <a href={googleCalendarLink(r, today)} target="_blank" rel="noopener noreferrer">
                   + Google Calendar
                 </a>

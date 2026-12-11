@@ -5,7 +5,10 @@ import Icon3D from "@/components/Icon3D";
 import Mascot from "./Mascot";
 import { fx, useFamily, useHydrated } from "@/lib/useFamily";
 import { t as tr, useLang } from "@/lib/i18n";
-import { deleteCloudCopy, refreshSession, signInWithGoogle, signOut, syncNow, useSync } from "@/lib/sync";
+import {
+  createInvite, deleteCloudCopy, familyPeople, joinFamily, pendingInvite, refreshSession, rememberInvite, removeFromFamily, signInWithGoogle, signOut, syncNow, useSync,
+  type FamilyPerson,
+} from "@/lib/sync";
 
 export function GoogleMark({ size = 20 }: { size?: number }) {
   return (
@@ -60,16 +63,34 @@ export default function AccountApp() {
   const family = useFamily();
   const [msg, setMsg] = useState<string | null>(null);
   const [, tick] = useState(0);
+  const [invite, setInvite] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
 
-  // Coming back from Google: read the new session straight away.
+  // Coming back from Google: read the new session straight away. An invite link (?invite=code)
+  // is remembered across the Google round trip.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("signedin")) {
-      void refreshSession();
-      window.history.replaceState(null, "", "/account");
-    }
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get("invite");
+    if (code && /^[a-z0-9]{6,32}$/.test(code)) rememberInvite(code);
+    setInvite(pendingInvite());
+    if (q.has("signedin")) void refreshSession();
+    if (q.has("signedin") || code) window.history.replaceState(null, "", "/account");
     const t = setInterval(() => tick((n) => n + 1), 30_000);
     return () => clearInterval(t);
   }, []);
+
+  // Signed in with an invite waiting: join that family.
+  useEffect(() => {
+    if (!sync.user || !invite || joining) return;
+    setJoining(true);
+    void joinFamily(invite).then((r) => {
+      setJoining(false);
+      setInvite(null);
+      if (r.ok) fx({ kind: "confetti" });
+      setMsg(r.ok ? tr("You now share this family. Changes on either phone show up on both.") : tr(r.error));
+      if (!r.ok) rememberInvite(null);
+    });
+  }, [sync.user, invite, joining]);
 
   if (!hydrated || sync.phase === "loading") return <div className="skeleton" aria-busy="true" />;
 
@@ -86,18 +107,27 @@ export default function AccountApp() {
       <div className="account">
         <div className="account-hero">
           <Mascot mood="wave" size={120} />
-          <h1>{tr("Keep your family safe")}</h1>
-          <p className="muted">{tr("Sign in once and your family's profiles, streaks and badges are backed up and follow you to every phone.")}</p>
+          {invite ? (
+            <>
+              <h1>{tr("You're invited to share a family")}</h1>
+              <p className="muted">{tr("Sign in with your own Google account. You'll see the same family profiles, ticks and rewards, and changes on either phone show up on both.")}</p>
+            </>
+          ) : (
+            <>
+              <h1>{tr("Keep your family safe")}</h1>
+              <p className="muted">{tr("Sign in once and your family's profiles, streaks and badges are backed up and follow you to every phone.")}</p>
+            </>
+          )}
         </div>
         <ul className="benefits">
           <li><Icon3D name="shield" size={34} /><span><b>{tr("Never lose progress")}</b> {tr("if your phone is lost, reset or replaced.")}</span></li>
           <li><Icon3D name="family" size={34} /><span><b>{tr("Same family on every phone.")}</b> {tr("Ticks from Papa's phone show up on yours.")}</span></li>
           <li><Icon3D name="crown" size={34} /><span><b>{tr("Keep your streaks and levels")}</b> {tr("when you reinstall the app.")}</span></li>
         </ul>
-        <GoogleButton next="/account?signedin=1" />
+        <GoogleButton next="/account?signedin=1" label={invite ? tr("Sign in with Google to join") : undefined} />
         <p className="muted small consent-note">
           {tr(
-            "By continuing, you agree that Fitly stores your family's profiles and check-ins in a secure cloud database linked to your Google account, so only you can read them. We never sell health data. You can delete the cloud copy at any time from this screen.",
+            "By continuing, you agree that Fitly stores your family's profiles and check-ins in a secure cloud database linked to your Google account, so only you and the family members you invite can read them. We never sell health data. You can delete the cloud copy at any time from this screen.",
           )}
         </p>
         {family.members.length > 0 && <p className="muted small">{tr(family.members.length > 1 ? "The {n} profiles on this phone will be added to your account." : "The 1 profile on this phone will be added to your account.", { n: family.members.length })}</p>}
@@ -130,6 +160,10 @@ export default function AccountApp() {
         </button>
       </div>
 
+      {joining && <p className="notice">{tr("Joining the family…")}</p>}
+      {msg && !joining && <p className="notice">{msg}</p>}
+      <ShareFamily />
+
       <section className="section-tight">
         <h2>{tr("Use Fitly on another phone")}</h2>
         <p className="muted">{tr("Open Fitly on that phone, go to Account and sign in with the same Google account. Everyone's profiles and ticks appear there and stay in step.")}</p>
@@ -160,8 +194,88 @@ export default function AccountApp() {
         >
           {tr("Delete my cloud data")}
         </button>
-        {msg && <p className="muted small">{msg}</p>}
       </section>
     </div>
+  );
+}
+
+/** Invite a spouse or parent: they sign in with their own Google account and share this family. */
+function ShareFamily() {
+  useLang();
+  const sync = useSync();
+  const [info, setInfo] = useState<{ owner: boolean; people: FamilyPerson[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const load = () => void familyPeople().then(setInfo);
+  useEffect(load, [sync.lastSync]);
+
+  const invite = async () => {
+    setBusy(true);
+    setErr(null);
+    const url = await createInvite();
+    setBusy(false);
+    if (!url) return setErr(tr("Could not create a link right now. Try again."));
+    setLink(url);
+    const text = `${tr("Join our family on Fitly. Open this link and sign in with your Google account to see and update our family:")}\n${url}`;
+    try {
+      if (navigator.share) return void (await navigator.share({ title: tr("Join our family on Fitly"), text }));
+    } catch {
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+
+  const remove = async (p: FamilyPerson) => {
+    const question = p.you
+      ? tr("Stop sharing this family? You keep a copy on this phone and in your account.")
+      : tr("Remove {name} from your family? Their phone keeps a copy but stops syncing.", { name: p.name || p.email });
+    if (!window.confirm(question)) return;
+    const e = await removeFromFamily(p.you ? undefined : p.id);
+    setErr(e ? tr(e) : null);
+    load();
+  };
+
+  const others = info?.people.filter((p) => !p.you) ?? [];
+  return (
+    <section className="section-tight share-family card">
+      <div className="share-head">
+        <Icon3D name="family" size={40} />
+        <div>
+          <h2>{tr("Share with your family")}</h2>
+          <p className="muted small">
+            {tr("Your wife, husband or parents sign in with their own Google account on their phone and see the same family: profiles, ticks, rewards and reminders.")}
+          </p>
+        </div>
+      </div>
+      {info && info.people.length > 1 && (
+        <ul className="people">
+          {info.people.map((p) => (
+            <li key={p.id}>
+              {p.image ? <img src={p.image} alt="" referrerPolicy="no-referrer" /> : <span className="initials">{(p.name || p.email).slice(0, 1).toUpperCase()}</span>}
+              <span>
+                <b>{p.you ? tr("You") : p.name || p.email}</b>
+                <small className="muted">{p.owner ? tr("Started this family") : tr("Joined")}</small>
+              </span>
+              {(info.owner && !p.you) || (p.you && !p.owner) ? (
+                <button className="link-button danger" onClick={() => void remove(p)}>
+                  {p.you ? tr("Leave") : tr("Remove")}
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {others.length === 0 && info && <p className="muted small">{tr("No one else shares this family yet.")}</p>}
+      <button className="btn" disabled={busy} onClick={() => void invite()}>
+        {busy ? "…" : tr("Invite to sync with this family")}
+      </button>
+      {link && (
+        <p className="muted small">
+          {tr("Link sent. It works for 7 days:")} <span className="mono">{link}</span>
+        </p>
+      )}
+      {err && <p className="form-error">{err}</p>}
+    </section>
   );
 }

@@ -2,6 +2,7 @@
 // the stored one (nothing logged on either side is lost) and returns the result.
 import { currentUserId } from "@/lib/auth/server";
 import { sql } from "@/lib/db";
+import { familyIdFor } from "@/lib/familyAccess";
 import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
 
 export const dynamic = "force-dynamic";
@@ -17,15 +18,21 @@ async function load(userId: string): Promise<Row | null> {
   return rows[0] ?? null;
 }
 
+/** The family this account reads and writes (its own, or one it was invited to). */
+async function family(): Promise<string | null> {
+  const me = await currentUserId();
+  return me ? familyIdFor(me) : null;
+}
+
 export async function GET() {
-  const userId = await currentUserId();
+  const userId = await family();
   if (!userId) return unauthorized();
   const row = await load(userId);
   return Response.json({ data: row ? parseFamily(JSON.stringify(row.data)) : null, updatedAt: row?.updated_at ?? null }, { headers: noStore });
 }
 
 export async function PUT(req: Request) {
-  const userId = await currentUserId();
+  const userId = await family();
   if (!userId) return unauthorized();
   const text = await req.text();
   if (text.length > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
@@ -51,8 +58,16 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE() {
-  const userId = await currentUserId();
-  if (!userId) return unauthorized();
-  await sql()`DELETE FROM family_data WHERE user_id = ${userId}`;
+  const me = await currentUserId();
+  if (!me) return unauthorized();
+  const familyId = await familyIdFor(me);
+  if (familyId !== me) {
+    // Someone who joined a family just stops sharing it; the family itself stays.
+    await sql()`DELETE FROM family_access WHERE user_id = ${me}`;
+    return Response.json({ ok: true }, { headers: noStore });
+  }
+  await sql()`DELETE FROM family_access WHERE family_id = ${me}`;
+  await sql()`DELETE FROM family_invites WHERE family_id = ${me}`;
+  await sql()`DELETE FROM family_data WHERE user_id = ${me}`;
   return Response.json({ ok: true }, { headers: noStore });
 }

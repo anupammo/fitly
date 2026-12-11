@@ -29,6 +29,32 @@ export const CONDITIONS: Record<Condition, string> = {
   pregnant: "Pregnant",
 };
 
+export type Sport =
+  | "walking" | "running" | "cricket" | "football" | "badminton" | "tabletennis" | "tennis" | "yoga" | "gym" | "swimming"
+  | "cycling" | "dance" | "kabaddi" | "basketball" | "volleyball" | "homeworkout" | "other";
+export const SPORTS: Record<Sport, string> = {
+  walking: "Walking", running: "Running", cricket: "Cricket", football: "Football", badminton: "Badminton", tabletennis: "Table tennis",
+  tennis: "Tennis", yoga: "Yoga", gym: "Gym", swimming: "Swimming", cycling: "Cycling", dance: "Dance", kabaddi: "Kabaddi",
+  basketball: "Basketball", volleyball: "Volleyball", homeworkout: "Home workout", other: "Other sport",
+};
+export type WorkType = "desk" | "feet" | "physical" | "home" | "student" | "retired";
+export const WORK_TYPES: Record<WorkType, string> = {
+  desk: "Desk job", feet: "On my feet", physical: "Physical work", home: "Homemaker", student: "Student", retired: "Retired",
+};
+export type Routine = {
+  sports: Sport[];
+  /** Days a week they play or work out. */
+  days: number;
+  when: "morning" | "evening" | "varies";
+  /** Pays for a gym, yoga class or club. */
+  membership: boolean;
+  wake: string; // "06:30"
+  bed: string; // "23:00"
+  work: WorkType;
+  workStart: string;
+  workEnd: string;
+};
+
 export type Goal = "lose" | "maintain" | "gain" | "fitness";
 export const GOALS: Record<Goal, string> = { lose: "Lose weight", maintain: "Stay healthy", gain: "Gain weight", fitness: "Get fitter and stronger" };
 
@@ -52,12 +78,35 @@ export type Member = {
   sleepHours: number; // typical night, as reported
   waterGlasses: number; // typical day, as reported
   createdAt: string; // ISO date
+  /** Sports, work and sleep schedule. Missing on profiles made before it existed. */
+  routine?: Routine;
 };
 
 /** memberId -> taskId -> value (1 for a ticked task, a count for counters such as water) */
 export type DayLog = Record<string, Record<string, number>>;
 export type WeightEntry = { date: string; kg: number };
-export type Reminder = { id: string; time: string; label: string; memberId: string | null; enabled: boolean };
+export type Reminder = {
+  id: string;
+  time: string;
+  label: string;
+  memberId: string | null;
+  enabled: boolean;
+  /** Page the notification opens (defaults to /today). */
+  url?: string;
+  /** Set by Fitly from the routine; editing the time or text clears it so Fitly stops moving it. */
+  auto?: boolean;
+};
+
+/** Answers to the day's check-in questions, per member. */
+export type Habit = {
+  bed?: string; // went to bed last night, "23:15"
+  wake?: string; // woke up today, "06:40"
+  work?: number; // hours of work or study
+  sit?: number; // hours sitting
+  sports?: Sport[];
+  minutes?: number; // minutes of sport or workout
+  at?: string; // when last answered (ISO), to pick the newer side when syncing
+};
 
 export type FamilyState = {
   version: 1;
@@ -70,6 +119,10 @@ export type FamilyState = {
   savedAt?: string;
   /** Ids of deleted members, so a sync never brings them back. */
   removed?: string[];
+  /** date -> memberId -> check-in answers */
+  habits?: Record<string, Record<string, Habit>>;
+  /** Set once the check-in reminders have been added to an older family. */
+  checkins?: boolean;
 };
 
 export const STORAGE_KEY = "fitly:family:v1";
@@ -85,20 +138,98 @@ export const defaultReminders = (): Reminder[] => [
   { id: "r-sleep", time: "22:30", label: "Wind down: screens off, bed soon", memberId: null, enabled: false },
 ];
 
-export const defaultFamily = (): FamilyState => ({ version: 1, members: [], activeId: null, logs: {}, weights: {}, reminders: defaultReminders() });
+// ---------- Routine and check-in reminders ----------
+
+const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+export const hhmmOf = (mins: number) => {
+  const m = ((Math.round(mins) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+export const validTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+export function defaultRoutine(stage: Stage): Routine {
+  const young = stage === "child" || stage === "teen";
+  return {
+    sports: [],
+    days: 0,
+    when: "evening",
+    membership: false,
+    wake: young ? "06:30" : "06:30",
+    bed: stage === "child" ? "21:30" : stage === "teen" ? "22:30" : "23:00",
+    work: young ? "student" : stage === "senior" ? "retired" : "desk",
+    workStart: young ? "08:00" : "09:30",
+    workEnd: young ? "14:00" : "18:30",
+  };
+}
+
+export const isWorking = (r: Routine) => r.work === "desk" || r.work === "feet" || r.work === "physical";
+
+/**
+ * The questions Fitly asks during the day, timed to the main user's routine:
+ * sleep after waking, water at lunch, work at the end of the work day, workouts in the evening.
+ */
+export function checkinReminders(m?: Member): Reminder[] {
+  const r = m?.routine;
+  const wake = r && validTime(r.wake) ? toMin(r.wake) : toMin("06:30");
+  const out: Reminder[] = [
+    { id: "q-sleep", time: hhmmOf(Math.max(wake + 30, toMin("05:30"))), label: "Good morning! How did you sleep? Log your bedtime and wake-up", memberId: null, enabled: true, url: "/checkin?q=sleep", auto: true },
+    { id: "q-water", time: "12:30", label: "Water check: how many glasses so far?", memberId: null, enabled: true, url: "/checkin?q=water", auto: true },
+    { id: "q-tip", time: "13:30", label: "Your daily health tip", memberId: null, enabled: true, url: "/checkin", auto: true },
+  ];
+  if (!r || isWorking(r) || r.work === "student") {
+    const start = r && validTime(r.workStart) ? toMin(r.workStart) : toMin("09:30");
+    const end = r && validTime(r.workEnd) ? toMin(r.workEnd) : toMin("18:30");
+    if (!r || r.work === "desk")
+      out.push({ id: "q-desk", time: hhmmOf(start + Math.max(60, Math.round((end - start) / 2))), label: "Desk break: stand up and walk for 5 minutes", memberId: null, enabled: true, url: "/today", auto: true });
+    out.push({ id: "q-work", time: hhmmOf(end + 15), label: "How was your day? Log work hours and sitting time", memberId: null, enabled: true, url: "/checkin?q=work", auto: true });
+  }
+  const moveAt = r?.when === "morning" ? Math.min(wake + 120, toMin("10:00")) : toMin("20:00");
+  out.push({ id: "q-move", time: hhmmOf(moveAt), label: "Did you play or work out today? Log it", memberId: null, enabled: true, url: "/checkin?q=move", auto: true });
+  return out;
+}
+
+/** Re-time the reminders Fitly manages after the main user's routine changes. Edited ones stay put. */
+export function retimeReminders(reminders: Reminder[], m: Member): Reminder[] {
+  const fresh = checkinReminders(m);
+  const byId = new Map(fresh.map((x) => [x.id, x]));
+  const kept = reminders
+    .filter((x) => !(x.auto && x.id.startsWith("q-") && !byId.has(x.id)))
+    .map((x) => (x.auto && byId.has(x.id) ? { ...x, time: byId.get(x.id)!.time } : x));
+  const have = new Set(kept.map((x) => x.id));
+  const added = fresh.filter((x) => !have.has(x.id));
+  // Wind-down 30 minutes before the bedtime target.
+  const bed = bedTarget(m, targets(m, m.createdAt));
+  return [...kept, ...added].map((x) => (x.id === "r-sleep" && x.auto !== false ? { ...x, time: hhmmOf(toMin(bed) - 30) } : x));
+}
+
+/** The main user on this family: the "Me" profile, else the first one. */
+export const mainMember = (s: Pick<FamilyState, "members">) => s.members.find((x) => x.relation === "self") ?? s.members[0];
+
+export const defaultFamily = (): FamilyState => ({ version: 1, members: [], activeId: null, logs: {}, weights: {}, reminders: [...defaultReminders(), ...checkinReminders()], habits: {}, checkins: true });
 
 export function parseFamily(raw: string | null): FamilyState {
   if (!raw) return defaultFamily();
   try {
     const s = JSON.parse(raw);
     if (s?.version !== 1 || !Array.isArray(s.members)) return defaultFamily();
-    return {
+    const out: FamilyState = {
       ...defaultFamily(),
       ...s,
       logs: s.logs && typeof s.logs === "object" ? s.logs : {},
       weights: s.weights && typeof s.weights === "object" ? s.weights : {},
+      habits: s.habits && typeof s.habits === "object" ? s.habits : {},
       reminders: Array.isArray(s.reminders) ? s.reminders : defaultReminders(),
     };
+    // Families from before the daily check-ins get them once.
+    if (!s.checkins) {
+      const have = new Set(out.reminders.map((r) => r.id));
+      out.reminders = [...out.reminders, ...checkinReminders(mainMember(out)).filter((r) => !have.has(r.id))];
+      out.checkins = true;
+    }
+    return out;
   } catch {
     return defaultFamily();
   }
@@ -224,12 +355,16 @@ export function dailyTasks(m: Member, todayIso: string): Task[] {
 
   if (!young) tasks.push({ id: "protein", title: "Protein in every meal", detail: `Try ${PROTEIN_IDEAS[m.diet]}`, icon: "bowl", xp: 10, target: 1 });
 
-  const bed = t.stage === "child" ? "21:30" : t.stage === "teen" ? "22:30" : "23:00";
+  const bed = bedTarget(m, t);
   tasks.push({ id: "sleep", title: `In bed by ${bed}`, detail: `Aim for ${t.sleep[0]} to ${t.sleep[1]} hours of sleep`, icon: "moon", xp: 10, target: 1 });
 
   if (t.stage === "senior") tasks.push({ id: "balance", title: "5 minutes of balance exercises", detail: "Stand on one leg holding a chair, heel-to-toe walk", icon: "yoga", xp: 10, target: 1 });
   else if (young) tasks.push({ id: "screen", title: "Screen time under 2 hours", detail: "Outside school work", icon: "eye", xp: 10, target: 1 });
+  else if (m.routine?.sports.length && m.routine.days > 0)
+    tasks.push({ id: "workout", title: "Your workout or sport", detail: "30 minutes or more of your routine", icon: "dumbbell", xp: 15, target: 1 });
   else tasks.push({ id: "stretch", title: "10 minutes of yoga or stretching", detail: "Surya namaskar, or any stretch routine", icon: "yoga", xp: 10, target: 1 });
+  if (!young && m.routine?.work === "desk")
+    tasks.push({ id: "breaks", title: "Move every hour at work", detail: "Stand up and walk for 2 to 5 minutes each hour", icon: "steps", xp: 10, target: 1 });
 
   if (!young && (m.goal === "lose" || m.conditions.includes("diabetes") || m.conditions.includes("pcos")))
     tasks.push({ id: "nosugar", title: "No sugary drinks or sweets", detail: "Swap for chaas, nimbu pani without sugar, or fruit", icon: "nosugar", xp: 10, target: 1 });
@@ -248,6 +383,16 @@ export function dailyTasks(m: Member, todayIso: string): Task[] {
   if (m.conditions.includes("bp")) tasks.push({ id: "salt", title: "Low salt today", detail: "Under 1 teaspoon in total; go easy on pickle, papad and namkeen", icon: "salt", xp: 10, target: 1 });
 
   return tasks;
+}
+
+/** Bedtime that still gives the minimum sleep before the usual wake-up. */
+export function bedTarget(m: Member, t: { stage: Stage; sleep: [number, number] }): string {
+  const fallback = t.stage === "child" ? "21:30" : t.stage === "teen" ? "22:30" : "23:00";
+  const wake = m.routine?.wake;
+  if (!validTime(wake)) return fallback;
+  // Round down to the quarter hour.
+  const mins = toMin(wake) - t.sleep[0] * 60;
+  return hhmmOf(Math.floor(mins / 15) * 15);
 }
 
 export const isDone = (task: Task, value: number | undefined) => (value ?? 0) >= task.target;
@@ -501,7 +646,8 @@ export function analyze(s: FamilyState, m: Member, todayIso: string) {
 
   const moveTask = grown ? "steps" : "play";
   const moveRate = recentRate(s, m, moveTask, todayIso);
-  const reported = { sedentary: 4, light: 10, moderate: 16, active: 20, athlete: 20 }[m.activity];
+  const days = m.routine?.days ?? 0;
+  const reported = Math.max({ sedentary: 4, light: 10, moderate: 16, active: 20, athlete: 20 }[m.activity], days >= 5 ? 20 : days >= 3 ? 16 : days >= 1 ? 10 : 0);
   parts.push({
     key: "activity",
     label: "Activity",
@@ -884,9 +1030,19 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     if (byDate.size) weights[mid] = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   }
 
+  // Check-in answers: per member per day, the side answered most recently wins.
+  const habits: Record<string, Record<string, Habit>> = {};
+  for (const src of [lose.habits, win.habits])
+    for (const [date, day] of Object.entries(src ?? {}))
+      for (const [mid, h] of Object.entries(day ?? {})) {
+        if (!keep.has(mid) || !h) continue;
+        const prev = habits[date]?.[mid];
+        if (!prev || (h.at ?? "") >= (prev.at ?? "")) (habits[date] ??= {})[mid] = h;
+      }
+
   const activeId = local.activeId && keep.has(local.activeId) ? local.activeId : members[0]?.id ?? null;
   const reminders = win.reminders.map((r) => (r.memberId && !keep.has(r.memberId) ? { ...r, memberId: null } : r));
-  return { version: 1, members, activeId, logs, weights, reminders, savedAt: win.savedAt, removed };
+  return { version: 1, members, activeId, logs, weights, reminders, savedAt: win.savedAt, removed, habits, checkins: true };
 }
 
 /** True when two copies hold the same data (ignoring which member is open on this phone). */

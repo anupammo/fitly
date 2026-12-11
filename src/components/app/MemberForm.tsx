@@ -1,19 +1,26 @@
 "use client";
-// Three-step profile wizard: basics, body, lifestyle. Data stays on this phone.
-import { useState } from "react";
+// Four-step profile wizard: basics, body, lifestyle, routine. Data stays on this phone.
+import { useEffect, useState } from "react";
 import { ACTIVITY_LEVELS, type ActivityLevel } from "@/lib/calculators";
-import { CONDITIONS, DIETS, GOALS, RELATIONS, stageOf, type Condition, type Diet, type Goal, type Member, type Relation } from "@/lib/family";
+import {
+  CONDITIONS, DIETS, GOALS, RELATIONS, SPORTS, WORK_TYPES, defaultRoutine, isWorking, stageOf,
+  type Condition, type Diet, type Goal, type Member, type Relation, type Routine, type Sport, type WorkType,
+} from "@/lib/family";
+import { cmToFtIn, cmToIn, ftInToCm, inToCm, setLengthUnit, useLengthUnit, type LengthUnit } from "@/lib/units";
 import { t as tr, useLang } from "@/lib/i18n";
 import Avatar, { AVATAR_COLORS } from "./Avatar";
 
-const STEPS = ["About", "Body", "Lifestyle"];
+const STEPS = ["About", "Body", "Lifestyle", "Routine"];
 
 export default function MemberForm({ initial, year, isNew, onSave, onCancel }: { initial: Member; year: number; isNew: boolean; onSave: (m: Member) => void; onCancel: () => void }) {
   useLang();
-  const [m, setM] = useState<Member>(initial);
+  const [m, setM] = useState<Member>(() => ({ ...initial, routine: initial.routine ?? defaultRoutine(stageOf(year - initial.birthYear)) }));
+  const unit = useLengthUnit();
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState(!isNew);
   const set = <K extends keyof Member>(k: K, v: Member[K]) => setM((x) => ({ ...x, [k]: v }));
+  const setR = <K extends keyof Routine>(k: K, v: Routine[K]) => setM((x) => ({ ...x, routine: { ...(x.routine ?? defaultRoutine(stageOf(year - x.birthYear))), [k]: v } }));
+  const r = m.routine!;
   const age = year - m.birthYear;
   const grown = stageOf(age) === "adult" || stageOf(age) === "senior";
 
@@ -24,7 +31,7 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
   const errors = [
     !m.name.trim() && "Add a name",
     (m.birthYear < year - 110 || m.birthYear > year) && "Check the birth year",
-    (m.heightCm < 50 || m.heightCm > 230) && "Height should be 50 to 230 cm",
+    (m.heightCm < 50 || m.heightCm > 230) && (unit === "ft" ? "Height should be 1 ft 8 in to 7 ft 6 in" : "Height should be 50 to 230 cm"),
     (m.weightKg < 3 || m.weightKg > 300) && "Weight should be 3 to 300 kg",
   ].filter(Boolean) as string[];
   const stepErrors = step === 0 ? errors.slice(0, 2) : step === 1 ? errors.slice(2) : [];
@@ -105,12 +112,18 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
 
       {step === 1 && (
         <div className="wizard-body">
-          <div className="field-row">
-            <div className="field">
-              <label htmlFor="mf-h">{tr("Height (cm)")}</label>
-              <input id="mf-h" inputMode="decimal" value={m.heightCm || ""} onChange={(e) => set("heightCm", num(e.target.value, 0, 300) ?? 0)} />
-              <small className="muted">{m.heightCm > 0 ? `${Math.floor(m.heightCm / 30.48)} ft ${Math.round((m.heightCm / 2.54) % 12)} in` : ""}</small>
+          <div className="field">
+            <span className="label">{tr("Measure in")}</span>
+            <div className="segmented unit-toggle">
+              {(["ft", "cm"] as LengthUnit[]).map((u) => (
+                <button type="button" key={u} aria-pressed={unit === u} onClick={() => setLengthUnit(u)}>
+                  {u === "ft" ? tr("Feet and inches") : tr("Centimetres")}
+                </button>
+              ))}
             </div>
+          </div>
+          <div className="field-row">
+            <HeightField cm={m.heightCm} unit={unit} onChange={(v) => set("heightCm", v)} />
             <div className="field">
               <label htmlFor="mf-w">{isNew ? tr("Weight (kg)") : tr("Start weight (kg)")}</label>
               <input id="mf-w" inputMode="decimal" value={m.weightKg || ""} onChange={(e) => set("weightKg", num(e.target.value, 0, 400) ?? 0)} />
@@ -118,8 +131,8 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
           </div>
           {grown && (
             <div className="field">
-              <label htmlFor="mf-waist">{tr("Waist at the navel (cm, optional)")}</label>
-              <input id="mf-waist" inputMode="decimal" value={m.waistCm ?? ""} placeholder={tr("Skip if unsure")} onChange={(e) => set("waistCm", num(e.target.value, 30, 250))} />
+              <label htmlFor="mf-waist">{unit === "ft" ? tr("Waist at the navel (inches, optional)") : tr("Waist at the navel (cm, optional)")}</label>
+              <WaistInput cm={m.waistCm} unit={unit} onChange={(v) => set("waistCm", v)} />
             </div>
           )}
           <div className="field">
@@ -184,6 +197,87 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
               <input id="mf-water" inputMode="numeric" value={m.waterGlasses || ""} onChange={(e) => set("waterGlasses", num(e.target.value, 0, 30) ?? 0)} />
             </div>
           </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="wizard-body">
+          <div className="field">
+            <span className="label">{tr("Sports and workouts you do")}</span>
+            <div className="chips">
+              {(Object.keys(SPORTS) as Sport[]).map((k) => (
+                <button type="button" key={k} aria-pressed={r.sports.includes(k)} onClick={() => {
+                  const next = r.sports.includes(k) ? r.sports.filter((x) => x !== k) : [...r.sports, k];
+                  setR("sports", next);
+                  if (next.length && r.days === 0) setR("days", 3);
+                }}>
+                  {tr(SPORTS[k])}
+                </button>
+              ))}
+            </div>
+            <small className="muted">{tr("Pick all that apply, even if only on weekends. Skip if none.")}</small>
+          </div>
+          {r.sports.length > 0 && (
+            <>
+              <div className="field">
+                <span className="label">{tr("Days a week")}</span>
+                <div className="segmented">
+                  {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                    <button type="button" key={d} aria-pressed={r.days === d} onClick={() => setR("days", d)}>
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="field">
+                <span className="label">{tr("Usually in the")}</span>
+                <div className="segmented">
+                  {(["morning", "evening", "varies"] as const).map((w) => (
+                    <button type="button" key={w} aria-pressed={r.when === w} onClick={() => setR("when", w)}>
+                      {tr(w === "morning" ? "Morning" : w === "evening" ? "Evening" : "It varies")}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+          <label className="check">
+            <input type="checkbox" checked={r.membership} onChange={(e) => setR("membership", e.target.checked)} />
+            <span>{tr("Has a gym, yoga class, sports club or coaching membership")}</span>
+          </label>
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="mf-wake">{tr("Usual wake-up time")}</label>
+              <input id="mf-wake" type="time" value={r.wake} onChange={(e) => e.target.value && setR("wake", e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="mf-bed">{tr("Usual bedtime")}</label>
+              <input id="mf-bed" type="time" value={r.bed} onChange={(e) => e.target.value && setR("bed", e.target.value)} />
+            </div>
+          </div>
+          <div className="field">
+            <span className="label">{tr("Work or study")}</span>
+            <div className="chips">
+              {(Object.keys(WORK_TYPES) as WorkType[]).map((k) => (
+                <button type="button" key={k} aria-pressed={r.work === k} onClick={() => setR("work", k)}>
+                  {tr(WORK_TYPES[k])}
+                </button>
+              ))}
+            </div>
+          </div>
+          {(isWorking(r) || r.work === "student") && (
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="mf-ws">{r.work === "student" ? tr("School or college starts") : tr("Work starts")}</label>
+                <input id="mf-ws" type="time" value={r.workStart} onChange={(e) => e.target.value && setR("workStart", e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="mf-we">{r.work === "student" ? tr("Ends") : tr("Work ends")}</label>
+                <input id="mf-we" type="time" value={r.workEnd} onChange={(e) => e.target.value && setR("workEnd", e.target.value)} />
+              </div>
+            </div>
+          )}
+          <small className="muted">{tr("Fitly times your check-in questions, desk breaks and bedtime reminder to this routine.")}</small>
           {isNew && (
             <label className="check consent">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -209,5 +303,74 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
         </button>
       </div>
     </form>
+  );
+}
+
+/** Height as feet + inches or as centimetres. Keeps what is typed until it is a valid number. */
+function HeightField({ cm, unit, onChange }: { cm: number; unit: LengthUnit; onChange: (cm: number) => void }) {
+  const fi = cmToFtIn(cm || 0);
+  const [ft, setFt] = useState(cm ? String(fi.ft) : "");
+  const [inch, setInch] = useState(cm ? String(fi.inch) : "");
+  const [raw, setRaw] = useState(cm ? String(cm) : "");
+  useEffect(() => {
+    // Refill the boxes when the unit switches.
+    const x = cmToFtIn(cm || 0);
+    setFt(cm ? String(x.ft) : "");
+    setInch(cm ? String(x.inch) : "");
+    setRaw(cm ? String(Math.round(cm)) : "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit]);
+  if (unit === "cm")
+    return (
+      <div className="field">
+        <label htmlFor="mf-h">{tr("Height (cm)")}</label>
+        <input id="mf-h" inputMode="decimal" value={raw} onChange={(e) => {
+          setRaw(e.target.value);
+          const n = Number(e.target.value);
+          onChange(Number.isFinite(n) && n > 0 && n <= 300 ? n : 0);
+        }} />
+      </div>
+    );
+  const update = (f: string, i: string) => {
+    setFt(f);
+    setInch(i);
+    const nf = Number(f);
+    const ni = Number(i || 0);
+    onChange(Number.isFinite(nf) && nf > 0 && nf < 9 && Number.isFinite(ni) && ni >= 0 && ni < 12 ? ftInToCm(nf, ni) : 0);
+  };
+  return (
+    <div className="field">
+      <span className="label">{tr("Height")}</span>
+      <div className="ftin">
+        <input inputMode="numeric" aria-label={tr("Feet")} value={ft} onChange={(e) => update(e.target.value, inch)} />
+        <span>{tr("ft")}</span>
+        <input inputMode="numeric" aria-label={tr("Inches")} value={inch} onChange={(e) => update(ft, e.target.value)} />
+        <span>{tr("in")}</span>
+      </div>
+      {cm > 0 && <small className="muted">{Math.round(cm)} cm</small>}
+    </div>
+  );
+}
+
+function WaistInput({ cm, unit, onChange }: { cm: number | null; unit: LengthUnit; onChange: (cm: number | null) => void }) {
+  const show = (v: number | null) => (v ? String(unit === "ft" ? cmToIn(v) : Math.round(v)) : "");
+  const [raw, setRaw] = useState(show(cm));
+  useEffect(() => {
+    setRaw(show(cm));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit]);
+  return (
+    <input
+      id="mf-waist"
+      inputMode="decimal"
+      value={raw}
+      placeholder={tr("Skip if unsure")}
+      onChange={(e) => {
+        setRaw(e.target.value);
+        const n = Number(e.target.value);
+        const v = unit === "ft" ? inToCm(n) : n;
+        onChange(e.target.value && Number.isFinite(n) && v >= 30 && v <= 250 ? v : null);
+      }}
+    />
   );
 }

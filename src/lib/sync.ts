@@ -121,3 +121,61 @@ export async function deleteCloudCopy(): Promise<boolean> {
   if (res.ok) lastSynced = null;
   return res.ok;
 }
+
+// ---------- Sharing one family between several Google accounts ----------
+
+export type FamilyPerson = { id: string; name: string; email: string; image: string | null; owner: boolean; you: boolean };
+const INVITE_KEY = "fitly:invite";
+
+export async function familyPeople(): Promise<{ owner: boolean; people: FamilyPerson[] } | null> {
+  const res = await fetch("/api/family", { cache: "no-store" });
+  return res.ok ? res.json() : null;
+}
+
+/** A link that lets a spouse or parent sign in with their own Google account and share this family. */
+export async function createInvite(): Promise<string | null> {
+  await syncNow(); // make sure the family is in the cloud before anyone joins it
+  const res = await fetch("/api/family/invite", { method: "POST", cache: "no-store" });
+  if (!res.ok) return null;
+  const { code } = (await res.json()) as { code: string };
+  return `${window.location.origin}/account?invite=${code}`;
+}
+
+export const pendingInvite = () => {
+  try {
+    return localStorage.getItem(INVITE_KEY);
+  } catch {
+    return null;
+  }
+};
+export const rememberInvite = (code: string | null) => {
+  try {
+    if (code) localStorage.setItem(INVITE_KEY, code);
+    else localStorage.removeItem(INVITE_KEY);
+  } catch {}
+};
+
+/** Join the family behind an invite code, then pull it onto this phone. */
+export async function joinFamily(code: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Send this phone's profiles first so they are merged in, not lost.
+  await syncNow();
+  const res = await fetch("/api/family/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }), cache: "no-store" });
+  const body = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) return { ok: false, error: body.error ?? "Could not join right now. Try again." };
+  rememberInvite(null);
+  lastSynced = null;
+  await syncNow();
+  return { ok: true };
+}
+
+/** Owner removes someone, or (without an id) this account leaves the family it joined. */
+export async function removeFromFamily(userId?: string): Promise<string | null> {
+  const res = await fetch("/api/family", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId }), cache: "no-store" });
+  if (res.ok) {
+    lastSynced = null;
+    await syncNow();
+    return null;
+  }
+  const body = (await res.json().catch(() => ({}))) as { error?: string };
+  return body.error ?? "Could not do that right now.";
+}

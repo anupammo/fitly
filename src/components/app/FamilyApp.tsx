@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  analyze, blankMember, encodeMembers, parseFamily, currentWeight, levelFor, localIso, MAX_MEMBERS, memberStats, memberXp, milestones, RELATIONS, scoreLabel,
+  analyze, blankMember, encodeMembers, mainMember, retimeReminders, parseFamily, currentWeight, levelFor, localIso, MAX_MEMBERS, memberStats, memberXp, milestones, RELATIONS, scoreLabel,
   type Member, type Relation,
 } from "@/lib/family";
 import { fx, getFamily, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
 import { useSync } from "@/lib/sync";
 import { locale, t as tr, useLang } from "@/lib/i18n";
+import { formatHeight, useLengthUnit } from "@/lib/units";
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
@@ -48,11 +49,12 @@ export default function FamilyApp() {
         isNew={!existing}
         onCancel={() => router.back()}
         onSave={(m) => {
-          updateFamily((st) => ({
-            ...st,
-            members: existing ? st.members.map((x) => (x.id === m.id ? m : x)) : [...st.members, m],
-            activeId: existing ? st.activeId : st.activeId ?? m.id,
-          }));
+          updateFamily((st) => {
+            const members = existing ? st.members.map((x) => (x.id === m.id ? m : x)) : [...st.members, m];
+            // The main user's routine sets the times of the check-in questions.
+            const reminders = mainMember({ members })?.id === m.id ? retimeReminders(st.reminders, m) : st.reminders;
+            return { ...st, members, reminders, activeId: existing ? st.activeId : st.activeId ?? m.id };
+          });
           if (!existing) {
             fx({ kind: "confetti" });
             fx({ kind: "toast", text: tr("{name} joined the family. Their plan is ready.", { name: m.name }) });
@@ -144,6 +146,7 @@ function Missing() {
 
 function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: string; year: number; onEdit: () => void; onDeleted: () => void }) {
   useLang();
+  const unit = useLengthUnit();
   const s = useFamily();
   const a = analyze(s, m, today);
   const label = scoreLabel(a.score);
@@ -176,7 +179,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
         <div>
           <h1>{m.name}</h1>
           <p className="muted">
-            {tr(RELATIONS[m.relation])} · {tr("{n} yrs", { n: t.age })} · {m.heightCm} cm · {currentWeight(s, m)} kg
+            {tr(RELATIONS[m.relation])} · {tr("{n} yrs", { n: t.age })} · {formatHeight(m.heightCm, unit)} · {currentWeight(s, m)} kg
           </p>
           <p className="mini-stats">
             <span>
@@ -476,7 +479,7 @@ function CloudCard({ count }: { count: number }) {
         <span>
           <b>{sync.phase === "error" ? tr("Not synced yet") : tr("Backed up to your Google account")}</b>
           <span className="muted small">
-            {sync.user.email}. {tr("Sign in on any phone to see the same family.")}
+            {sync.user.email}. {tr("Invite your wife, husband or parents from Account to sync on their phones.")}
           </span>
         </span>
       </Link>
@@ -488,7 +491,7 @@ function CloudCard({ count }: { count: number }) {
         <b>{count ? tr("Back up your family") : tr("Already use Fitly on another phone?")}</b>
         <span className="muted small">
           {count
-            ? tr("Right now profiles live only on this phone. Sign in to keep them safe and use them on every phone.")
+            ? tr("Right now profiles live only on this phone. Sign in to keep them safe, then invite your wife, husband or parents to sync the same family on their phones.")
             : tr("Sign in with the same Google account to bring your family here.")}
         </span>
         <GoogleButton next="/account?signedin=1" label={tr("Sign in with Google")} />

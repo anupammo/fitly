@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { addDays } from "@/lib/calculators";
 import {
-  analyze, blankMember, coachLine, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
+  analyze, blankMember, coachLine, mainMember, SPORTS, retimeReminders, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
   type Member, type Task,
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
@@ -59,7 +59,10 @@ export default function TodayApp() {
         isNew
         onCancel={() => setAdding(false)}
         onSave={(m) => {
-          updateFamily((st) => ({ ...st, members: [...st.members, m], activeId: m.id }));
+          updateFamily((st) => {
+            const members = [...st.members, m];
+            return { ...st, members, activeId: m.id, reminders: mainMember({ members })?.id === m.id ? retimeReminders(st.reminders, m) : st.reminders };
+          });
           setAdding(false);
           fx({ kind: "confetti" });
           fx({ kind: "toast", text: tr("{name}'s plan is ready. Tick a task to earn your first XP!", { name: m.name }) });
@@ -80,6 +83,8 @@ export default function TodayApp() {
   const next = nextReminder(s.reminders, new Date());
   const tip = scope.focus[0] ?? scope.care[0];
   const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, water.target - (p.values.water ?? 0)));
+  const hab = s.habits?.[today]?.[active.id];
+  const checkins = hab ? [hab.bed, (p.values.water ?? 0) > 0 || undefined, hab.work, hab.minutes].filter((x) => x !== undefined).length : (p.values.water ?? 0) > 0 ? 1 : 0;
   const freezeUsed = stats.frozen.find((d) => d >= addDays(today, -6));
 
   const setValue = (task: Task, value: number) => {
@@ -233,7 +238,13 @@ export default function TodayApp() {
                 <Icon3D name={t.icon} size={44} />
                 <div className="task-text">
                   <b>{tr(t.title)}</b>
-                  <span>{t.target > 1 ? tr("{v} of {n} {unit}", { v, n: t.target, unit: t.unit ?? "" }) : tr(t.detail)}</span>
+                  <span>
+                    {t.target > 1
+                      ? tr("{v} of {n} {unit}", { v, n: t.target, unit: t.unit ?? "" })
+                      : t.id === "workout" && active.routine?.sports.length
+                        ? `${active.routine.sports.map((x) => tr(SPORTS[x])).join(", ")} · ${tr("30 minutes or more")}`
+                        : tr(t.detail)}
+                  </span>
                   {t.target > 1 && (
                     <span className="dots" aria-hidden>
                       {Array.from({ length: t.target }, (_, i) => (
@@ -307,6 +318,13 @@ export default function TodayApp() {
       )}
 
       <section className="quick-grid">
+        <Link href="/checkin" className="quick">
+          <Icon3D name="sparkle" size={36} />
+          <span>
+            <b>{tr("Daily check-in")}</b>
+            <small>{tr(checkins === 0 ? "Sleep, work and workouts: 4 quick questions" : "{n} of 4 answered today", { n: checkins })}</small>
+          </span>
+        </Link>
         <Link href="/reminders" className="quick">
           <Icon3D name="bell" size={36} />
           <span>
