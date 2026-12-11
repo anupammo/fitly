@@ -184,6 +184,15 @@ input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: 1px
   .header-install { padding: 6px 10px; }
 }
 .show-sm { display: none; }
+/* English / हिंदी switch */
+.lang-toggle { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: 999px; padding: 2px; background: var(--surface); }
+.lang-toggle button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.lang-toggle button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.lang-toggle.is-compact button { padding: 4px 9px; font-size: 0.8rem; }
+.site-header .lang-toggle { margin-left: 4px; }
+@media (max-width: 759px) { .site-header .lang-toggle { margin-left: auto; } }
+.welcome .lang-toggle { margin: 0 auto 12px; }
+:lang(hi) body { line-height: 1.6; }
 @media (max-width: 480px) { .show-sm { display: inline; } }
 
 /* ================= App layer (Today, Family, Rewards, Reminders) ================= */

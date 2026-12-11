@@ -9,10 +9,12 @@ import {
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
+import { locale, t as tr, useLang } from "@/lib/i18n";
 import Avatar from "./Avatar";
 import Rings, { ProgressRing } from "./Rings";
 import Mascot, { CoachBubble } from "./Mascot";
 import MemberForm from "./MemberForm";
+import LangToggle from "./LangToggle";
 
 function greeting(h: number) {
   if (h < 5) return "Good night";
@@ -22,6 +24,7 @@ function greeting(h: number) {
 }
 
 export default function TodayApp() {
+  useLang();
   const hydrated = useHydrated();
   const s = useFamily();
   const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
@@ -43,7 +46,7 @@ export default function TodayApp() {
     const d = localIso();
     const v = (st.logs[d]?.[m.id]?.water ?? 0) + 1;
     updateFamily((x) => ({ ...x, logs: { ...x.logs, [d]: { ...x.logs[d], [m.id]: { ...x.logs[d]?.[m.id], water: v } } } }));
-    fx({ kind: "toast", text: `Added a glass of water for ${m.name} (${v} today)` });
+    fx({ kind: "toast", text: tr("Added a glass of water for {name} ({n} today)", { name: m.name, n: v }) });
   }, [hydrated]);
 
   if (!hydrated) return <div className="skeleton" aria-busy="true" />;
@@ -59,7 +62,7 @@ export default function TodayApp() {
           updateFamily((st) => ({ ...st, members: [...st.members, m], activeId: m.id }));
           setAdding(false);
           fx({ kind: "confetti" });
-          fx({ kind: "toast", text: `${m.name}'s plan is ready. Tick a task to earn your first XP!` });
+          fx({ kind: "toast", text: tr("{name}'s plan is ready. Tick a task to earn your first XP!", { name: m.name }) });
         }}
       />
     );
@@ -94,39 +97,39 @@ export default function TodayApp() {
     if (nowDone && !wasDone) {
       setPop(task.id);
       window.setTimeout(() => setPop(null), 500);
-      fx({ kind: "xp", amount: task.xp, label: task.title.split(" ").slice(0, 3).join(" ") });
+      fx({ kind: "xp", amount: task.xp, label: tr(task.title) });
       const dp = dayProgress(active, after.logs[today], today);
       if (dp.done === dp.total) {
         fx({ kind: "confetti" });
-        fx({ kind: "xp", amount: 20, label: "Perfect day bonus" });
+        fx({ kind: "xp", amount: 20, label: tr("Perfect day bonus") });
       }
       const fdAfter = familyDay(after, today);
-      if (after.members.length > 1 && fdAfter.allPerfect && !famBefore) fx({ kind: "toast", text: "The whole family finished today! +30 XP family bonus" });
+      if (after.members.length > 1 && fdAfter.allPerfect && !famBefore) fx({ kind: "toast", text: tr("The whole family finished today! +30 XP family bonus") });
     }
     const lvlAfter = levelFor(familyStats(after, today).xp);
-    if (lvlAfter.level > lvlBefore) fx({ kind: "levelup", level: lvlAfter.level, title: lvlAfter.title });
+    if (lvlAfter.level > lvlBefore) fx({ kind: "levelup", level: lvlAfter.level, title: tr(lvlAfter.title) });
   };
 
   return (
     <div className="today">
       <header className="today-head">
         <div>
-          <p className="eyebrow">{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <p className="eyebrow">{new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1>
-            {greeting(new Date().getHours())}, {active.name}
+            {tr(greeting(new Date().getHours()))}, {active.name}
           </h1>
         </div>
         <div className="head-chips">
-          <Link href="/rewards" className="chip-stat" aria-label={`Streak ${stats.streak} days`}>
+          <Link href="/rewards" className="chip-stat" aria-label={tr("Streak {n} days", { n: stats.streak })}>
             <Icon3D name="flame" size={22} /> {stats.streak}
           </Link>
-          <Link href="/rewards" className="chip-stat" aria-label={`Level ${lvl.level}`}>
+          <Link href="/rewards" className="chip-stat" aria-label={tr("Level {n}", { n: lvl.level })}>
             <Icon3D name="star" size={22} /> {lvl.level}
           </Link>
         </div>
       </header>
 
-      <div className="member-strip" role="tablist" aria-label="Family members">
+      <div className="member-strip" role="tablist" aria-label={tr("Family members")}>
         {s.members.map((m) => {
           const mp = dayProgress(m, s.logs[today], today);
           const on = m.id === active.id;
@@ -149,17 +152,20 @@ export default function TodayApp() {
           );
         })}
         {s.members.length < 8 && (
-          <Link href="/family?new=1" className="member-add" aria-label="Add a family member">
+          <Link href="/family?new=1" className="member-add" aria-label={tr("Add a family member")}>
             <span>+</span>
-            <span>Add</span>
+            <span>{tr("Add")}</span>
           </Link>
         )}
       </div>
 
-      <CoachBubble mood={coach.mood} text={coach.text} />
+      <CoachBubble mood={coach.mood} text={tr(coach.text)} />
       {freezeUsed && (
         <p className="freeze-note">
-          <span aria-hidden>❄️</span> Streak freeze used on {new Date(`${freezeUsed}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long" })}. Your streak is safe; the next freeze is ready in a week.
+          <span aria-hidden>❄️</span>{" "}
+          {tr("Streak freeze used on {day}. Your streak is safe; the next freeze is ready in a week.", {
+            day: new Date(`${freezeUsed}T12:00:00`).toLocaleDateString(locale(), { weekday: "long" }),
+          })}
         </p>
       )}
 
@@ -167,39 +173,39 @@ export default function TodayApp() {
         <Rings
           size={156}
           rings={[
-            { value: p.pct, from: "#4ade80", to: "#0f9d6b", label: "Tasks" },
-            { value: Math.min(1, (p.values.water ?? 0) / water.target), from: "#7dd3fc", to: "#2563eb", label: "Water" },
-            { value: move && isDone(move, p.values[move.id]) ? 1 : 0, from: "#fdba74", to: "#f0642a", label: "Move" },
+            { value: p.pct, from: "#4ade80", to: "#0f9d6b", label: tr("Tasks") },
+            { value: Math.min(1, (p.values.water ?? 0) / water.target), from: "#7dd3fc", to: "#2563eb", label: tr("Water") },
+            { value: move && isDone(move, p.values[move.id]) ? 1 : 0, from: "#fdba74", to: "#f0642a", label: tr("Move") },
           ]}
         >
           <b>{Math.round(p.pct * 100)}%</b>
-          <small>today</small>
+          <small>{tr("today")}</small>
         </Rings>
         <ul className="ring-legend">
           <li>
             <i style={{ background: "#0f9d6b" }} />
-            <span>Tasks</span>
+            <span>{tr("Tasks")}</span>
             <b>
               {p.done}/{p.total}
             </b>
           </li>
           <li>
             <i style={{ background: "#2563eb" }} />
-            <span>Water</span>
+            <span>{tr("Water")}</span>
             <b>
               {p.values.water ?? 0}/{water.target}
             </b>
           </li>
           <li>
             <i style={{ background: "#f0642a" }} />
-            <span>Move</span>
-            <b>{move && isDone(move, p.values[move.id]) ? "Done" : "To do"}</b>
+            <span>{tr("Move")}</span>
+            <b>{move && isDone(move, p.values[move.id]) ? tr("Done") : tr("To do")}</b>
           </li>
         </ul>
         <div className="level-bar">
           <div className="level-row">
             <span>
-              Level {lvl.level} · {lvl.title}
+              {tr("Level {n}", { n: lvl.level })} · {tr(lvl.title)}
             </span>
             <span>
               {lvl.xpInto}/{lvl.xpSpan} XP
@@ -213,9 +219,9 @@ export default function TodayApp() {
 
       <section className="section-tight">
         <div className="section-head">
-          <h2>{active.name}&apos;s checklist</h2>
+          <h2>{tr("{name}'s checklist", { name: active.name })}</h2>
           <span className="muted small">
-            {p.done === p.total ? "All done. Brilliant!" : `${p.total - p.done} to go`}
+            {p.done === p.total ? tr("All done. Brilliant!") : tr("{n} to go", { n: p.total - p.done })}
           </span>
         </div>
         <ul className="checklist">
@@ -226,8 +232,8 @@ export default function TodayApp() {
               <li key={t.id} className={`task${done ? " is-done" : ""}${pop === t.id ? " is-pop" : ""}`}>
                 <Icon3D name={t.icon} size={44} />
                 <div className="task-text">
-                  <b>{t.title}</b>
-                  <span>{t.target > 1 ? `${v} of ${t.target} ${t.unit}` : t.detail}</span>
+                  <b>{tr(t.title)}</b>
+                  <span>{t.target > 1 ? tr("{v} of {n} {unit}", { v, n: t.target, unit: t.unit ?? "" }) : tr(t.detail)}</span>
                   {t.target > 1 && (
                     <span className="dots" aria-hidden>
                       {Array.from({ length: t.target }, (_, i) => (
@@ -238,15 +244,15 @@ export default function TodayApp() {
                 </div>
                 {t.target > 1 ? (
                   <div className="stepper">
-                    <button type="button" aria-label={`Remove one from ${t.title}`} onClick={() => setValue(t, v - 1)} disabled={v === 0}>
+                    <button type="button" aria-label={tr("Remove one from {task}", { task: t.title })} onClick={() => setValue(t, v - 1)} disabled={v === 0}>
                       −
                     </button>
-                    <button type="button" className="plus" aria-label={`Add one to ${t.title}`} onClick={() => setValue(t, v + 1)}>
+                    <button type="button" className="plus" aria-label={tr("Add one to {task}", { task: t.title })} onClick={() => setValue(t, v + 1)}>
                       +
                     </button>
                   </div>
                 ) : (
-                  <button type="button" className="tick" role="checkbox" aria-checked={done} aria-label={t.title} onClick={() => setValue(t, done ? 0 : 1)}>
+                  <button type="button" className="tick" role="checkbox" aria-checked={done} aria-label={tr(t.title)} onClick={() => setValue(t, done ? 0 : 1)}>
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
                       <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -263,10 +269,10 @@ export default function TodayApp() {
         <section className="tip-card">
           <Icon3D name={tip.icon} size={48} />
           <div>
-            <p className="eyebrow">Focus for {active.name}</p>
-            <h3>{tip.title}</h3>
-            <p>{tip.steps[0]}</p>
-            <Link href={`/family?m=${active.id}`}>See the full plan →</Link>
+            <p className="eyebrow">{tr("Focus for {name}", { name: active.name })}</p>
+            <h3>{tr(tip.title)}</h3>
+            <p>{tr(tip.steps[0])}</p>
+            <Link href={`/family?m=${active.id}`}>{tr("See the full plan →")}</Link>
           </div>
         </section>
       )}
@@ -274,9 +280,9 @@ export default function TodayApp() {
       {s.members.length > 1 && (
         <section className="section-tight">
           <div className="section-head">
-            <h2>Family board</h2>
+            <h2>{tr("Family board")}</h2>
             <span className="muted small">
-              <Icon3D name="flame" size={16} /> {fam.streak}-day family streak
+              <Icon3D name="flame" size={16} /> {tr("{n}-day family streak", { n: fam.streak })}
             </span>
           </div>
           <ul className="board">
@@ -296,7 +302,7 @@ export default function TodayApp() {
                 </li>
               ))}
           </ul>
-          <p className="muted small">When everyone finishes the day, the family earns a +30 XP bonus.</p>
+          <p className="muted small">{tr("When everyone finishes the day, the family earns a +30 XP bonus.")}</p>
         </section>
       )}
 
@@ -304,40 +310,41 @@ export default function TodayApp() {
         <Link href="/reminders" className="quick">
           <Icon3D name="bell" size={36} />
           <span>
-            <b>Reminders</b>
-            <small>{next ? `Next ${next.time}: ${next.label}` : "Set up daily nudges"}</small>
+            <b>{tr("Reminders")}</b>
+            <small>{next ? tr("Next {time}: {label}", { time: next.time, label: next.label }) : tr("Set up daily nudges")}</small>
           </span>
         </Link>
         <Link href={`/family?m=${active.id}`} className="quick">
           <Icon3D name="heart" size={36} />
           <span>
-            <b>Health scope</b>
-            <small>Score {scope.score}/100</small>
+            <b>{tr("Health scope")}</b>
+            <small>{tr("Score {n}/100", { n: scope.score })}</small>
           </span>
         </Link>
         <Link href="/tracker" className="quick">
           <Icon3D name="bowl" size={36} />
           <span>
-            <b>Food log</b>
-            <small>Calories and protein</small>
+            <b>{tr("Food log")}</b>
+            <small>{tr("Calories and protein")}</small>
           </span>
         </Link>
         <Link href="/report" className="quick">
           <Icon3D name="calendar" size={36} />
           <span>
-            <b>Weekly report</b>
-            <small>Share the family&apos;s week</small>
+            <b>{tr("Weekly report")}</b>
+            <small>{tr("Share the family's week")}</small>
           </span>
         </Link>
       </section>
       <button type="button" className="link-button add-more" onClick={() => setAdding(true)} hidden={s.members.length >= 8}>
-        + Add another family member
+        {tr("+ Add another family member")}
       </button>
     </div>
   );
 }
 
 function Welcome({ onStart }: { onStart: () => void }) {
+  useLang();
   return (
     <div className="welcome">
       <div className="welcome-art" aria-hidden>
@@ -350,29 +357,31 @@ function Welcome({ onStart }: { onStart: () => void }) {
         <Icon3D name="trophy" size={60} className="float-d" />
         <Icon3D name="heart" size={48} className="float-e" />
       </div>
-      <h1>Your family&apos;s daily health game</h1>
+      <LangToggle />
+      <h1>{tr("Your family's daily health game")}</h1>
       <p className="lead">
-        Create a profile for yourself and your family. Fitly builds a health score, a daily checklist and step-by-step milestones for
-        each person, and rewards every habit with XP and badges.
+        {tr(
+          "Create a profile for yourself and your family. Fitly builds a health score, a daily checklist and step-by-step milestones for each person, and rewards every habit with XP and badges.",
+        )}
       </p>
       <ul className="welcome-points">
         <li>
-          <Icon3D name="heart" size={32} /> Health scope and tips for every member
+          <Icon3D name="heart" size={32} /> {tr("Health scope and tips for every member")}
         </li>
         <li>
-          <Icon3D name="calendar" size={32} /> A daily checklist made for their age and goals
+          <Icon3D name="calendar" size={32} /> {tr("A daily checklist made for their age and goals")}
         </li>
         <li>
-          <Icon3D name="medal" size={32} /> XP, levels, streaks and badges
+          <Icon3D name="medal" size={32} /> {tr("XP, levels, streaks and badges")}
         </li>
         <li>
-          <Icon3D name="bell" size={32} /> Reminders for water, walks and medicines
+          <Icon3D name="bell" size={32} /> {tr("Reminders for water, walks and medicines")}
         </li>
       </ul>
       <button className="btn btn-lg" onClick={onStart}>
-        Create my profile
+        {tr("Create my profile")}
       </button>
-      <p className="muted small">Free. No sign-up. Your data stays on this phone.</p>
+      <p className="muted small">{tr("Free. No sign-up. Your data stays on this phone.")}</p>
     </div>
   );
 }

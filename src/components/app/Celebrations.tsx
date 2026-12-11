@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { FxEvent } from "@/lib/useFamily";
 import { haptic } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
+import { t as tr, useLang } from "@/lib/i18n";
 
 type Chip = { id: number; amount: number; label: string };
 type Piece = { id: number; x: number; dx: number; rot: number; delay: number; color: string; shape: number };
@@ -12,6 +13,7 @@ type Piece = { id: number; x: number; dx: number; rot: number; delay: number; co
 const COLORS = ["#0f9d6b", "#34c38f", "#ffb300", "#ff5a1f", "#2563eb", "#e11d5a", "#7c3aed", "#06b6d4"];
 
 export default function Celebrations() {
+  useLang();
   const [chips, setChips] = useState<Chip[]>([]);
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [toast, setToast] = useState<{ text: string; href?: string } | null>(null);
@@ -80,13 +82,13 @@ export default function Celebrations() {
       {toast && (
         <div className="fx-toast" role="status">
           <Icon3D name="bell" size={26} />
-          <span>{toast.text}</span>
+          <span>{tr(toast.text)}</span>
           {toast.href && (
             <Link href={toast.href} onClick={() => setToast(null)}>
               Open
             </Link>
           )}
-          <button className="pwa-close" aria-label="Close" onClick={() => setToast(null)}>
+          <button className="pwa-close" aria-label={tr("Close")} onClick={() => setToast(null)}>
             ×
           </button>
         </div>
@@ -98,12 +100,12 @@ export default function Celebrations() {
               <Icon3D name="medalplain" size={96} />
               <b>{level.level}</b>
             </div>
-            <h2 id="levelup-title">Level {level.level} unlocked!</h2>
+            <h2 id="levelup-title">{tr("Level {n} unlocked!", { n: level.level })}</h2>
             <p>
-              You are now a <strong>{level.title}</strong>. Keep the streak going tomorrow.
+              {tr("You are now a {title}. Keep the streak going tomorrow.", { title: level.title })}
             </p>
             <button className="btn" onClick={() => setLevel(null)} autoFocus>
-              Awesome
+              {tr("Awesome")}
             </button>
           </div>
         </div>

@@ -8,10 +8,12 @@ import { SITE } from "@/lib/site";
 import Icon3D from "@/components/Icon3D";
 import Avatar from "./Avatar";
 import Mascot from "./Mascot";
+import { locale, t as tr, useLang } from "@/lib/i18n";
 
-const fmt = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const fmt = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "short" });
 
 export default function ReportApp() {
+  useLang();
   const hydrated = useHydrated();
   const s = useFamily();
   const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
@@ -20,19 +22,22 @@ export default function ReportApp() {
   if (!s.members.length)
     return (
       <p className="notice">
-        Create a profile on the <Link href="/today">Today</Link> screen first. Your weekly report appears here.
+        {tr("Create a profile on the Today screen first. Your weekly report appears here.")} <Link href="/today">{tr("Open Today")}</Link>
       </p>
     );
 
   const year = Number(today.slice(0, 4));
   const r = weeklyReport(s, today);
-  const text = reportText(r, `${SITE.url}/?ref=report`);
+  const text = reportText(r, `${SITE.url}/?ref=report`)
+    .split("\n")
+    .map((line) => tr(line))
+    .join("\n");
   const pct = Math.round(r.pct * 100);
 
   const share = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Our Fitly week", text });
+        await navigator.share({ title: tr("Our Fitly week"), text });
         return;
       }
     } catch {
@@ -47,19 +52,19 @@ export default function ReportApp() {
         <Mascot mood={pct >= 70 ? "proud" : pct >= 30 ? "cheer" : "wave"} size={96} />
         <div>
           <p className="eyebrow">
-            Weekly report · {fmt(r.from)} to {fmt(r.to)}
+            {tr("Weekly report")} · {fmt(r.from)} – {fmt(r.to)}
           </p>
-          <h1>{pct >= 70 ? "A brilliant week!" : pct >= 30 ? "A good week. Keep it up!" : "A fresh start this week"}</h1>
+          <h1>{pct >= 70 ? tr("A brilliant week!") : pct >= 30 ? tr("A good week. Keep it up!") : tr("A fresh start this week")}</h1>
           <div className="week-kpis">
             <span>
-              <b>{pct}%</b> of tasks
+              <b>{pct}%</b> {tr("of tasks")}
             </span>
             <span>
-              <b>{r.xp.toLocaleString("en-IN")}</b> XP
+              <b>{r.xp.toLocaleString(locale())}</b> XP
             </span>
             {r.star && r.members.length > 1 && (
               <span>
-                <b>{r.star.m.name}</b> star of the week
+                <b>{r.star.m.name}</b> {tr("star of the week")}
               </span>
             )}
           </div>
@@ -76,31 +81,32 @@ export default function ReportApp() {
                 <div>
                   <b>{x.m.name}</b>
                   <small className={delta > 0 ? "up" : delta < 0 ? "down" : undefined}>
-                    {Math.round(x.pct * 100)}% of tasks {delta !== 0 && x.prevPct > 0 ? `(${delta > 0 ? "+" : ""}${delta} vs last week)` : ""}
+                    {Math.round(x.pct * 100)}% {tr("of tasks")}{" "}
+                    {delta !== 0 && x.prevPct > 0 ? `(${tr("{d} vs last week", { d: `${delta > 0 ? "+" : ""}${delta}` })})` : ""}
                   </small>
                 </div>
               </header>
-              <div className="week-days" aria-label={`Active ${x.activeDays} of 7 days`}>
+              <div className="week-days" aria-label={tr("Active {n} of 7 days", { n: x.activeDays })}>
                 {Array.from({ length: 7 }, (_, i) => (
                   <i key={i} className={i < x.activeDays ? "on" : undefined} />
                 ))}
-                <span>{x.activeDays}/7 active days</span>
+                <span>{tr("{n}/7 active days", { n: x.activeDays })}</span>
               </div>
               <ul>
                 <li>
-                  <Icon3D name="water" size={22} /> {x.waterAvg} of {x.waterTarget} glasses a day
+                  <Icon3D name="water" size={22} /> {tr("{a} of {b} glasses a day", { a: x.waterAvg, b: x.waterTarget })}
                 </li>
                 <li>
-                  <Icon3D name="coin" size={22} /> {x.xp} XP this week
+                  <Icon3D name="coin" size={22} /> {tr("{n} XP this week", { n: x.xp })}
                 </li>
                 {x.best && (
                   <li>
-                    <Icon3D name="star" size={22} /> Best: {x.best.title} ({Math.round(x.best.rate * 100)}%)
+                    <Icon3D name="star" size={22} /> {tr("Best: {task}", { task: x.best.title })} ({Math.round(x.best.rate * 100)}%)
                   </li>
                 )}
                 {x.weakest && (
                   <li>
-                    <Icon3D name="target" size={22} /> Next focus: {x.weakest.title}
+                    <Icon3D name="target" size={22} /> {tr("Next focus: {task}", { task: x.weakest.title })}
                   </li>
                 )}
               </ul>
@@ -111,7 +117,7 @@ export default function ReportApp() {
 
       <div className="btn-row">
         <button className="btn btn-lg whatsapp" onClick={share}>
-          Share on WhatsApp
+          {tr("Share on WhatsApp")}
         </button>
         <button
           className="btn ghost btn-lg"
@@ -123,10 +129,10 @@ export default function ReportApp() {
             } catch {}
           }}
         >
-          {copied ? "Copied!" : "Copy text"}
+          {copied ? tr("Copied!") : tr("Copy text")}
         </button>
       </div>
-      <p className="muted small">The shared text has names and percentages only, never weights or health conditions.</p>
+      <p className="muted small">{tr("The shared text has names and percentages only, never weights or health conditions.")}</p>
     </div>
   );
 }

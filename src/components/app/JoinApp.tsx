@@ -6,8 +6,10 @@ import { decodeMembers, localIso, mergeMembers, RELATIONS, type Member } from "@
 import { fx, getFamily, updateFamily, useHydrated } from "@/lib/useFamily";
 import Avatar from "./Avatar";
 import Mascot from "./Mascot";
+import { t as tr, useLang } from "@/lib/i18n";
 
 export default function JoinApp() {
+  useLang();
   const hydrated = useHydrated();
   const year = useMemo(() => Number((hydrated ? localIso() : "2000-01-01").slice(0, 4)), [hydrated]);
   const [members, setMembers] = useState<Member[] | null | undefined>(undefined);
@@ -23,7 +25,8 @@ export default function JoinApp() {
   if (!members || !members.length)
     return (
       <div className="notice">
-        This family link is incomplete or damaged. Ask for a new one from <b>Family › Send to another phone</b>. <Link href="/family">Open your family</Link>
+        {tr("This family link is incomplete or damaged. Ask for a new one from Family › Send to another phone.")}{" "}
+        <Link href="/family">{tr("Open your family")}</Link>
       </div>
     );
 
@@ -31,8 +34,8 @@ export default function JoinApp() {
   return (
     <div className="join">
       <Mascot mood="cheer" size={110} />
-      <h1>Join your family on Fitly</h1>
-      <p className="lead">These profiles will be added to this phone. Check-ins and rewards start fresh here.</p>
+      <h1>{tr("Join your family on Fitly")}</h1>
+      <p className="lead">{tr("These profiles will be added to this phone. Check-ins and rewards start fresh here.")}</p>
       <ul className="join-list">
         {members.map((m) => (
           <li key={m.id}>
@@ -40,10 +43,10 @@ export default function JoinApp() {
             <span>
               <b>{m.name}</b>
               <small>
-                {RELATIONS[m.relation]} · {year - m.birthYear} yrs
+                {tr(RELATIONS[m.relation])} · {tr("{n} yrs", { n: year - m.birthYear })}
               </small>
             </span>
-            {have.has(m.id) && <small className="muted">Already here</small>}
+            {have.has(m.id) && <small className="muted">{tr("Already here")}</small>}
           </li>
         ))}
       </ul>
@@ -58,13 +61,13 @@ export default function JoinApp() {
             if (res.added) fx({ kind: "confetti" });
           }}
         >
-          Add to this phone
+          {tr("Add to this phone")}
         </button>
       ) : (
         <>
-          <p className="notice">{added ? `${added} profile${added === 1 ? "" : "s"} added.` : "Everyone is already on this phone."}</p>
+          <p className="notice">{added ? tr(added === 1 ? "1 profile added." : "{n} profiles added.", { n: added }) : tr("Everyone is already on this phone.")}</p>
           <Link href="/today" className="btn btn-lg">
-            Open today&apos;s checklist
+            {tr("Open today's checklist")}
           </Link>
         </>
       )}

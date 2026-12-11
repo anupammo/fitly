@@ -10,6 +10,7 @@ import {
 import { fx, getFamily, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
 import { useSync } from "@/lib/sync";
+import { locale, t as tr, useLang } from "@/lib/i18n";
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
@@ -18,6 +19,7 @@ import MemberForm from "./MemberForm";
 const QUICK: Relation[] = ["self", "spouse", "mother", "father", "son", "daughter", "grandmother", "grandfather"];
 
 export default function FamilyApp() {
+  useLang();
   const hydrated = useHydrated();
   const s = useFamily();
   const params = useSearchParams();
@@ -37,7 +39,7 @@ export default function FamilyApp() {
     if (editId && !existing) return <Missing />;
     const rel = (params.get("rel") as Relation) || (s.members.some((m) => m.relation === "self") ? "spouse" : "self");
     const initial = existing ?? blankMember(rel in RELATIONS ? rel : "other", today, s.members.length % 8);
-    if (!existing && s.members.length >= MAX_MEMBERS) return <p className="notice">A family can have up to {MAX_MEMBERS} profiles.</p>;
+    if (!existing && s.members.length >= MAX_MEMBERS) return <p className="notice">{tr("A family can have up to {n} profiles.", { n: MAX_MEMBERS })}</p>;
     return (
       <MemberForm
         key={initial.id}
@@ -53,7 +55,7 @@ export default function FamilyApp() {
           }));
           if (!existing) {
             fx({ kind: "confetti" });
-            fx({ kind: "toast", text: `${m.name} joined the family. Their plan is ready.` });
+            fx({ kind: "toast", text: tr("{name} joined the family. Their plan is ready.", { name: m.name }) });
           }
           go(`m=${m.id}`);
         }}
@@ -70,9 +72,9 @@ export default function FamilyApp() {
     <div>
       <header className="page-head">
         <div>
-          <p className="eyebrow">Family health</p>
-          <h1>Your family</h1>
-          <p className="lead">Every member gets a health scope, a daily plan and their own milestones.</p>
+          <p className="eyebrow">{tr("Family health")}</p>
+          <h1>{tr("Your family")}</h1>
+          <p className="lead">{tr("Every member gets a health scope, a daily plan and their own milestones.")}</p>
         </div>
         <Icon3D name="family" size={72} />
       </header>
@@ -90,11 +92,11 @@ export default function FamilyApp() {
                 <div className="member-card-text">
                   <b>{m.name}</b>
                   <span>
-                    {RELATIONS[m.relation]} · {year - m.birthYear} yrs
+                    {tr(RELATIONS[m.relation])} · {tr("{n} yrs", { n: year - m.birthYear })}
                   </span>
                   <span className="mini-stats">
                     <span>
-                      <Icon3D name="star" size={16} /> Lv {lvl.level}
+                      <Icon3D name="star" size={16} /> {tr("Lv {n}", { n: lvl.level })}
                     </span>
                     <span>
                       <Icon3D name="flame" size={16} /> {st.streak}
@@ -112,15 +114,15 @@ export default function FamilyApp() {
 
       {s.members.length < MAX_MEMBERS && (
         <section className="add-panel">
-          <h2>{s.members.length ? "Add a family member" : "Start with yourself"}</h2>
+          <h2>{s.members.length ? tr("Add a family member") : tr("Start with yourself")}</h2>
           <div className="chips">
             {QUICK.filter((r) => r !== "self" || !s.members.some((m) => m.relation === "self")).map((r) => (
               <Link key={r} href={`/family?new=1&rel=${r}`} className="chip-link">
-                + {RELATIONS[r]}
+                + {tr(RELATIONS[r])}
               </Link>
             ))}
             <Link href="/family?new=1&rel=other" className="chip-link">
-              + Someone else
+              + {tr("Someone else")}
             </Link>
           </div>
         </section>
@@ -132,14 +134,16 @@ export default function FamilyApp() {
 }
 
 function Missing() {
+  useLang();
   return (
     <div className="notice">
-      This profile is not on this phone. <Link href="/family">Back to your family</Link>
+      {tr("This profile is not on this phone.")} <Link href="/family">{tr("Back to your family")}</Link>
     </div>
   );
 }
 
 function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: string; year: number; onEdit: () => void; onDeleted: () => void }) {
+  useLang();
   const s = useFamily();
   const a = analyze(s, m, today);
   const label = scoreLabel(a.score);
@@ -159,70 +163,70 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
       return { ...st2, weights: { ...st2.weights, [m.id]: [...list, { date: today, kg: Math.round(n * 10) / 10 }].sort((x, y) => x.date.localeCompare(y.date)) } };
     });
     setKg("");
-    fx({ kind: "toast", text: "Weight saved. See how your milestones moved." });
+    fx({ kind: "toast", text: tr("Weight saved. See how your milestones moved.") });
   };
 
   return (
     <div className="report">
       <Link href="/family" className="back-link">
-        ‹ Family
+        ‹ {tr("Family")}
       </Link>
       <header className="report-head">
         <Avatar member={m} year={year} size={84} />
         <div>
           <h1>{m.name}</h1>
           <p className="muted">
-            {RELATIONS[m.relation]} · {t.age} yrs · {m.heightCm} cm · {currentWeight(s, m)} kg
+            {tr(RELATIONS[m.relation])} · {tr("{n} yrs", { n: t.age })} · {m.heightCm} cm · {currentWeight(s, m)} kg
           </p>
           <p className="mini-stats">
             <span>
-              <Icon3D name="star" size={18} /> Level {lvl.level} {lvl.title}
+              <Icon3D name="star" size={18} /> {tr("Level {n}", { n: lvl.level })} {tr(lvl.title)}
             </span>
             <span>
-              <Icon3D name="flame" size={18} /> {st.streak}-day streak
+              <Icon3D name="flame" size={18} /> {tr("{n}-day streak", { n: st.streak })}
             </span>
           </p>
         </div>
         <button className="btn ghost small-btn" onClick={onEdit}>
-          Edit
+          {tr("Edit")}
         </button>
       </header>
 
       <section className={`scope-card tone-${label.tone}`}>
         <ProgressRing value={a.score / 100} size={120} stroke={11} color={`var(--${label.tone})`}>
           <b className="scope-num">{a.score}</b>
-          <small>of 100</small>
+          <small>{tr("of 100")}</small>
         </ProgressRing>
         <div className="scope-text">
-          <p className="eyebrow">Health scope</p>
-          <h2>{label.label}</h2>
+          <p className="eyebrow">{tr("Health scope")}</p>
+          <h2>{tr(label.label)}</h2>
           <ul className="parts">
             {a.parts.map((p) => (
               <li key={p.key}>
-                <span>{p.label}</span>
+                <span>{tr(p.label)}</span>
                 <div className="bar">
                   <div style={{ width: `${(p.score / p.max) * 100}%` }} className={p.score / p.max < 0.5 ? "low" : p.score / p.max < 0.75 ? "mid" : undefined} />
                 </div>
-                <small>{p.note}</small>
+                <small>{tr(p.note)}</small>
               </li>
             ))}
           </ul>
-          <p className="muted small">The score updates as {m.name} ticks off daily tasks.</p>
+          <p className="muted small">{tr("The score updates as {name} ticks off daily tasks.", { name: m.name })}</p>
         </div>
       </section>
       {a.notes.map((n) => (
         <p key={n} className="notice">
-          {n}
+          {tr(n)}
         </p>
       ))}
 
       <section className="section-tight">
-        <h2>Daily targets</h2>
+        <h2>{tr("Daily targets")}</h2>
         <div className="target-grid">
-          {t.calories && <Target icon="flame" value={`${t.calories.toLocaleString("en-IN")}`} unit="kcal" label="Calories" />}
+          {t.calories && <Target icon="flame" value={`${t.calories.toLocaleString(locale())}`} unit="kcal" label="Calories" />}
           {t.proteinG && <Target icon="bowl" value={`${t.proteinG}`} unit="g" label="Protein" />}
           <Target icon="water" value={`${t.water}`} unit="glasses" label="Water" />
-          {t.steps ? <Target icon="steps" value={t.steps.toLocaleString("en-IN")} unit="steps" label="Walking" /> : <Target icon="play" value="60" unit="min" label="Active play" />}
+          {t.steps ? <Target icon="steps" value={t.steps.toLocaleString(locale())} unit="steps" label="Walking" /> : <Target icon="play" value="60" unit="min" label="Active play" />}
           <Target icon="moon" value={`${t.sleep[0]}–${t.sleep[1]}`} unit="hours" label="Sleep" />
           {t.healthyRange && (
             <Target icon="scale" value={`${Math.round(t.healthyRange[0])}–${Math.round(t.healthyRange[1])}`} unit="kg" label="Healthy weight" />
@@ -232,7 +236,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
 
       {a.focus.length > 0 && (
         <section className="section-tight">
-          <h2>Improvement plan</h2>
+          <h2>{tr("Improvement plan")}</h2>
           {a.focus.map((f) => (
             <PlanCard key={f.key} f={f} />
           ))}
@@ -240,23 +244,23 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
       )}
       {a.care.length > 0 && (
         <section className="section-tight">
-          <h2>Care plan</h2>
+          <h2>{tr("Care plan")}</h2>
           {a.care.map((f) => (
             <PlanCard key={f.key} f={f} />
           ))}
-          <p className="muted small">General guidance only. Follow your doctor&apos;s advice for medicines and tests.</p>
+          <p className="muted small">{tr("General guidance only. Follow your doctor's advice for medicines and tests.")}</p>
         </section>
       )}
 
       <section className="section-tight">
-        <h2>Milestones</h2>
+        <h2>{tr("Milestones")}</h2>
         <ol className="ladder">
           {ms.map((x) => (
             <li key={x.id} className={x.done ? "is-done" : undefined}>
               <Icon3D name={x.icon} size={40} muted={!x.done} />
               <div>
-                <b>{x.title}</b>
-                <span>{x.detail}</span>
+                <b>{tr(x.title)}</b>
+                <span>{tr(x.detail)}</span>
                 {!x.done && (
                   <div className="bar">
                     <div style={{ width: `${x.progress * 100}%` }} />
@@ -271,7 +275,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
 
       {t.healthyRange && (
         <section className="section-tight">
-          <h2>Weight log</h2>
+          <h2>{tr("Weight log")}</h2>
           <WeightChart start={{ date: m.createdAt, kg: m.weightKg }} entries={weights} range={t.healthyRange} />
           <form
             className="inline-form"
@@ -280,12 +284,12 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
               logWeight();
             }}
           >
-            <input inputMode="decimal" placeholder="Today's weight (kg)" value={kg} onChange={(e) => setKg(e.target.value)} aria-label="Today's weight in kg" />
+            <input inputMode="decimal" placeholder={tr("Today's weight (kg)")} value={kg} onChange={(e) => setKg(e.target.value)} aria-label={tr("Today's weight in kg")} />
             <button className="btn" type="submit">
-              Save
+              {tr("Save")}
             </button>
           </form>
-          <p className="muted small">Weigh once a week, same day and time, before breakfast.</p>
+          <p className="muted small">{tr("Weigh once a week, same day and time, before breakfast.")}</p>
         </section>
       )}
 
@@ -293,7 +297,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
         <button
           className="link-button danger"
           onClick={() => {
-            if (!window.confirm(`Delete ${m.name}'s profile and all their check-ins from this phone?`)) return;
+            if (!window.confirm(tr("Delete {name}'s profile and all their check-ins from this phone?", { name: m.name }))) return;
             updateFamily((st2) => {
               const logs = Object.fromEntries(
                 Object.entries(st2.logs).map(([d, log]) => {
@@ -310,7 +314,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
             onDeleted();
           }}
         >
-          Delete this profile
+          {tr("Delete this profile")}
         </button>
       </section>
     </div>
@@ -323,7 +327,7 @@ function Target({ icon, value, unit, label }: { icon: Parameters<typeof Icon3D>[
       <Icon3D name={icon} size={36} />
       <b>{value}</b>
       <small>
-        {unit} · {label}
+        {tr(unit)} · {tr(label)}
       </small>
     </div>
   );
@@ -335,13 +339,13 @@ function PlanCard({ f }: { f: { title: string; why: string; steps: string[]; ico
       <summary>
         <Icon3D name={f.icon} size={40} />
         <span>
-          <b>{f.title}</b>
-          <small>{f.why}</small>
+          <b>{tr(f.title)}</b>
+          <small>{tr(f.why)}</small>
         </span>
       </summary>
       <ol className="plan-steps">
         {f.steps.map((step) => (
-          <li key={step}>{step}</li>
+          <li key={step}>{tr(step)}</li>
         ))}
       </ol>
     </details>
@@ -351,7 +355,7 @@ function PlanCard({ f }: { f: { title: string; why: string; steps: string[]; ico
 function WeightChart({ start, entries, range }: { start: { date: string; kg: number }; entries: { date: string; kg: number }[]; range: [number, number] }) {
   const pts = [start, ...entries.filter((e) => e.date > start.date)];
   if (pts.length < 2)
-    return <p className="muted small">Log your weight to see your progress line. Start: {start.kg} kg. Healthy range: {range[0]} to {range[1]} kg.</p>;
+    return <p className="muted small">{tr("Log your weight to see your progress line. Start: {kg} kg. Healthy range: {lo} to {hi} kg.", { kg: start.kg, lo: range[0], hi: range[1] })}</p>;
   const W = 320;
   const H = 120;
   const kgs = pts.map((p) => p.kg).concat(range);
@@ -364,10 +368,10 @@ function WeightChart({ start, entries, range }: { start: { date: string; kg: num
   const path = pts.map((p, i) => `${i ? "L" : "M"}${x(p.date).toFixed(1)} ${y(p.kg).toFixed(1)}`).join(" ");
   const last = pts[pts.length - 1];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="weight-chart" role="img" aria-label={`Weight from ${start.kg} kg to ${last.kg} kg`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="weight-chart" role="img" aria-label={tr("Weight from {a} kg to {b} kg", { a: start.kg, b: last.kg })}>
       <rect x="0" y={y(range[1])} width={W} height={Math.max(0, y(range[0]) - y(range[1]))} fill="var(--good)" opacity="0.12" />
       <text x={W - 6} y={y(range[1]) + 12} textAnchor="end" fontSize="10" fill="var(--muted)">
-        healthy range
+        {tr("healthy range")}
       </text>
       <path d={path} fill="none" stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       {pts.map((p) => (
@@ -387,13 +391,14 @@ function WeightChart({ start, entries, range }: { start: { date: string; kg: num
 }
 
 function MovePanel() {
+  useLang();
   const [msg, setMsg] = useState<string | null>(null);
   const sendLink = async () => {
     const url = `${window.location.origin}/join#f=${encodeMembers(getFamily().members)}`;
-    const text = `Join our family on Fitly. Open this link on your phone to add our profiles:\n${url}`;
+    const text = `${tr("Join our family on Fitly. Open this link on your phone to add our profiles:")}\n${url}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Join our family on Fitly", text });
+        await navigator.share({ title: tr("Join our family on Fitly"), text });
         return;
       }
     } catch {
@@ -409,58 +414,59 @@ function MovePanel() {
     a.download = `fitly-family-backup-${localIso()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    setMsg("Backup saved to your downloads.");
+    setMsg(tr("Backup saved to your downloads."));
   };
   const restore = async (file: File) => {
     const next = parseFamily(await file.text());
     if (!next.members.length) {
-      setMsg("That file is not a Fitly backup.");
+      setMsg(tr("That file is not a Fitly backup."));
       return;
     }
-    if (!window.confirm(`Replace everything on this phone with the backup (${next.members.length} profiles)?`)) return;
+    if (!window.confirm(tr("Replace everything on this phone with the backup ({n} profiles)?", { n: next.members.length }))) return;
     updateFamily(() => next);
-    setMsg(`Restored ${next.members.length} profiles with all check-ins and rewards.`);
+    setMsg(tr("Restored {n} profiles with all check-ins and rewards.", { n: next.members.length }));
   };
   return (
     <section className="move-panel">
-      <h2>Share and back up</h2>
+      <h2>{tr("Share and back up")}</h2>
       <div className="quick-grid">
         <button className="quick" onClick={sendLink}>
           <Icon3D name="family" size={36} />
           <span>
-            <b>Send to another phone</b>
-            <small>Spouse or parents get the same profiles</small>
+            <b>{tr("Send to another phone")}</b>
+            <small>{tr("Spouse or parents get the same profiles")}</small>
           </span>
         </button>
         <button className="quick" onClick={download}>
           <Icon3D name="shield" size={36} />
           <span>
-            <b>Download backup</b>
-            <small>Everything, including rewards</small>
+            <b>{tr("Download backup")}</b>
+            <small>{tr("Everything, including rewards")}</small>
           </span>
         </button>
         <label className="quick">
           <Icon3D name="calendar" size={36} />
           <span>
-            <b>Restore a backup</b>
-            <small>When you change phones</small>
+            <b>{tr("Restore a backup")}</b>
+            <small>{tr("When you change phones")}</small>
           </span>
           <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} />
         </label>
       </div>
       {msg && <p className="notice">{msg}</p>}
-      <p className="muted small">The family link carries profiles only (names, ages, height, weight, goals, conditions), not check-ins. Send it only to family.</p>
+      <p className="muted small">{tr("The family link carries profiles only (names, ages, height, weight, goals, conditions), not check-ins. Send it only to family.")}</p>
     </section>
   );
 }
 
 function CloudCard({ count }: { count: number }) {
+  useLang();
   const sync = useSync();
   if (sync.phase === "loading") return null;
   if (sync.phase === "unavailable")
     return (
       <p className="muted small privacy-note">
-        <Icon3D name="shield" size={18} /> Profiles are stored only on this phone. Clearing browser data or uninstalling deletes them.
+        <Icon3D name="shield" size={18} /> {tr("Profiles are stored only on this phone. Clearing browser data or uninstalling deletes them.")}
       </p>
     );
   if (sync.user)
@@ -468,8 +474,10 @@ function CloudCard({ count }: { count: number }) {
       <Link href="/account" className="card cloud-card on">
         <Icon3D name="shield" size={34} />
         <span>
-          <b>{sync.phase === "error" ? "Not synced yet" : "Backed up to your Google account"}</b>
-          <span className="muted small">{sync.user.email}. Sign in on any phone to see the same family.</span>
+          <b>{sync.phase === "error" ? tr("Not synced yet") : tr("Backed up to your Google account")}</b>
+          <span className="muted small">
+            {sync.user.email}. {tr("Sign in on any phone to see the same family.")}
+          </span>
         </span>
       </Link>
     );
@@ -477,11 +485,13 @@ function CloudCard({ count }: { count: number }) {
     <div className="card cloud-card">
       <Icon3D name="shield" size={34} />
       <span>
-        <b>{count ? "Back up your family" : "Already use Fitly on another phone?"}</b>
+        <b>{count ? tr("Back up your family") : tr("Already use Fitly on another phone?")}</b>
         <span className="muted small">
-          {count ? "Right now profiles live only on this phone. Sign in to keep them safe and use them on every phone." : "Sign in with the same Google account to bring your family here."}
+          {count
+            ? tr("Right now profiles live only on this phone. Sign in to keep them safe and use them on every phone.")
+            : tr("Sign in with the same Google account to bring your family here.")}
         </span>
-        <GoogleButton next="/account?signedin=1" label="Sign in with Google" />
+        <GoogleButton next="/account?signedin=1" label={tr("Sign in with Google")} />
       </span>
     </div>
   );

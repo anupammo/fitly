@@ -1,0 +1,77 @@
+import { afterEach, describe, expect, it } from "vitest";
+import * as f from "./family";
+import { ACTIVITY_LEVELS } from "./calculators";
+import { _setLangForTest, t } from "./i18n";
+
+const today = "2026-12-10";
+const base = (over: Partial<f.Member> = {}): f.Member => ({
+  ...f.blankMember("self", today),
+  id: "a",
+  name: "Asha",
+  sex: "female",
+  birthYear: 1990,
+  heightCm: 160,
+  weightKg: 68,
+  activity: "light",
+  goal: "lose",
+  ...over,
+});
+
+// A spread of profiles that between them reach every task, plan, milestone and note.
+const people: f.Member[] = [
+  base({ waistCm: 92, conditions: ["diabetes", "bp", "thyroid", "pcos", "heart"], sleepHours: 5, waterGlasses: 3 }),
+  base({ id: "p", conditions: ["pregnant"], weightKg: 58, goal: "maintain" }),
+  base({ id: "g", sex: "male", weightKg: 45, heightCm: 175, goal: "gain", diet: "nonveg" }),
+  base({ id: "e", diet: "egg", goal: "fitness", weightKg: 55 }),
+  base({ id: "s", birthYear: 1950, relation: "grandmother", goal: "maintain" }),
+  base({ id: "c", birthYear: 2017, relation: "son", weightKg: 25, heightCm: 125, goal: "maintain" }),
+  base({ id: "t", birthYear: 2011, relation: "daughter", weightKg: 45, heightCm: 155, goal: "maintain" }),
+];
+
+const devanagari = /[ऀ-ॿ]/;
+const missing = (texts: string[]) => [...new Set(texts)].filter((x) => x && !devanagari.test(t(x)));
+
+describe("Hindi", () => {
+  afterEach(() => _setLangForTest("en"));
+
+  it("stays English by default and fills placeholders", () => {
+    expect(t("Level {n}", { n: 3 })).toBe("Level 3");
+    expect(t("Drink 8 glasses of water")).toBe("Drink 8 glasses of water");
+  });
+
+  it("translates fixed strings, placeholders and text built in the library", () => {
+    _setLangForTest("hi");
+    expect(t("Level {n}", { n: 3 })).toBe("लेवल 3");
+    expect(t("Drink 8 glasses of water")).toBe("8 गिलास पानी पिएं");
+    expect(t("Walk 8,000 steps")).toBe("8,000 कदम चलें");
+    // Captured words are translated too.
+    expect(t("Try eggs, dal, paneer, curd or chana")).toBe("अंडे, दाल, पनीर, दही या चना लें");
+    expect(t("BMI 26.6 (Overweight, Asian cut-offs)")).toBe("BMI 26.6 (ज़्यादा वज़न, एशियाई मानक)");
+    // Unknown text is left alone, and number-only templates do not swallow words.
+    expect(t("Something new")).toBe("Something new");
+    expect(t("Height of the 50 to tall")).toBe("Height of the 50 to tall");
+  });
+
+  it("has Hindi for every string the health library can produce", () => {
+    _setLangForTest("hi");
+    const s: f.FamilyState = { ...f.defaultFamily(), members: people };
+    const texts: string[] = [
+      ...Object.values(f.RELATIONS), ...Object.values(f.CONDITIONS), ...Object.values(f.GOALS), ...Object.values(f.DIETS),
+      ...f.LEVEL_TITLES, ...Object.values(ACTIVITY_LEVELS).map((a) => a.label),
+      ...s.reminders.map((r) => r.label),
+      ...["Great", "Good, room to grow", "Needs attention"],
+    ];
+    for (const m of people) {
+      for (const task of f.dailyTasks(m, today)) texts.push(task.title, task.detail, task.unit ?? "");
+      const a = f.analyze(s, m, today);
+      texts.push(...a.notes, ...a.parts.flatMap((p) => [p.label, p.note]));
+      for (const p of [...a.focus, ...a.care]) texts.push(p.title, p.why, ...p.steps);
+      for (const x of f.milestones(s, m, today)) texts.push(x.title, x.detail);
+      for (const [pct, streak, hour, water] of [[1, 0, 9, 0], [0.2, 0, 23, 2], [0, 0, 23, 2], [0.2, 5, 20, 2], [0.6, 0, 14, 3], [0.6, 0, 14, 1], [0.6, 0, 14, 0], [0.2, 0, 14, 2], [0, 0, 8, 8], [0, 0, 14, 8]])
+        texts.push(f.coachLine(m, pct, streak, hour, water).text);
+    }
+    for (const b of f.badges(s, today)) texts.push(b.title, b.detail);
+    texts.push(...f.reportText(f.weeklyReport(s, today), "https://example.com").split("\n"));
+    expect(missing(texts)).toEqual([]);
+  });
+});

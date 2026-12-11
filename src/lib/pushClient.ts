@@ -1,6 +1,7 @@
 "use client";
 // Web push on this phone: subscribe, keep the server's copy of the reminder times current, unsubscribe.
 import type { FamilyState } from "./family";
+import { t } from "./i18n";
 
 const FLAG = "fitly:push";
 const HASH = "fitly:push-hash";
@@ -27,6 +28,7 @@ const store = {
 
 export const pushWanted = () => store.get(FLAG) === "on";
 
+
 function keyBytes(base64: string) {
   const pad = "=".repeat((4 - (base64.length % 4)) % 4);
   const raw = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
@@ -41,7 +43,9 @@ function payload(sub: PushSubscription, s: FamilyState) {
   return JSON.stringify({
     subscription: sub.toJSON(),
     tzOffset: -new Date().getTimezoneOffset(),
-    reminders: s.reminders,
+    // Labels and title go out in the language the app is set to.
+    title: t("Fitly reminder"),
+    reminders: s.reminders.map((r) => ({ ...r, label: t(r.label) })),
     members: s.members.map((m) => ({ id: m.id, name: m.name })),
   });
 }

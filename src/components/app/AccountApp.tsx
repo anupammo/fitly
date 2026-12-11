@@ -4,6 +4,7 @@ import Link from "next/link";
 import Icon3D from "@/components/Icon3D";
 import Mascot from "./Mascot";
 import { fx, useFamily, useHydrated } from "@/lib/useFamily";
+import { t as tr, useLang } from "@/lib/i18n";
 import { deleteCloudCopy, refreshSession, signInWithGoogle, signOut, syncNow, useSync } from "@/lib/sync";
 
 export function GoogleMark({ size = 20 }: { size?: number }) {
@@ -18,14 +19,15 @@ export function GoogleMark({ size = 20 }: { size?: number }) {
 }
 
 function ago(t: number | null) {
-  if (!t) return "not yet";
+  if (!t) return tr("not yet");
   const s = Math.round((Date.now() - t) / 1000);
-  if (s < 45) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  return `${Math.round(s / 3600)} h ago`;
+  if (s < 45) return tr("just now");
+  if (s < 3600) return tr("{n} min ago", { n: Math.round(s / 60) });
+  return tr("{n} h ago", { n: Math.round(s / 3600) });
 }
 
-export function GoogleButton({ next = "/account", label = "Continue with Google" }: { next?: string; label?: string }) {
+export function GoogleButton({ next = "/account", label }: { next?: string; label?: string }) {
+  useLang();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
@@ -39,12 +41,12 @@ export function GoogleButton({ next = "/account", label = "Continue with Google"
           try {
             await signInWithGoogle(next);
           } catch {
-            setErr("Could not open Google sign-in. Check your internet and try again.");
+            setErr(tr("Could not open Google sign-in. Check your internet and try again."));
             setBusy(false);
           }
         }}
       >
-        <GoogleMark /> {busy ? "Opening Google…" : label}
+        <GoogleMark /> {busy ? tr("Opening Google…") : label ?? tr("Continue with Google")}
       </button>
       {err && <p className="form-error">{err}</p>}
     </>
@@ -52,6 +54,7 @@ export function GoogleButton({ next = "/account", label = "Continue with Google"
 }
 
 export default function AccountApp() {
+  useLang();
   const hydrated = useHydrated();
   const sync = useSync();
   const family = useFamily();
@@ -73,8 +76,8 @@ export default function AccountApp() {
   if (sync.phase === "unavailable")
     return (
       <div className="account">
-        <h1>Account</h1>
-        <p className="muted">Sign-in is being set up. Your family is safe on this phone in the meantime.</p>
+        <h1>{tr("Account")}</h1>
+        <p className="muted">{tr("Sign-in is being set up. Your family is safe on this phone in the meantime.")}</p>
       </div>
     );
 
@@ -83,19 +86,21 @@ export default function AccountApp() {
       <div className="account">
         <div className="account-hero">
           <Mascot mood="wave" size={120} />
-          <h1>Keep your family safe</h1>
-          <p className="muted">Sign in once and your family&apos;s profiles, streaks and badges are backed up and follow you to every phone.</p>
+          <h1>{tr("Keep your family safe")}</h1>
+          <p className="muted">{tr("Sign in once and your family's profiles, streaks and badges are backed up and follow you to every phone.")}</p>
         </div>
         <ul className="benefits">
-          <li><Icon3D name="shield" size={34} /><span><b>Never lose progress</b> if your phone is lost, reset or replaced.</span></li>
-          <li><Icon3D name="family" size={34} /><span><b>Same family on every phone.</b> Ticks from Papa&apos;s phone show up on yours.</span></li>
-          <li><Icon3D name="crown" size={34} /><span><b>Keep your streaks and levels</b> when you reinstall the app.</span></li>
+          <li><Icon3D name="shield" size={34} /><span><b>{tr("Never lose progress")}</b> {tr("if your phone is lost, reset or replaced.")}</span></li>
+          <li><Icon3D name="family" size={34} /><span><b>{tr("Same family on every phone.")}</b> {tr("Ticks from Papa's phone show up on yours.")}</span></li>
+          <li><Icon3D name="crown" size={34} /><span><b>{tr("Keep your streaks and levels")}</b> {tr("when you reinstall the app.")}</span></li>
         </ul>
         <GoogleButton next="/account?signedin=1" />
         <p className="muted small consent-note">
-          By continuing, you agree that Fitly stores your family&apos;s profiles and check-ins in a secure cloud database linked to your Google account, so only you can read them. We never sell health data. You can delete the cloud copy at any time from this screen.
+          {tr(
+            "By continuing, you agree that Fitly stores your family's profiles and check-ins in a secure cloud database linked to your Google account, so only you can read them. We never sell health data. You can delete the cloud copy at any time from this screen.",
+          )}
         </p>
-        {family.members.length > 0 && <p className="muted small">The {family.members.length} profile{family.members.length > 1 ? "s" : ""} on this phone will be added to your account.</p>}
+        {family.members.length > 0 && <p className="muted small">{tr(family.members.length > 1 ? "The {n} profiles on this phone will be added to your account." : "The 1 profile on this phone will be added to your account.", { n: family.members.length })}</p>}
       </div>
     );
 
@@ -105,7 +110,7 @@ export default function AccountApp() {
       <div className="account-card card">
         {u.image ? <img src={u.image} alt="" className="account-photo" referrerPolicy="no-referrer" /> : <span className="account-photo initials">{(u.name || u.email).slice(0, 1).toUpperCase()}</span>}
         <div>
-          <h1>{u.name || "Signed in"}</h1>
+          <h1>{u.name || tr("Signed in")}</h1>
           <p className="muted small">{u.email}</p>
         </div>
       </div>
@@ -113,20 +118,24 @@ export default function AccountApp() {
       <div className={`sync-status ${sync.phase}`} role="status">
         <Icon3D name={sync.phase === "error" ? "bell" : "shield"} size={30} />
         <div>
-          <b>{sync.phase === "syncing" ? "Syncing…" : sync.phase === "error" ? "Not synced" : "Backed up"}</b>
+          <b>{sync.phase === "syncing" ? tr("Syncing…") : sync.phase === "error" ? tr("Not synced") : tr("Backed up")}</b>
           <p className="muted small">
-            {sync.phase === "error" ? sync.error : `${family.members.length} profile${family.members.length === 1 ? "" : "s"} · last sync ${ago(sync.lastSync)}`}
+            {sync.phase === "error"
+              ? tr(sync.error ?? "")
+              : `${tr(family.members.length === 1 ? "1 profile" : "{n} profiles", { n: family.members.length })} · ${tr("last sync {when}", { when: ago(sync.lastSync) })}`}
           </p>
         </div>
         <button className="btn ghost" disabled={sync.phase === "syncing"} onClick={() => void syncNow()}>
-          Sync now
+          {tr("Sync now")}
         </button>
       </div>
 
       <section className="section-tight">
-        <h2>Use Fitly on another phone</h2>
-        <p className="muted">Open Fitly on that phone, go to <b>Account</b> and sign in with the same Google account. Everyone&apos;s profiles and ticks appear there and stay in step.</p>
-        <Link href="/family" className="btn secondary">Back to family</Link>
+        <h2>{tr("Use Fitly on another phone")}</h2>
+        <p className="muted">{tr("Open Fitly on that phone, go to Account and sign in with the same Google account. Everyone's profiles and ticks appear there and stay in step.")}</p>
+        <Link href="/family" className="btn secondary">
+          {tr("Back to family")}
+        </Link>
       </section>
 
       <section className="section-tight danger-zone">
@@ -134,22 +143,22 @@ export default function AccountApp() {
           className="link-button"
           onClick={async () => {
             await signOut();
-            fx({ kind: "toast", text: "Signed out. Your family is still on this phone." });
+            fx({ kind: "toast", text: tr("Signed out. Your family is still on this phone.") });
           }}
         >
-          Sign out
+          {tr("Sign out")}
         </button>
         <button
           className="link-button danger"
           onClick={async () => {
-            if (!window.confirm("Delete your family's cloud copy? The profiles on this phone stay, but other phones stop syncing until you sync again.")) return;
+            if (!window.confirm(tr("Delete your family's cloud copy? The profiles on this phone stay, but other phones stop syncing until you sync again."))) return;
             const ok = await deleteCloudCopy();
-            if (!ok) return setMsg("Could not delete right now. Try again when online.");
+            if (!ok) return setMsg(tr("Could not delete right now. Try again when online."));
             await signOut();
-            fx({ kind: "toast", text: "Cloud copy deleted. Your family is still on this phone." });
+            fx({ kind: "toast", text: tr("Cloud copy deleted. Your family is still on this phone.") });
           }}
         >
-          Delete my cloud data
+          {tr("Delete my cloud data")}
         </button>
         {msg && <p className="muted small">{msg}</p>}
       </section>

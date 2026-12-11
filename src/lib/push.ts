@@ -21,13 +21,13 @@ export function currentSlot(now: Date): string {
   return toSlot(now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60);
 }
 
-export function buildSchedule(reminders: Reminder[], members: Pick<Member, "id" | "name">[], tzOffsetMin: number): PushEntry[] {
+export function buildSchedule(reminders: Reminder[], members: Pick<Member, "id" | "name">[], tzOffsetMin: number, title = "Fitly reminder"): PushEntry[] {
   return reminders
     .filter((r) => r.enabled && /^\d{2}:\d{2}$/.test(r.time))
     .slice(0, 40)
     .map((r) => {
       const who = r.memberId ? members.find((m) => m.id === r.memberId)?.name : null;
-      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: "Fitly reminder", body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: "/today" };
+      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: "/today" };
     });
 }
 

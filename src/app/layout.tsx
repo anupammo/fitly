@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import PwaManager from "@/components/PwaManager";
+import LangToggle, { T } from "@/components/app/LangToggle";
 import HeaderInstall from "@/components/HeaderInstall";
 import TabBar from "@/components/app/TabBar";
 import Celebrations from "@/components/app/Celebrations";
@@ -48,13 +49,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Fit<span>ly</span>
             </Link>
             <nav className="nav" aria-label="Main">
-              <Link href="/today">Today</Link>
-              <Link href="/family">Family</Link>
-              <Link href="/rewards">Rewards</Link>
-              <Link href="/tools">Tools</Link>
-              <Link href="/calories">Food calories</Link>
-              <Link href="/blog">Blog</Link>
+              <Link href="/today"><T>Today</T></Link>
+              <Link href="/family"><T>Family</T></Link>
+              <Link href="/rewards"><T>Rewards</T></Link>
+              <Link href="/tools"><T>Tools</T></Link>
+              <Link href="/calories"><T>Food calories</T></Link>
+              <Link href="/blog"><T>Blog</T></Link>
             </nav>
+            <LangToggle compact />
             <HeaderInstall />
           </div>
         </header>
@@ -64,20 +66,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer">
           <div className="container">
             <nav aria-label="Footer">
-              <Link href="/today">Daily checklist</Link>
-              <Link href="/family">Family health</Link>
-              <Link href="/reminders">Reminders</Link>
-              <Link href="/tools">All tools</Link>
-              <Link href="/tracker">Food and water tracker</Link>
-              <Link href="/calories">Indian food calories</Link>
-              <Link href="/blog">Blog</Link>
-              <Link href="/account">Account and backup</Link>
-              <Link href="/install">Install the app</Link>
-              <Link href="/about">About &amp; disclaimer</Link>
+              <Link href="/today"><T>Daily checklist</T></Link>
+              <Link href="/family"><T>Family health</T></Link>
+              <Link href="/reminders"><T>Reminders</T></Link>
+              <Link href="/tools"><T>All tools</T></Link>
+              <Link href="/tracker"><T>Food and water tracker</T></Link>
+              <Link href="/calories"><T>Indian food calories</T></Link>
+              <Link href="/blog"><T>Blog</T></Link>
+              <Link href="/account"><T>Account and backup</T></Link>
+              <Link href="/install"><T>Install the app</T></Link>
+              <Link href="/about"><T>About & disclaimer</T></Link>
             </nav>
             <p>
-              Fitly provides general health information, not medical advice. Always consult a qualified doctor for diagnosis or
-              treatment.
+              <T>Fitly provides general health information, not medical advice. Always consult a qualified doctor for diagnosis or treatment.</T>
             </p>
             <p>© {new Date().getFullYear()} Fitly</p>
           </div>

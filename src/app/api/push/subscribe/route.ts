@@ -12,6 +12,7 @@ type Body = {
   subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
   tzOffset?: unknown;
   reminders?: unknown;
+  title?: unknown;
   members?: unknown;
 };
 
@@ -39,7 +40,8 @@ export async function POST(req: Request) {
     (r): r is Reminder => typeof r?.id === "string" && typeof r?.time === "string" && typeof r?.label === "string" && typeof r?.enabled === "boolean",
   );
   const members = (Array.isArray(body?.members) ? body.members : []).filter((m): m is Pick<Member, "id" | "name"> => typeof m?.id === "string" && typeof m?.name === "string");
-  const schedule = buildSchedule(reminders, members, tz);
+  const title = typeof body?.title === "string" && body.title.trim() ? body.title.trim() : undefined;
+  const schedule = buildSchedule(reminders, members, tz, title);
   const slots = [...new Set(schedule.map((e) => e.slot))];
   await sql()`
     INSERT INTO push_subs (endpoint, p256dh, auth, slots, schedule)

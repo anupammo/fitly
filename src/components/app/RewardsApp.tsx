@@ -5,9 +5,11 @@ import Link from "next/link";
 import { badges, familyStats, levelFor, localIso, memberStats, milestones, LEVEL_TITLES, xpForLevel } from "@/lib/family";
 import { useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
+import { locale, t as tr, useLang } from "@/lib/i18n";
 import Avatar from "./Avatar";
 
 export default function RewardsApp() {
+  useLang();
   const hydrated = useHydrated();
   const s = useFamily();
   const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
@@ -28,21 +30,21 @@ export default function RewardsApp() {
           <b>{lvl.level}</b>
         </div>
         <div>
-          <p className="eyebrow">{s.members.length > 1 ? "Family level" : "Your level"}</p>
-          <h1>{lvl.title}</h1>
+          <p className="eyebrow">{s.members.length > 1 ? tr("Family level") : tr("Your level")}</p>
+          <h1>{tr(lvl.title)}</h1>
           <p>
-            {fam.xp.toLocaleString("en-IN")} XP · {lvl.next - fam.xp} XP to level {lvl.level + 1}
-            {lvl.level < LEVEL_TITLES.length ? ` (${LEVEL_TITLES[lvl.level]})` : ""}
+            {fam.xp.toLocaleString(locale())} XP · {tr("{n} XP to level {l}", { n: lvl.next - fam.xp, l: lvl.level + 1 })}
+            {lvl.level < LEVEL_TITLES.length ? ` (${tr(LEVEL_TITLES[lvl.level])})` : ""}
           </p>
           <div className="bar light">
             <div style={{ width: `${(lvl.xpInto / lvl.xpSpan) * 100}%` }} />
           </div>
           <div className="hero-stats">
             <span>
-              <Icon3D name="flame" size={22} /> {s.members.length > 1 ? `${fam.streak}-day family streak` : `${fam.streak}-day streak`}
+              <Icon3D name="flame" size={22} /> {s.members.length > 1 ? tr("{n}-day family streak", { n: fam.streak }) : tr("{n}-day streak", { n: fam.streak })}
             </span>
             <span>
-              <Icon3D name="medal" size={22} /> {earned}/{bs.length} badges
+              <Icon3D name="medal" size={22} /> {tr("{a}/{b} badges", { a: earned, b: bs.length })}
             </span>
           </div>
         </div>
@@ -50,18 +52,18 @@ export default function RewardsApp() {
 
       {s.members.length === 0 && (
         <p className="notice">
-          Create a profile on the <Link href="/today">Today</Link> screen to start earning XP.
+          {tr("Create a profile on the Today screen to start earning XP.")} <Link href="/today">{tr("Open Today")}</Link>
         </p>
       )}
 
       <section className="section-tight">
-        <h2>Badges</h2>
+        <h2>{tr("Badges")}</h2>
         <div className="badge-grid">
           {bs.map((b) => (
-            <div key={b.id} className={`badge${b.earned ? " is-earned" : ""}`} title={b.detail}>
+            <div key={b.id} className={`badge${b.earned ? " is-earned" : ""}`} title={tr(b.detail)}>
               <Icon3D name={b.icon} size={56} muted={!b.earned} />
-              <b>{b.title}</b>
-              <small>{b.detail}</small>
+              <b>{tr(b.title)}</b>
+              <small>{tr(b.detail)}</small>
               {!b.earned && (
                 <div className="bar">
                   <div style={{ width: `${b.progress * 100}%` }} />
@@ -74,7 +76,7 @@ export default function RewardsApp() {
 
       {ranked.length > 0 && (
         <section className="section-tight">
-          <h2>{ranked.length > 1 ? "Family leaderboard" : "Your progress"}</h2>
+          <h2>{ranked.length > 1 ? tr("Family leaderboard") : tr("Your progress")}</h2>
           <ol className="leaderboard">
             {ranked.map(({ m, xp, st }, i) => {
               const nextM = milestones(s, m, today).find((x) => !x.done);
@@ -85,15 +87,15 @@ export default function RewardsApp() {
                   <div className="lb-text">
                     <b>{m.name}</b>
                     <small>
-                      {xp.toLocaleString("en-IN")} XP · {st.streak}-day streak · best {st.best}
+                      {xp.toLocaleString(locale())} XP · {tr("{n}-day streak", { n: st.streak })} · {tr("best {n}", { n: st.best })}
                     </small>
                     {nextM && (
                       <small className="next-m">
-                        Next: {nextM.title} ({Math.round(nextM.progress * 100)}%)
+                        {tr("Next: {task}", { task: nextM.title })} ({Math.round(nextM.progress * 100)}%)
                       </small>
                     )}
                   </div>
-                  <Link href={`/family?m=${m.id}`} aria-label={`${m.name}'s plan`}>
+                  <Link href={`/family?m=${m.id}`} aria-label={tr("{name}'s plan", { name: m.name })}>
                     ›
                   </Link>
                 </li>
@@ -107,30 +109,30 @@ export default function RewardsApp() {
         <Link href="/report" className="quick report-link">
           <Icon3D name="calendar" size={36} />
           <span>
-            <b>This week&apos;s family report</b>
-            <small>See progress and share it on WhatsApp</small>
+            <b>{tr("This week's family report")}</b>
+            <small>{tr("See progress and share it on WhatsApp")}</small>
           </span>
         </Link>
       )}
 
       <section className="section-tight how-xp">
-        <h2>How to earn XP</h2>
+        <h2>{tr("How to earn XP")}</h2>
         <ul>
           <li>
-            <Icon3D name="coin" size={28} /> 10 to 15 XP for every task you tick
+            <Icon3D name="coin" size={28} /> {tr("10 to 15 XP for every task you tick")}
           </li>
           <li>
-            <Icon3D name="star" size={28} /> +20 XP when you finish every task in a day
+            <Icon3D name="star" size={28} /> {tr("+20 XP when you finish every task in a day")}
           </li>
           <li>
-            <Icon3D name="family" size={28} /> +30 XP when the whole family finishes the day
+            <Icon3D name="family" size={28} /> {tr("+30 XP when the whole family finishes the day")}
           </li>
           <li>
-            <Icon3D name="trophy" size={28} /> 20 to 300 XP for each milestone
+            <Icon3D name="trophy" size={28} /> {tr("20 to 300 XP for each milestone")}
           </li>
         </ul>
         <p className="muted small">
-          Levels: {LEVEL_TITLES.slice(0, 6).map((t, i) => `${t} (${xpForLevel(i + 1)})`).join(" · ")} …
+          {tr("Levels")}: {LEVEL_TITLES.slice(0, 6).map((t, i) => `${tr(t)} (${xpForLevel(i + 1)})`).join(" · ")} …
         </p>
       </section>
     </div>

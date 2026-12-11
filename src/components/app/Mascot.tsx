@@ -1,5 +1,6 @@
 // "Fitu", Fitly's coach: a glossy vector character whose face and arms follow the mood.
 import type { Mood } from "@/lib/family";
+import { t as tr, useLang } from "@/lib/i18n";
 
 export default function Mascot({ mood = "wave", size = 88 }: { mood?: Mood; size?: number }) {
   const eyes =
@@ -82,11 +83,12 @@ export default function Mascot({ mood = "wave", size = 88 }: { mood?: Mood; size
 }
 
 export function CoachBubble({ mood, text }: { mood: Mood; text: string }) {
+  useLang();
   return (
     <div className="coach">
       <Mascot mood={mood} size={64} />
       <p className="coach-bubble" aria-live="polite">
-        {text}
+        {tr(text)}
       </p>
     </div>
   );

@@ -2,6 +2,7 @@
 // iOS-style bottom tab bar on phones.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { t as tr, useLang } from "@/lib/i18n";
 
 const TABS = [
   { href: "/today", label: "Today", d: "M4 12.5 12 5l8 7.5V20a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1Z" },
@@ -12,9 +13,10 @@ const TABS = [
 ];
 
 export default function TabBar() {
+  useLang();
   const path = usePathname() ?? "/";
   return (
-    <nav className="tabbar" aria-label="App">
+    <nav className="tabbar" aria-label={tr("App")}>
       {TABS.map((t) => {
         const active = path === t.href || path.startsWith(`${t.href}/`) || (t.href === "/tools" && (path.startsWith("/calories") || path.startsWith("/tracker")));
         return (
@@ -22,7 +24,7 @@ export default function TabBar() {
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d={t.d} />
             </svg>
-            <span>{t.label}</span>
+            <span>{tr(t.label)}</span>
           </Link>
         );
       })}
