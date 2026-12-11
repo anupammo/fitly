@@ -14,7 +14,9 @@ const noStore = { "Cache-Control": "no-store" };
 const unauthorized = () => Response.json({ error: "Not signed in" }, { status: 401, headers: noStore });
 
 async function load(userId: string): Promise<Row | null> {
-  const rows = (await sql()`SELECT data, updated_at FROM family_data WHERE user_id = ${userId}`) as Row[];
+  // updated_at as text: the driver turns timestamps into JS Dates, which drop the microseconds,
+  // so comparing a Date back against the column never matches and every save looked "busy".
+  const rows = (await sql()`SELECT data, updated_at::text AS updated_at FROM family_data WHERE user_id = ${userId}`) as Row[];
   return rows[0] ?? null;
 }
 
@@ -50,7 +52,7 @@ export async function PUT(req: Request) {
     const merged = row ? mergeFamily(incoming, parseFamily(JSON.stringify(row.data))) : incoming;
     const json = JSON.stringify(merged);
     const saved = row
-      ? ((await sql()`UPDATE family_data SET data = ${json}::jsonb, updated_at = now() WHERE user_id = ${userId} AND updated_at = ${row.updated_at} RETURNING updated_at`) as { updated_at: string }[])
+      ? ((await sql()`UPDATE family_data SET data = ${json}::jsonb, updated_at = now() WHERE user_id = ${userId} AND updated_at = ${row.updated_at}::timestamptz RETURNING updated_at`) as { updated_at: string }[])
       : ((await sql()`INSERT INTO family_data (user_id, data) VALUES (${userId}, ${json}::jsonb) ON CONFLICT (user_id) DO NOTHING RETURNING updated_at`) as { updated_at: string }[]);
     if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at }, { headers: noStore });
   }
