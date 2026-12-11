@@ -65,6 +65,7 @@ export default function AccountApp() {
   const [, tick] = useState(0);
   const [invite, setInvite] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+  const [returned, setReturned] = useState(false);
 
   // Coming back from Google: read the new session straight away. An invite link (?invite=code)
   // is remembered across the Google round trip.
@@ -73,8 +74,17 @@ export default function AccountApp() {
     const code = q.get("invite");
     if (code && /^[a-z0-9]{6,32}$/.test(code)) rememberInvite(code);
     setInvite(pendingInvite());
-    if (q.has("signedin")) void refreshSession();
-    if (q.has("signedin") || code) window.history.replaceState(null, "", "/account");
+    if (q.has("signedin")) {
+      setReturned(true);
+      void refreshSession();
+    }
+    // Drop our own params but keep Neon's one-time sign-in code: the auth client reads it from the address.
+    if (q.has("signedin") || code) {
+      q.delete("signedin");
+      q.delete("invite");
+      const rest = q.toString();
+      window.history.replaceState(null, "", rest ? `/account?${rest}` : "/account");
+    }
     const t = setInterval(() => tick((n) => n + 1), 30_000);
     return () => clearInterval(t);
   }, []);
@@ -124,6 +134,11 @@ export default function AccountApp() {
           <li><Icon3D name="family" size={34} /><span><b>{tr("Same family on every phone.")}</b> {tr("Ticks from Papa's phone show up on yours.")}</span></li>
           <li><Icon3D name="crown" size={34} /><span><b>{tr("Keep your streaks and levels")}</b> {tr("when you reinstall the app.")}</span></li>
         </ul>
+        {returned && (
+          <p className="form-error">
+            {tr("Google sign-in didn't finish. Please try again. If it keeps happening, open Fitly in Chrome rather than inside WhatsApp or another app.")}
+          </p>
+        )}
         <GoogleButton next="/account?signedin=1" label={invite ? tr("Sign in with Google to join") : undefined} />
         <p className="muted small consent-note">
           {tr(

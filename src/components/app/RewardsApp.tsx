@@ -7,6 +7,8 @@ import { useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
 import { locale, t as tr, useLang } from "@/lib/i18n";
 import Avatar from "./Avatar";
+import { ShareButton } from "./ShareSheet";
+import { mainMember } from "@/lib/family";
 
 export default function RewardsApp() {
   useLang();
@@ -20,6 +22,7 @@ export default function RewardsApp() {
   const lvl = levelFor(fam.xp);
   const bs = badges(s, today);
   const earned = bs.filter((b) => b.earned).length;
+  const me = mainMember(s)?.name;
   const ranked = s.members.map((m, i) => ({ m, xp: fam.memberXps[i], st: memberStats(s, m, today) })).sort((a, b) => b.xp - a.xp);
 
   return (
@@ -47,6 +50,14 @@ export default function RewardsApp() {
               <Icon3D name="medal" size={22} /> {tr("{a}/{b} badges", { a: earned, b: bs.length })}
             </span>
           </div>
+          {s.members.length > 0 && (
+            <ShareButton
+              className="btn btn-sm"
+              label={tr("Share my level")}
+              spec={{ kind: "level", n: lvl.level, title: `${tr("Level {n}", { n: lvl.level })} · ${tr(lvl.title)}`, sub: tr("{n}-day streak", { n: fam.streak }), emoji: "⭐", by: me }}
+              text={tr("I reached level {n} on Fitly ⭐ Build healthy habits with your family, free:", { n: lvl.level })}
+            />
+          )}
         </div>
       </section>
 
@@ -68,6 +79,13 @@ export default function RewardsApp() {
                 <div className="bar">
                   <div style={{ width: `${b.progress * 100}%` }} />
                 </div>
+              )}
+              {b.earned && b.id !== "share" && (
+                <ShareButton
+                  className="link-button"
+                  spec={{ kind: "badge", badge: b.id, title: tr("I earned the “{badge}” badge", { badge: tr(b.title) }), sub: tr(b.detail), emoji: "🏅", by: me }}
+                  text={tr("I earned the “{badge}” badge on Fitly 🏅 Join me, it's free:", { badge: tr(b.title) })}
+                />
               )}
             </div>
           ))}

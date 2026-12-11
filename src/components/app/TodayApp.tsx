@@ -15,6 +15,8 @@ import Rings, { ProgressRing } from "./Rings";
 import Mascot, { CoachBubble } from "./Mascot";
 import MemberForm from "./MemberForm";
 import LangToggle from "./LangToggle";
+import EngageCards from "./EngageCards";
+import { ShareButton } from "./ShareSheet";
 
 function greeting(h: number) {
   if (h < 5) return "Good night";
@@ -165,6 +167,7 @@ export default function TodayApp() {
       </div>
 
       <CoachBubble mood={coach.mood} text={tr(coach.text)} />
+      <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">
           <span aria-hidden>❄️</span>{" "}
@@ -219,6 +222,23 @@ export default function TodayApp() {
           <div className="bar">
             <div style={{ width: `${(lvl.xpInto / lvl.xpSpan) * 100}%` }} />
           </div>
+        </div>
+        <div className="share-row">
+          <ShareButton
+            label={tr("Share progress")}
+            spec={
+              p.done === p.total && p.total > 0
+                ? { kind: "perfect", title: tr("Every health task done today!"), sub: tr("Water, food, sleep and movement: all done"), emoji: "✅", by: active.name }
+                : stats.streak >= 2
+                  ? { kind: "streak", n: stats.streak, title: tr("{n}-day health streak", { n: stats.streak }), sub: tr("Building healthy habits every day with Fitly"), emoji: "🔥", by: active.name }
+                  : { kind: "level", n: lvl.level, title: tr("Level {n}", { n: lvl.level }) + ` · ${tr(lvl.title)}`, sub: tr("Earning XP for healthy habits with my family"), emoji: "⭐", by: active.name }
+            }
+            text={
+              stats.streak >= 2
+                ? tr("I'm on a {n}-day health streak with Fitly 🔥 Join me, it's free:", { n: stats.streak })
+                : tr("I'm building healthy habits with my family on Fitly 💪 Try it free:")
+            }
+          />
         </div>
       </section>
 

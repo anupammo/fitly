@@ -1,18 +1,26 @@
 "use client";
-// Language switch for the app screens. English strings are the keys; HI maps them to Hindi.
+// Language switch for the app screens. English strings are the keys; HI and BN map them to Hindi and Bengali.
 // Keys may hold {placeholders}. t("Drink {n} glasses", { n: 8 }) fills them in, and a string built
 // elsewhere ("Drink 8 glasses") is matched against the same key so library text translates too.
 import { useSyncExternalStore } from "react";
 import { HI } from "./i18n-hi";
+import { BN } from "./i18n-bn";
 
-export type Lang = "en" | "hi";
+export type Lang = "en" | "hi" | "bn";
+export const LANGS: Record<Lang, { label: string; short: string; tag: string }> = {
+  en: { label: "English", short: "EN", tag: "en-IN" },
+  hi: { label: "हिंदी", short: "हि", tag: "hi-IN" },
+  bn: { label: "বাংলা", short: "বা", tag: "bn-IN" },
+};
+const DICTS: Record<Exclude<Lang, "en">, Record<string, string>> = { hi: HI, bn: BN };
 const KEY = "fitly:lang";
 
 function stored(): Lang {
   try {
     const v = localStorage.getItem(KEY);
-    if (v === "en" || v === "hi") return v;
-    return navigator.language?.toLowerCase().startsWith("hi") ? "hi" : "en";
+    if (v === "en" || v === "hi" || v === "bn") return v;
+    const nav = navigator.language?.toLowerCase() ?? "";
+    return nav.startsWith("hi") ? "hi" : nav.startsWith("bn") ? "bn" : "en";
   } catch {
     return "en";
   }
@@ -40,7 +48,7 @@ export function setLang(next: Lang, remember = true) {
     try {
       localStorage.setItem(KEY, next);
     } catch {}
-  if (typeof document !== "undefined") document.documentElement.lang = next === "hi" ? "hi-IN" : "en-IN";
+  if (typeof document !== "undefined") document.documentElement.lang = LANGS[next].tag;
   listeners.forEach((l) => l());
 }
 
@@ -62,7 +70,7 @@ export function useT() {
 }
 
 /** Locale for dates and numbers. */
-export const locale = () => (lang === "hi" ? "hi-IN" : "en-IN");
+export const locale = () => LANGS[lang].tag;
 
 type Vars = Record<string, string | number>;
 const fill = (s: string, vars: Vars) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
@@ -71,10 +79,11 @@ const fill = (s: string, vars: Vars) => s.replace(/\{(\w+)\}/g, (m, k: string) =
 const NUMERIC = new Set(["n", "a", "b", "d", "l", "v", "kg", "lo", "hi"]);
 
 type Pattern = { re: RegExp; names: string[]; hi: string };
-let patterns: Pattern[] | null = null;
-function compiled(): Pattern[] {
-  if (patterns) return patterns;
-  patterns = Object.entries(HI)
+const patterns: Partial<Record<Lang, Pattern[]>> = {};
+function compiled(l: Exclude<Lang, "en">): Pattern[] {
+  const have = patterns[l];
+  if (have) return have;
+  const out = Object.entries(DICTS[l])
     .filter(([en]) => /\{\w+\}/.test(en))
     .map(([en, hi]) => {
       const names: string[] = [];
@@ -93,21 +102,23 @@ function compiled(): Pattern[] {
     })
     // Longer, more specific templates first.
     .sort((a, b) => b.re.source.length - a.re.source.length);
-  return patterns;
+  patterns[l] = out;
+  return out;
 }
 
-/** Translate to Hindi when Hindi is on. Unknown strings stay in English. */
+/** Translate to the chosen language. Unknown strings stay in English. */
 export function t(en: string, vars?: Vars): string {
   if (lang === "en" || !en) return vars ? fill(en, vars) : en;
   return translate(en, vars, 0);
 }
 
 function translate(en: string, vars: Vars | undefined, depth: number): string {
-  const exact = HI[en];
+  const l = lang === "en" ? "hi" : lang;
+  const exact = DICTS[l][en];
   if (exact !== undefined) return vars ? fill(exact, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, typeof v === "string" ? translate(v, undefined, depth + 1) : v]))) : exact;
   if (vars) return fill(en, vars);
   if (depth > 3 || /^[\d\s.,:/%+-]*$/.test(en)) return en;
-  for (const p of compiled()) {
+  for (const p of compiled(l)) {
     const m = p.re.exec(en);
     if (!m) continue;
     const got: Vars = {};

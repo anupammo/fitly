@@ -2,7 +2,9 @@
 // Weekly family report: a card per member with this week vs last week, shareable on WhatsApp.
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { localIso, reportText, weeklyReport } from "@/lib/family";
+import { localIso, mainMember, reportText, weeklyReport } from "@/lib/family";
+import { countShare } from "@/lib/share";
+import { ShareButton } from "./ShareSheet";
 import { useFamily, useHydrated } from "@/lib/useFamily";
 import { SITE } from "@/lib/site";
 import Icon3D from "@/components/Icon3D";
@@ -38,12 +40,14 @@ export default function ReportApp() {
     try {
       if (navigator.share) {
         await navigator.share({ title: tr("Our Fitly week"), text });
+        countShare();
         return;
       }
     } catch {
       return; // the user closed the share sheet
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    countShare();
   };
 
   return (
@@ -131,6 +135,12 @@ export default function ReportApp() {
         >
           {copied ? tr("Copied!") : tr("Copy text")}
         </button>
+        <ShareButton
+          className="btn ghost btn-lg"
+          label={tr("Share as image")}
+          spec={{ kind: "week", n: pct, title: tr("Our family hit {n}% of health goals this week", { n: pct }), sub: `${r.xp} XP`, emoji: "📊", by: mainMember(s)?.name }}
+          text={tr("Our family hit {n}% of our health goals this week on Fitly 📊 Try it free:", { n: pct })}
+        />
       </div>
       <p className="muted small">{tr("The shared text has names and percentages only, never weights or health conditions.")}</p>
     </div>

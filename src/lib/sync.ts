@@ -47,8 +47,13 @@ export async function startSync() {
 
 export async function refreshSession() {
   try {
-    const probe = await fetch("/api/auth/get-session", { credentials: "same-origin", cache: "no-store" });
-    if (probe.status === 503) return set({ phase: "unavailable", user: null });
+    // Back from Google with a one-time code still in the address: authClient.getSession() swaps it for
+    // a cookie. A plain probe first would ask for the session without the code, so skip it then.
+    const returning = new URLSearchParams(window.location.search).has("neon_auth_session_verifier");
+    if (!returning) {
+      const probe = await fetch("/api/auth/get-session", { credentials: "same-origin", cache: "no-store" });
+      if (probe.status === 503) return set({ phase: "unavailable", user: null });
+    }
     const res = await authClient.getSession();
     const u = (res as { data?: { user?: SyncUser } | null })?.data?.user ?? null;
     if (!u) {

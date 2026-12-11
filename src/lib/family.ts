@@ -95,6 +95,16 @@ export type Reminder = {
   url?: string;
   /** Set by Fitly from the routine; editing the time or text clears it so Fitly stops moving it. */
   auto?: boolean;
+  /** 1 = sent on every notification level, 2 = Balanced and Coach, 3 = Coach only. */
+  tier?: 1 | 2 | 3;
+};
+
+/** How many reminders a day: Light about 4, Balanced about 8, Coach about 12. */
+export type NudgeLevel = "light" | "balanced" | "coach";
+export const NUDGE_LEVELS: Record<NudgeLevel, { label: string; detail: string; max: 1 | 2 | 3 }> = {
+  light: { label: "Light", detail: "About 4 a day: morning, tip, workout and streak", max: 1 },
+  balanced: { label: "Balanced", detail: "About 8 a day: adds water, lunch and desk breaks", max: 2 },
+  coach: { label: "Coach", detail: "About 12 a day: adds snacks, dinner and more check-ins", max: 3 },
 };
 
 /** Answers to the day's check-in questions, per member. */
@@ -123,20 +133,47 @@ export type FamilyState = {
   habits?: Record<string, Record<string, Habit>>;
   /** Set once the check-in reminders have been added to an older family. */
   checkins?: boolean;
+  /** Set once the smart day-plan reminders have been added. */
+  nudges?: boolean;
+  nudgeLevel?: NudgeLevel;
+  /** Where the family lives, for local food and weather tips. */
+  region?: Region;
+  /** Achievements shared to WhatsApp or social media. */
+  shares?: number;
 };
+
+export type Region = { country: string; state?: string; city?: string };
 
 export const STORAGE_KEY = "fitly:family:v1";
 export const MAX_MEMBERS = 8;
 
 export const defaultReminders = (): Reminder[] => [
-  { id: "r-water-1", time: "09:00", label: "Water break: drink a glass", memberId: null, enabled: true },
-  { id: "r-breakfast", time: "08:30", label: "Breakfast with protein", memberId: null, enabled: true },
-  { id: "r-water-2", time: "11:30", label: "Water break: drink a glass", memberId: null, enabled: true },
-  { id: "r-water-3", time: "15:00", label: "Water break: drink a glass", memberId: null, enabled: true },
-  { id: "r-walk", time: "18:30", label: "Evening walk: 20 minutes", memberId: null, enabled: true },
-  { id: "r-checkin", time: "21:00", label: "Tick off today's checklist", memberId: null, enabled: true },
+  { id: "r-breakfast", time: "08:30", label: "Breakfast with protein", memberId: null, enabled: false, tier: 3 },
+  { id: "r-walk", time: "18:30", label: "Evening walk: 20 minutes", memberId: null, enabled: false, tier: 3 },
   { id: "r-sleep", time: "22:30", label: "Wind down: screens off, bed soon", memberId: null, enabled: false },
 ];
+
+/**
+ * The day plan: short nudges at the moments habits slip (mid-morning water, lunch, the 4 pm slump,
+ * dinner, and a streak guard before bed). Their text is picked when they arrive, from the latest
+ * numbers on the phone (see nudges.ts), so "3 of 8 glasses" is never stale.
+ */
+export const nudgeReminders = (): Reminder[] => [
+  { id: "n-water-am", time: "10:30", label: "Water break: drink a glass", memberId: null, enabled: true, url: "/today?add=water", auto: true, tier: 2 },
+  { id: "n-lunch", time: "13:00", label: "Lunch time: log your thali", memberId: null, enabled: true, url: "/tracker", auto: true, tier: 2 },
+  { id: "n-water-pm", time: "15:30", label: "Water break: drink a glass", memberId: null, enabled: true, url: "/today?add=water", auto: true, tier: 2 },
+  { id: "n-snack", time: "17:00", label: "Healthy snack time", memberId: null, enabled: true, url: "/tracker", auto: true, tier: 3 },
+  { id: "n-dinner", time: "20:15", label: "Light dinner tonight, then log it", memberId: null, enabled: true, url: "/tracker", auto: true, tier: 3 },
+  { id: "n-streak", time: "21:30", label: "Tick off today's checklist", memberId: null, enabled: true, url: "/today", auto: true, tier: 1 },
+];
+
+const Q_TIERS: Record<string, 1 | 2 | 3> = { "q-sleep": 1, "q-tip": 1, "q-move": 1, "q-desk": 2, "q-water": 3, "q-work": 3 };
+
+/** Turn the tiered reminders on or off for a notification level. Reminders without a tier are left alone. */
+export function applyNudgeLevel(reminders: Reminder[], level: NudgeLevel): Reminder[] {
+  const max = NUDGE_LEVELS[level].max;
+  return reminders.map((r) => (r.tier ? { ...r, enabled: r.tier <= max } : r));
+}
 
 // ---------- Routine and check-in reminders ----------
 
@@ -186,9 +223,9 @@ export function checkinReminders(m?: Member): Reminder[] {
       out.push({ id: "q-desk", time: hhmmOf(start + Math.max(60, Math.round((end - start) / 2))), label: "Desk break: stand up and walk for 5 minutes", memberId: null, enabled: true, url: "/today", auto: true });
     out.push({ id: "q-work", time: hhmmOf(end + 15), label: "How was your day? Log work hours and sitting time", memberId: null, enabled: true, url: "/checkin?q=work", auto: true });
   }
-  const moveAt = r?.when === "morning" ? Math.min(wake + 120, toMin("10:00")) : toMin("20:00");
+  const moveAt = r?.when === "morning" ? Math.min(wake + 120, toMin("10:00")) : toMin("19:00");
   out.push({ id: "q-move", time: hhmmOf(moveAt), label: "Did you play or work out today? Log it", memberId: null, enabled: true, url: "/checkin?q=move", auto: true });
-  return out;
+  return out.map((x) => ({ ...x, tier: Q_TIERS[x.id], enabled: Q_TIERS[x.id] <= 2 }));
 }
 
 /** Re-time the reminders Fitly manages after the main user's routine changes. Edited ones stay put. */
@@ -208,7 +245,10 @@ export function retimeReminders(reminders: Reminder[], m: Member): Reminder[] {
 /** The main user on this family: the "Me" profile, else the first one. */
 export const mainMember = (s: Pick<FamilyState, "members">) => s.members.find((x) => x.relation === "self") ?? s.members[0];
 
-export const defaultFamily = (): FamilyState => ({ version: 1, members: [], activeId: null, logs: {}, weights: {}, reminders: [...defaultReminders(), ...checkinReminders()], habits: {}, checkins: true });
+export const defaultFamily = (): FamilyState => ({
+  version: 1, members: [], activeId: null, logs: {}, weights: {}, habits: {}, checkins: true, nudges: true, nudgeLevel: "balanced",
+  reminders: applyNudgeLevel([...defaultReminders(), ...checkinReminders(), ...nudgeReminders()], "balanced"),
+});
 
 export function parseFamily(raw: string | null): FamilyState {
   if (!raw) return defaultFamily();
@@ -229,10 +269,28 @@ export function parseFamily(raw: string | null): FamilyState {
       out.reminders = [...out.reminders, ...checkinReminders(mainMember(out)).filter((r) => !have.has(r.id))];
       out.checkins = true;
     }
+    if (!s.nudges) Object.assign(out, addNudges(out));
     return out;
   } catch {
     return defaultFamily();
   }
+}
+
+/** Older families: add the day plan, tag the built-in reminders with tiers, and switch off the
+ *  fixed water and checklist reminders the smart ones replace (unless the user changed them). */
+function addNudges(s: FamilyState): Pick<FamilyState, "reminders" | "nudges" | "nudgeLevel"> {
+  const level = s.nudgeLevel ?? "balanced";
+  const replaced: Record<string, string> = {
+    "r-water-1": "Water break: drink a glass", "r-water-2": "Water break: drink a glass", "r-water-3": "Water break: drink a glass",
+    "r-checkin": "Tick off today's checklist",
+  };
+  const tiers: Record<string, 1 | 2 | 3> = { ...Q_TIERS, "r-breakfast": 3, "r-walk": 3 };
+  const kept = s.reminders
+    .filter((r) => !(replaced[r.id] && r.label === replaced[r.id]))
+    .map((r) => (tiers[r.id] && r.tier === undefined && (r.auto || r.id.startsWith("r-")) ? { ...r, tier: tiers[r.id] } : r));
+  const have = new Set(kept.map((r) => r.id));
+  const reminders = applyNudgeLevel([...kept, ...nudgeReminders().filter((r) => !have.has(r.id))], level);
+  return { reminders, nudges: true, nudgeLevel: level };
 }
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -579,6 +637,13 @@ export function familyStats(s: FamilyState, todayIso: string) {
 
 export type Badge = { id: string; title: string; detail: string; icon: IconName; earned: boolean; progress: number };
 
+/** The unearned badge closest to being earned, to dangle in reminders. */
+export function nextBadge(s: FamilyState, todayIso: string): Badge | null {
+  return badges(s, todayIso)
+    .filter((b) => !b.earned && b.id !== "share" && b.progress > 0)
+    .sort((a, b) => b.progress - a.progress)[0] ?? null;
+}
+
 export function badges(s: FamilyState, todayIso: string): Badge[] {
   const per = s.members.map((m) => memberStats(s, m, todayIso));
   const fam = familyStats(s, todayIso);
@@ -600,6 +665,7 @@ export function badges(s: FamilyState, todayIso: string): Badge[] {
     ["century", "Century", "100 tasks done", "target", sum((x) => x.tasksDone), 100],
     ["kg-1", "Lighter", "Lose your first kilogram", "scale", lostAny, 1],
     ["level-5", "Fit Warrior", "Reach level 5", "dumbbell", level, 5],
+    ["share", "Inspiration", "Share an achievement with friends", "sparkle", s.shares ?? 0, 1],
   ];
   return list.map(([id, title, detail, icon, v, goal]) => ({ id, title, detail, icon, earned: v >= goal, progress: Math.max(0, Math.min(1, v / goal)) }));
 }
@@ -1042,7 +1108,13 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
 
   const activeId = local.activeId && keep.has(local.activeId) ? local.activeId : members[0]?.id ?? null;
   const reminders = win.reminders.map((r) => (r.memberId && !keep.has(r.memberId) ? { ...r, memberId: null } : r));
-  return { version: 1, members, activeId, logs, weights, reminders, savedAt: win.savedAt, removed, habits, checkins: true };
+  return {
+    version: 1, members, activeId, logs, weights, reminders, savedAt: win.savedAt, removed, habits, checkins: true,
+    nudges: win.nudges || lose.nudges ? true : undefined,
+    nudgeLevel: win.nudgeLevel ?? lose.nudgeLevel,
+    region: win.region ?? lose.region,
+    shares: Math.max(win.shares ?? 0, lose.shares ?? 0) || undefined,
+  };
 }
 
 /** True when two copies hold the same data (ignoring which member is open on this phone). */

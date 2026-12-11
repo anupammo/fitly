@@ -7,6 +7,7 @@ import { fx, getFamily, useFamily } from "@/lib/useFamily";
 import { syncPush } from "@/lib/pushClient";
 import { t, useLang } from "@/lib/i18n";
 import { dailyTip } from "@/lib/tip";
+import { buildSnap, pickNudge, saveSnap } from "@/lib/nudges";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
 
@@ -36,6 +37,13 @@ export default function ReminderAgent() {
     return () => clearTimeout(t);
   }, [pushKey]);
 
+  // Today's numbers for the service worker, so a reminder that arrives while Fitly is closed
+  // can say "3 of 8 glasses" or "your 5-day streak ends at midnight".
+  useEffect(() => {
+    const id = window.setTimeout(() => void saveSnap(buildSnap(getFamily(), (x) => t(x))), 500);
+    return () => clearTimeout(id);
+  }, [family, lang]);
+
   useEffect(() => {
     const check = () => {
       const s = getFamily();
@@ -49,7 +57,8 @@ export default function ReminderAgent() {
       if (!due.length) return;
       for (const r of due) {
         const who = r.memberId ? s.members.find((m) => m.id === r.memberId)?.name : null;
-        const label = r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label);
+        const smart = r.memberId || r.auto === false ? null : pickNudge(r.id, buildSnap(s, (x) => t(x)), new Date());
+        const label = r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : smart ?? t(r.label);
         const text = who ? `${who}: ${label}` : label;
         notify(t("Fitly reminder"), text, r.url ?? "/today", r.id).then((shown) => {
           if (!shown || document.visibilityState === "visible") fx({ kind: "toast", text, href: r.url ?? "/today" });

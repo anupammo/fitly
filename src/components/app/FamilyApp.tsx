@@ -16,6 +16,7 @@ import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
 import MemberForm from "./MemberForm";
+import RegionCard from "./RegionCard";
 
 const QUICK: Relation[] = ["self", "spouse", "mother", "father", "son", "daughter", "grandmother", "grandfather"];
 
@@ -127,6 +128,12 @@ export default function FamilyApp() {
               + {tr("Someone else")}
             </Link>
           </div>
+        </section>
+      )}
+      {s.members.length > 0 && (
+        <section className="section-tight">
+          <h2>{tr("Where you live")}</h2>
+          <RegionCard />
         </section>
       )}
       <CloudCard count={s.members.length} />

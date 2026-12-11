@@ -1,7 +1,7 @@
 "use client";
 // Reminder settings: notifications while the app is open, plus calendar alarms that work on every phone.
 import { useEffect, useMemo, useState } from "react";
-import { googleCalendarLink, localIso, newId, remindersIcs, type Reminder } from "@/lib/family";
+import { applyNudgeLevel, googleCalendarLink, localIso, newId, NUDGE_LEVELS, remindersIcs, type NudgeLevel, type Reminder } from "@/lib/family";
 import { updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import { SITE } from "@/lib/site";
 import Icon3D from "@/components/Icon3D";
@@ -109,6 +109,29 @@ export default function RemindersApp() {
             </button>
           </>
         )}
+      </section>
+
+      <section className="section-tight">
+        <div className="section-head">
+          <h2>{tr("How often should Fitly nudge you?")}</h2>
+        </div>
+        <div className="level-pick" role="radiogroup" aria-label={tr("How often should Fitly nudge you?")}>
+          {(Object.keys(NUDGE_LEVELS) as NudgeLevel[]).map((l) => (
+            <label key={l}>
+              <input
+                type="radio"
+                name="nudge-level"
+                checked={(s.nudgeLevel ?? "balanced") === l}
+                onChange={() => updateFamily((st) => ({ ...st, nudgeLevel: l, reminders: applyNudgeLevel(st.reminders, l) }))}
+              />
+              <span>
+                <b>{tr(NUDGE_LEVELS[l].label)}</b>
+                <small>{tr(NUDGE_LEVELS[l].detail)}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="muted small">{tr("Reminders use your latest numbers: how much water you've had, whether you've worked out, and how long your streak is.")}</p>
       </section>
 
       <ul className="reminder-list">

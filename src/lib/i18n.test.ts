@@ -3,7 +3,11 @@ import * as f from "./family";
 import { insights } from "./habits";
 import { addDays } from "./calculators";
 import { ACTIVITY_LEVELS } from "./calculators";
-import { _setLangForTest, t } from "./i18n";
+import { _setLangForTest, t, type Lang } from "./i18n";
+import { HI } from "./i18n-hi";
+import { BN } from "./i18n-bn";
+import { NUDGE_TEXT } from "./nudges";
+import { COUNTRIES, INDIA_STATES, regionTips } from "./regions";
 
 const today = "2026-12-10";
 const base = (over: Partial<f.Member> = {}): f.Member => ({
@@ -32,8 +36,9 @@ const people: f.Member[] = [
   base({ id: "h", routine: { ...f.defaultRoutine("adult"), work: "home" } }),
 ];
 
-const devanagari = /[ऀ-ॿ]/;
-const missing = (texts: string[]) => [...new Set(texts)].filter((x) => x && !devanagari.test(t(x)));
+const SCRIPT: Record<Exclude<Lang, "en">, RegExp> = { hi: /[ऀ-ॿ]/, bn: /[ঀ-৿]/ };
+let script = SCRIPT.hi;
+const missing = (texts: string[]) => [...new Set(texts)].filter((x) => x && !script.test(t(x)));
 
 describe("Hindi", () => {
   afterEach(() => _setLangForTest("en"));
@@ -56,8 +61,9 @@ describe("Hindi", () => {
     expect(t("Height of the 50 to tall")).toBe("Height of the 50 to tall");
   });
 
-  it("has Hindi for every string the health library can produce", () => {
-    _setLangForTest("hi");
+  it.each(["hi", "bn"] as const)("has %s for every string the health library can produce", (lang) => {
+    _setLangForTest(lang);
+    script = SCRIPT[lang];
     const s: f.FamilyState = { ...f.defaultFamily(), members: people };
     const texts: string[] = [
       ...Object.values(f.RELATIONS), ...Object.values(f.CONDITIONS), ...Object.values(f.GOALS), ...Object.values(f.DIETS),
@@ -88,6 +94,31 @@ describe("Hindi", () => {
     }
     for (const b of f.badges(s, today)) texts.push(b.title, b.detail);
     texts.push(...f.reportText(f.weeklyReport(s, today), "https://example.com").split("\n"));
+    // Day plan, notification levels, local tips and the places in the picker.
+    texts.push(...Object.values(NUDGE_TEXT).flat(), ...f.nudgeReminders().map((r) => r.label));
+    texts.push(...Object.values(f.NUDGE_LEVELS).flatMap((l) => [l.label, l.detail]));
+    texts.push(...Object.keys(INDIA_STATES), ...Object.keys(COUNTRIES));
+    for (let month = 1; month <= 12; month++)
+      for (const r of [...Object.keys(INDIA_STATES).map((st) => ({ country: "India", state: st })), ...Object.keys(COUNTRIES).map((c) => ({ country: c }))])
+        texts.push(...regionTips(r, month));
     expect(missing(texts)).toEqual([]);
+  });
+});
+
+describe("Bengali", () => {
+  afterEach(() => _setLangForTest("en"));
+  it("covers every Hindi string, with the same placeholders", () => {
+    const ph = (x: string) => (x.match(/\{\w+\}/g) ?? []).sort().join();
+    expect(Object.keys(HI).filter((k) => !(k in BN))).toEqual([]);
+    expect(Object.keys(BN).filter((k) => ph(k) !== ph(BN[k]))).toEqual([]);
+    expect(Object.keys(HI).filter((k) => ph(k) !== ph(HI[k]))).toEqual([]);
+  });
+  it("translates fixed strings, placeholders and library text", () => {
+    _setLangForTest("bn");
+    expect(t("Level {n}", { n: 3 })).toBe("লেভেল 3");
+    expect(t("Drink 8 glasses of water")).toBe("8 গ্লাস জল খান");
+    expect(t("Try eggs, dal, paneer, curd or chana")).toBe("ডিম, ডাল, পনির, দই বা ছোলা খান");
+    expect(t("West Bengal")).toBe("পশ্চিমবঙ্গ");
+    expect(t("Something new")).toBe("Something new");
   });
 });

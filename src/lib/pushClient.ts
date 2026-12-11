@@ -3,6 +3,7 @@
 import type { FamilyState } from "./family";
 import { t } from "./i18n";
 import { dailyTip } from "./tip";
+import { SMART } from "./nudges";
 
 const FLAG = "fitly:push";
 const HASH = "fitly:push-hash";
@@ -46,7 +47,12 @@ function payload(sub: PushSubscription, s: FamilyState) {
     tzOffset: -new Date().getTimezoneOffset(),
     // Labels and title go out in the language the app is set to.
     title: t("Fitly reminder"),
-    reminders: s.reminders.map((r) => ({ ...r, label: r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label) })),
+    // A reminder the user rewrote keeps their words: a changed id stops the phone swapping in smart text.
+    reminders: s.reminders.map((r) => ({
+      ...r,
+      id: r.auto === false && SMART.has(r.id) ? `${r.id}-own` : r.id,
+      label: r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label),
+    })),
     members: s.members.map((m) => ({ id: m.id, name: m.name })),
   });
 }

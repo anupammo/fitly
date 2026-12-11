@@ -1,6 +1,7 @@
 // Serves the service worker at /sw.js. Generated at build time so the cache version
 // changes with every deploy and old caches are cleaned up automatically.
 import { TOOLS } from "@/lib/tools";
+import { nudgeActions, pickNudge, SNAP_LOCATION } from "@/lib/nudges";
 
 export const dynamic = "force-static";
 
@@ -10,7 +11,10 @@ const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(
 const PRECACHE_PAGES = ["/", "/offline", "/today", "/family", "/rewards", "/reminders", "/report", "/join", "/account", "/checkin", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
 const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg"];
 
-function serviceWorker(version: string, pages: string[], files: string[]) {
+type Pick = typeof pickNudge;
+type Actions = typeof nudgeActions;
+
+function serviceWorker(version: string, pages: string[], files: string[], snapAt: { cache: string; url: string }, pick: Pick, actions: Actions) {
   const CACHE = `fitly-${version}`;
   const RUNTIME = `fitly-runtime-${version}`;
   const MAX_RUNTIME_ENTRIES = 200;
@@ -120,13 +124,25 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
       (async () => {
         const all = await (sw.clients as unknown as { matchAll: (o: object) => Promise<any[]> }).matchAll({ type: "window", includeUncontrolled: true });
         if (all.some((c) => c.visibilityState === "visible" && c.focused)) return;
+        // The phone's latest numbers (water so far, ticks, streak) pick the words, so they are never stale.
+        let snap = null;
+        try {
+          const hit = await (await caches.open(snapAt.cache)).match(snapAt.url);
+          snap = hit ? await hit.json() : null;
+        } catch {}
+        const tag = data.tag ?? "";
+        let body = data.body ?? "Time for a quick health check-in.";
+        try {
+          body = pick(tag, snap, new Date()) ?? body;
+        } catch {}
         await sw.registration.showNotification(data.title ?? "Fitly reminder", {
-          body: data.body ?? "Time for a quick health check-in.",
+          body,
           icon: "/icons/icon-192.png",
           badge: "/icons/favicon-32.png",
           tag: data.tag,
           data: { url: data.url ?? "/today" },
-        });
+          actions: actions(tag, snap),
+        } as NotificationOptions);
       })(),
     );
   });
@@ -134,7 +150,9 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
   // Tapping a reminder focuses an open Fitly window, or opens one.
   sw.addEventListener("notificationclick", (event) => {
     event.notification.close();
-    const target = new URL(event.notification.data?.url ?? "/today", sw.location.origin).href;
+    // A button such as "+1 glass" carries its own page in the action name.
+    const page = typeof event.action === "string" && event.action.startsWith("/") ? event.action : event.notification.data?.url ?? "/today";
+    const target = new URL(page, sw.location.origin).href;
     event.waitUntil(
       (async () => {
         const all = await (sw.clients as unknown as { matchAll: (o: object) => Promise<any[]> }).matchAll({ type: "window", includeUncontrolled: true });
@@ -160,6 +178,8 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
     if (url.pathname === "/sw.js") return;
     // Sign-in, session and sync calls must always reach the server and never be cached.
     if (url.pathname.startsWith("/api/")) return;
+    // Returning from Google: the server swaps this one-time code for a cookie, so never answer from cache.
+    if (url.searchParams.has("neon_auth_session_verifier")) return;
 
     if (request.mode === "navigate") return event.respondWith(networkFirstPage(request));
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/screenshots/"))
@@ -169,7 +189,8 @@ function serviceWorker(version: string, pages: string[], files: string[]) {
 }
 
 export function GET() {
-  const body = `(${serviceWorker.toString()})(${JSON.stringify(VERSION)}, ${JSON.stringify(PRECACHE_PAGES)}, ${JSON.stringify(PRECACHE_FILES)});`;
+  const args = [JSON.stringify(VERSION), JSON.stringify(PRECACHE_PAGES), JSON.stringify(PRECACHE_FILES), JSON.stringify(SNAP_LOCATION), `(${pickNudge.toString()})`, `(${nudgeActions.toString()})`];
+  const body = `(${serviceWorker.toString()})(${args.join(", ")});`;
   return new Response(body, {
     headers: {
       "Content-Type": "application/javascript; charset=utf-8",
