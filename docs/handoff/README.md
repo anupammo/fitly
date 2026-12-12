@@ -18,6 +18,7 @@ Each file stands on its own, so you can share one without the others.
 | 6 | [06-roadmap.md](06-roadmap.md) | planning what comes next | Upcoming features, UI/UX upgrades and brand work, ranked by priority |
 | 7 | [07-new-app-starter.md](07-new-app-starter.md) | building the next app | Step-by-step checklist, which files to copy and rename, a config template, and a prompt to give an AI coding agent |
 | 8 | [08-medical-records-spec.md](08-medical-records-spec.md) | planning Fitly's next major feature | Family medical records: record types, screens, safe sharing (doctor links, print, emergency card), privacy law, phases. Also defines the reusable **Records vault** pattern for every sister app. |
+| 9 | [09-finance-app-blueprint.md](09-finance-app-blueprint.md) | building the finance app | "Paisly": awareness course, investment and growth tools (education, not advice), goal and retirement planning, calculators with formulas, compliance, phases |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph

@@ -36,6 +36,8 @@
 
 ## B. Personal finance: "Paisly" (households, young earners)
 
+> Full app blueprint: [09-finance-app-blueprint.md](09-finance-app-blueprint.md).
+
 | Object | Mapping |
 |---|---|
 | Subject | A person, or the household budget |
