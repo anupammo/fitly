@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ToolRunner from "@/components/ToolRunner";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${tool.name} — Free & Accurate`,
     description: tool.description,
     alternates: { canonical: `/tools/${tool.slug}` },
-    openGraph: { title: tool.name, description: tool.description },
+    openGraph: { title: tool.name, description: tool.description, images: [{ url: BRAND.og, ...BRAND.ogSize, alt: "Fitly" }] },
   };
 }
 

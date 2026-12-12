@@ -2,6 +2,7 @@
 // changes with every deploy and old caches are cleaned up automatically.
 import { TOOLS } from "@/lib/tools";
 import { nudgeActions, pickNudge, SNAP_LOCATION } from "@/lib/nudges";
+import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-static";
 
@@ -9,12 +10,12 @@ const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(
 
 // Pages available offline from the first visit. Food and blog pages are cached as people open them.
 const PRECACHE_PAGES = ["/", "/offline", "/today", "/family", "/rewards", "/reminders", "/report", "/join", "/account", "/checkin", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
-const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg"];
+const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg", "/icons/notify-badge-96.png"];
 
 type Pick = typeof pickNudge;
 type Actions = typeof nudgeActions;
 
-function serviceWorker(version: string, pages: string[], files: string[], snapAt: { cache: string; url: string }, pick: Pick, actions: Actions) {
+function serviceWorker(version: string, pages: string[], files: string[], snapAt: { cache: string; url: string }, pick: Pick, actions: Actions, brand: { name: string; icon: string; badge: string }) {
   const CACHE = `fitly-${version}`;
   const RUNTIME = `fitly-runtime-${version}`;
   const MAX_RUNTIME_ENTRIES = 200;
@@ -135,10 +136,11 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
         try {
           body = pick(tag, snap, new Date()) ?? body;
         } catch {}
-        await sw.registration.showNotification(data.title ?? "Fitly reminder", {
+        // Always the Fitly logo: large icon in the notification, white mark in the status bar.
+        await sw.registration.showNotification(data.title || `${brand.name} reminder`, {
           body,
-          icon: "/icons/icon-192.png",
-          badge: "/icons/favicon-32.png",
+          icon: brand.icon,
+          badge: brand.badge,
           tag: data.tag,
           data: { url: data.url ?? "/today" },
           actions: actions(tag, snap),
@@ -189,7 +191,7 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
 }
 
 export function GET() {
-  const args = [JSON.stringify(VERSION), JSON.stringify(PRECACHE_PAGES), JSON.stringify(PRECACHE_FILES), JSON.stringify(SNAP_LOCATION), `(${pickNudge.toString()})`, `(${nudgeActions.toString()})`];
+  const args = [JSON.stringify(VERSION), JSON.stringify(PRECACHE_PAGES), JSON.stringify(PRECACHE_FILES), JSON.stringify(SNAP_LOCATION), `(${pickNudge.toString()})`, `(${nudgeActions.toString()})`, JSON.stringify({ name: BRAND.name, icon: BRAND.icon, badge: BRAND.badge })];
   const body = `(${serviceWorker.toString()})(${args.join(", ")});`;
   return new Response(body, {
     headers: {

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { BRAND } from "@/lib/brand";
 import PwaManager from "@/components/PwaManager";
 import LangToggle, { T } from "@/components/app/LangToggle";
 import HeaderInstall from "@/components/HeaderInstall";
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description:
     "Your family's daily health game: health profiles and scores, a daily checklist with XP and badges, reminders, free calculators and calories in Indian food.",
-  openGraph: { siteName: SITE.name, type: "website", locale: "en_IN" },
+  openGraph: { siteName: SITE.name, type: "website", locale: "en_IN", images: [{ url: BRAND.og, ...BRAND.ogSize, alt: "Fitly" }] },
+  twitter: { card: "summary_large_image", images: [BRAND.og] },
   alternates: { canonical: "/" },
   applicationName: SITE.name,
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },

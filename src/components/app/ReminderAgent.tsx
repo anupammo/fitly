@@ -8,12 +8,13 @@ import { syncPush } from "@/lib/pushClient";
 import { t, useLang } from "@/lib/i18n";
 import { dailyTip } from "@/lib/tip";
 import { buildSnap, pickNudge, saveSnap } from "@/lib/nudges";
+import { notifyBase } from "@/lib/brand";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
 
 export async function notify(title: string, body: string, url = "/today", tag?: string) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
-  const options: NotificationOptions & { renotify?: boolean } = { body, icon: "/icons/icon-192.png", badge: "/icons/favicon-32.png", tag, data: { url } };
+  const options: NotificationOptions & { renotify?: boolean } = { ...notifyBase(), body, tag, data: { url } };
   try {
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
     if (reg) {

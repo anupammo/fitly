@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.title,
     description: p.description,
     alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: "article", title: p.title, description: p.description, publishedTime: p.date },
+    openGraph: { type: "article", title: p.title, description: p.description, publishedTime: p.date, images: [{ url: BRAND.og, ...BRAND.ogSize, alt: "Fitly" }] },
     // Unreviewed health content stays out of search results until an expert signs it off.
     robots: isReviewed(p) ? undefined : { index: false, follow: true },
   };

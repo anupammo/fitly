@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { FxEvent } from "@/lib/useFamily";
 import { haptic } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
+import { BRAND } from "@/lib/brand";
 import { t as tr, useLang } from "@/lib/i18n";
 
 type Chip = { id: number; amount: number; label: string };
@@ -81,7 +82,8 @@ export default function Celebrations() {
       )}
       {toast && (
         <div className="fx-toast" role="status">
-          <Icon3D name="bell" size={26} />
+          {/* In-app reminders and messages carry the logo, like a system notification. */}
+          <img src="/icons/icon.svg" alt={BRAND.name} width={30} height={30} className="fx-toast-logo" />
           <span>{tr(toast.text)}</span>
           {toast.href && (
             <Link href={toast.href} onClick={() => setToast(null)}>

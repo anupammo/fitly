@@ -2,6 +2,7 @@
 // Sharing achievements: a square image card for WhatsApp Status, Instagram and Facebook, and a link
 // whose preview (the /s page) shows the same achievement and invites friends to start.
 import { updateFamily } from "./useFamily";
+import { BRAND } from "./brand";
 
 export type ShareKind = "streak" | "badge" | "level" | "perfect" | "week";
 export type ShareSpec = {
@@ -44,6 +45,15 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
 }
 
 /** Draw the 1080×1080 card. */
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+
 export async function shareImage(spec: ShareSpec, footer: string): Promise<Blob | null> {
   const size = 1080;
   const canvas = document.createElement("canvas");
@@ -88,13 +98,20 @@ export async function shareImage(spec: ShareSpec, footer: string): Promise<Blob 
   // Brand bar
   ctx.fillStyle = "rgba(0,0,0,0.18)";
   ctx.fillRect(0, size - 130, size, 130);
+  // Logo, then the word mark. Without the logo file (offline, blocked) the word mark still shows.
+  const logo = await loadImage(BRAND.icon);
+  let x = 60;
+  if (logo) {
+    ctx.drawImage(logo, x, size - 106, 82, 82);
+    x += 100;
+  }
   ctx.fillStyle = "#fff";
   ctx.font = font(800, 54);
   ctx.textAlign = "left";
-  ctx.fillText("Fit", 60, size - 48);
+  ctx.fillText("Fit", x, size - 48);
   const fw = ctx.measureText("Fit").width;
   ctx.fillStyle = "#ffd166";
-  ctx.fillText("ly", 60 + fw, size - 48);
+  ctx.fillText("ly", x + fw, size - 48);
   ctx.fillStyle = "rgba(255,255,255,0.9)";
   ctx.font = font(500, 34);
   ctx.textAlign = "right";
