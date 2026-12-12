@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   chromeIntentUrl,
   detectPlatform,
@@ -42,6 +42,35 @@ function Icon() {
 }
 
 /** Registers the service worker and shows install, install-progress, update and offline banners. */
+const UPDATE_FLAG = "fitly:apply-update";
+
+function takeUpdateFlag(): boolean {
+  try {
+    const set = sessionStorage.getItem(UPDATE_FLAG) === "1";
+    sessionStorage.removeItem(UPDATE_FLAG);
+    return set;
+  } catch {
+    return false;
+  }
+}
+
+/** Tell the newest waiting version to take over. The page reloads on "controllerchange"; if that
+ *  hasn't happened after a few seconds, reload anyway so the button never looks dead. */
+async function applyUpdate(reg: ServiceWorkerRegistration | null, remembered: ServiceWorker, setUpdating: (v: boolean) => void) {
+  setUpdating(true);
+  // The worker the banner remembered may already be replaced by an even newer release; a message
+  // to a replaced ("redundant") worker is silently dropped, so always ask the registration.
+  await reg?.update().catch(() => {});
+  const target = reg?.waiting ?? (remembered.state !== "redundant" ? remembered : null);
+  target?.postMessage({ type: "SKIP_WAITING" });
+  window.setTimeout(() => {
+    try {
+      sessionStorage.setItem(UPDATE_FLAG, "1");
+    } catch {}
+    window.location.reload();
+  }, target ? 4000 : 0);
+}
+
 export default function PwaManager() {
   const install = useInstallState();
   const pathname = usePathname();
@@ -49,6 +78,8 @@ export default function PwaManager() {
   const [dismissed, setDismissed] = useState(true);
   const [standalone, setStandalone] = useState(true);
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const regRef = useRef<ServiceWorkerRegistration | null>(null);
   const [offline, setOffline] = useState(false);
   const [fallbackReady, setFallbackReady] = useState(false);
 
@@ -73,6 +104,12 @@ export default function PwaManager() {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/" })
       .then((reg) => {
+        regRef.current = reg;
+        // "Update" was tapped but the page reloaded before the new version took over: finish it now.
+        if (reg.waiting && takeUpdateFlag()) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          return;
+        }
         if (reg.waiting && navigator.serviceWorker.controller) setWaiting(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const sw = reg.installing;
@@ -117,8 +154,8 @@ export default function PwaManager() {
     banner = (
       <div className="pwa-banner" role="status">
         <span>A new version of Fitly is ready.</span>
-        <button className="btn" onClick={() => waiting.postMessage({ type: "SKIP_WAITING" })}>
-          Update
+        <button className="btn" disabled={updating} onClick={() => applyUpdate(regRef.current, waiting, setUpdating)}>
+          {updating ? "Updating…" : "Update"}
         </button>
       </div>
     );
