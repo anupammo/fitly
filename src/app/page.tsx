@@ -5,6 +5,8 @@ import { getAllPosts } from "@/lib/blog";
 import Icon3D from "@/components/Icon3D";
 import type { IconName } from "@/lib/family";
 import { HomeShare, InviteButton } from "@/components/app/LinkShare";
+import { T } from "@/components/app/LangToggle";
+import { FamilyFlag, FamilyToday, HomeGreeting, HomeHeroCta } from "@/components/app/HomeHello";
 
 const FEATURED = ["bmi-calculator", "calorie-calculator", "protein-calculator", "water-intake-calculator", "period-calculator", "sleep-calculator"];
 const POPULAR_FOODS = ["roti", "white-rice", "idli", "poha", "dal-tadka", "paneer", "samosa", "banana"];
@@ -35,25 +37,27 @@ export default function Home() {
     <>
       <section className="home-hero">
         <div className="home-hero-text">
-          <span className="pill">Free · No sign-up · Made for India</span>
+          <FamilyFlag />
+          <span className="pill for-new"><T>Free · No sign-up · Made for India</T></span>
+          <HomeGreeting />
           <h1>
-            Your family&apos;s <span className="grad">daily health game</span>
+            <T>Your family's</T> <span className="grad"><T>daily health game</T></span>
           </h1>
-          <p className="lead">
-            Health profiles for everyone at home, a daily checklist that rewards every habit, and reminders that keep the streak alive. Plus{" "}
-            {TOOLS.length} free calculators and calories in {FOODS.length}+ Indian foods.
+          <p className="lead for-new">
+            <T>{`Health profiles for everyone at home, a daily checklist that rewards every habit, and reminders that keep the streak alive. Plus ${TOOLS.length} free calculators and calories in ${FOODS.length}+ Indian foods.`}</T>
           </p>
-          <div className="btn-row">
+          <div className="btn-row for-new">
             <Link href="/today" className="btn btn-lg">
-              Start your family plan
+              <T>Start your family plan</T>
             </Link>
             <Link href="/tools" className="btn secondary btn-lg">
-              Free health tools
+              <T>Free health tools</T>
             </Link>
           </div>
+          <HomeHeroCta />
           <InviteButton className="link-button hero-share" />
         </div>
-        <div className="phone-art" aria-hidden>
+        <div className="phone-art for-new" aria-hidden>
           <div className="phone">
             <div className="phone-notch" />
             <div className="phone-screen">
@@ -96,20 +100,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
-        <h2>Everything your family needs, every day</h2>
+      <FamilyToday />
+
+      <section className="section for-new">
+        <h2><T>Everything your family needs, every day</T></h2>
         <div className="feature-grid">
           {FEATURES.map((f) => (
             <div key={f.title} className="feature">
               <Icon3D name={f.icon} size={52} />
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
+              <h3><T>{f.title}</T></h3>
+              <p><T>{f.text}</T></p>
             </div>
           ))}
         </div>
-        <div className="btn-row">
+        <div className="btn-row for-new">
           <Link href="/today" className="btn">
-            Create your first profile
+            <T>Create your first profile</T>
           </Link>
         </div>
       </section>
@@ -117,7 +123,7 @@ export default function Home() {
       <HomeShare />
 
       <section className="section">
-        <h2>Popular tools</h2>
+        <h2><T>Popular tools</T></h2>
         <div className="grid">
           {tools.map((t) => (
             <Link key={t.slug} href={`/tools/${t.slug}`} className="card card-icon">
@@ -133,7 +139,7 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <h2>Calories in Indian food</h2>
+        <h2><T>Calories in Indian food</T></h2>
         <ul className="food-list">
           {foods.map((f) => (
             <li key={f.slug}>
@@ -148,13 +154,13 @@ export default function Home() {
           ))}
         </ul>
         <p>
-          <Link href="/calories">See all {FOODS.length} foods →</Link>
+          <Link href="/calories"><T>{`See all ${FOODS.length} foods`}</T> →</Link>
         </p>
       </section>
 
       {posts.length > 0 && (
         <section className="section">
-          <h2>From the blog</h2>
+          <h2><T>From the blog</T></h2>
           <div className="grid">
             {posts.map((p) => (
               <Link key={p.slug} href={`/blog/${p.slug}`} className="card">

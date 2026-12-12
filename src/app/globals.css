@@ -707,3 +707,34 @@ button.quick, label.quick { font: inherit; text-align: left; cursor: pointer; wi
   .home-share-qr { display: none; }
   .home-share .btn-row .btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* ---------- Homepage: new visitor vs returning family ---------- */
+html:not([data-family]) .for-returning { display: none; }
+html[data-family] .for-new { display: none; }
+.family-today { padding: 22px; border-radius: 28px; background: linear-gradient(135deg, var(--brand-soft), color-mix(in srgb, var(--surface) 75%, transparent)); border: 1px solid var(--border); }
+.ft-head { display: flex; align-items: center; gap: 16px; }
+.ft-head h2 { margin: 0 0 2px; }
+.ft-head p { margin: 0; }
+.ft-head b { font-size: 1rem; }
+.ft-members { list-style: none; padding: 0; margin: 18px 0 4px; display: grid; gap: 8px; }
+.ft-members a { display: grid; grid-template-columns: 40px minmax(0, 7rem) 1fr auto; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; min-height: 56px; }
+.ft-members a:hover { border-color: var(--brand); }
+.ft-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--brand) 15%, transparent); overflow: hidden; }
+.ft-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width 0.4s var(--ease-spring); }
+.ft-count { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.ft-count small { color: var(--muted); font-weight: 500; }
+.ft-steps { display: grid; gap: 10px; margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.ft-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ft-links a { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font-size: 0.9rem; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+.ft-links a:hover { border-color: var(--brand); }
+@media (max-width: 520px) {
+  .family-today { padding: 18px 14px; }
+  .ft-members a { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .ft-bar { grid-column: 2 / 4; grid-row: 2; margin-top: -4px; }
+  .ft-members a > :first-child { grid-row: span 2; }
+}
+html[data-family] .home-hero { grid-template-columns: 1fr; padding-bottom: 0; }
+html[data-family] .home-hero h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); }
+.family-today .btn-row .btn { flex: 1 1 auto; }
+html[data-family] .home-hero + .family-today, html[data-family] .family-today { margin-top: 8px; }

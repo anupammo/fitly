@@ -44,7 +44,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" suppressHydrationWarning>
+      <head>
+        {/* Before first paint: mark returning families so the homepage shows their day, not sign-up prompts. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var f=JSON.parse(localStorage.getItem("fitly:family:v1")||"null");if(f&&f.members&&f.members.length)document.documentElement.dataset.family="1"}catch(e){}` }} />
+      </head>
       <body>
         <header className="site-header">
           <div className="container">
