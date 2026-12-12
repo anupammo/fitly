@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
+
+const TITLE = "About, Privacy & Medical Disclaimer";
+const DESCRIPTION = "Who we are, how Fitly handles your data, and our medical disclaimer.";
 
 export const metadata: Metadata = {
-  title: "About, Privacy & Medical Disclaimer",
-  description: "Who we are, how Fitly handles your data, and our medical disclaimer.",
+  title: TITLE,
+  description: DESCRIPTION,
+  ...shareMeta({ title: TITLE, description: DESCRIPTION, image: ogPath("page", "about") }),
   alternates: { canonical: "/about" },
 };
 

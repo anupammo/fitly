@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
 import FoodSearch from "@/components/FoodSearch";
 import { FOODS } from "@/data/foods";
 
+const TITLE = "Calories in Indian Food — Calorie Chart";
+const DESCRIPTION = `Calories, protein, carbs and fat in ${FOODS.length}+ Indian foods per serving: roti, rice, dal, idli, dosa, paneer, biryani, sweets and more.`;
+
 export const metadata: Metadata = {
-  title: "Calories in Indian Food — Calorie Chart",
-  description: `Calories, protein, carbs and fat in ${FOODS.length}+ Indian foods per serving: roti, rice, dal, idli, dosa, paneer, biryani, sweets and more.`,
+  title: TITLE,
+  description: DESCRIPTION,
+  ...shareMeta({ title: TITLE, description: DESCRIPTION, image: ogPath("page", "calories") }),
   alternates: { canonical: "/calories" },
 };
 

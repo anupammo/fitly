@@ -1,8 +1,11 @@
 "use client";
-// Sharing achievements: a square image card for WhatsApp Status, Instagram and Facebook, and a link
+// Sharing achievements: a 4:5 image card for WhatsApp Status, Instagram and Facebook, and a link
 // whose preview (the /s page) shows the same achievement and invites friends to start.
 import { updateFamily } from "./useFamily";
 import { BRAND } from "./brand";
+import { locale, t } from "./i18n";
+import { SHARE_LOOK } from "./shareLook";
+import type { IconName } from "./family";
 
 export type ShareKind = "streak" | "badge" | "level" | "perfect" | "week";
 export type ShareSpec = {
@@ -17,6 +20,8 @@ export type ShareSpec = {
   badge?: string;
   by?: string;
   emoji: string;
+  /** 3D icon on the card; defaults by kind (badges pass their own). */
+  icon?: IconName;
 };
 
 /** The link friends open. Only plain names go into the URL; others are left out. */
@@ -29,7 +34,7 @@ export function shareLink(spec: ShareSpec, origin = window.location.origin): str
   return `${origin}/s?${q}`;
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max = 3): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let line = "";
@@ -41,10 +46,14 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
     } else line = tryLine;
   }
   if (line) lines.push(line);
-  return lines.slice(0, 3);
+  if (lines.length > max) {
+    const cut = lines.slice(0, max);
+    cut[max - 1] = `${cut[max - 1].replace(/\s+\S*$/, "")}…`;
+    return cut;
+  }
+  return lines;
 }
 
-/** Draw the 1080×1080 card. */
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((res) => {
     const img = new Image();
@@ -54,68 +63,176 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+const FONT = `"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif`;
+const font = (w: number, px: number) => `${w} ${px}px ${FONT}`;
+
+/** Draw the 1080×1350 (4:5) card: fits Instagram feed, WhatsApp Status and Facebook without cropping the content. */
 export async function shareImage(spec: ShareSpec, footer: string): Promise<Blob | null> {
-  const size = 1080;
+  const W = 1080;
+  const H = 1350;
   const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const g = ctx.createLinearGradient(0, 0, size, size);
-  g.addColorStop(0, "#0f9d6b");
-  g.addColorStop(1, "#0b5f73");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  // Soft circles
-  ctx.fillStyle = "rgba(255,255,255,0.07)";
-  for (const [x, y, r] of [[900, 160, 260], [120, 980, 300], [980, 900, 140]]) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const font = (w: number, px: number) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif`;
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#fff";
-  ctx.font = font(400, 200);
-  ctx.fillText(spec.emoji, size / 2, 330);
-  if (spec.n !== undefined) {
-    ctx.font = font(800, 220);
-    ctx.fillText(String(spec.n), size / 2, 560);
-  }
-  ctx.font = font(800, 64);
-  let y = spec.n !== undefined ? 670 : 520;
-  for (const l of wrap(ctx, spec.title, 900)) {
-    ctx.fillText(l, size / 2, y);
-    y += 78;
-  }
-  ctx.font = font(500, 40);
-  ctx.fillStyle = "rgba(255,255,255,0.88)";
-  y += 10;
-  for (const l of wrap(ctx, spec.sub, 900)) {
-    ctx.fillText(l, size / 2, y);
-    y += 52;
-  }
-  // Brand bar
-  ctx.fillStyle = "rgba(0,0,0,0.18)";
-  ctx.fillRect(0, size - 130, size, 130);
-  // Logo, then the word mark. Without the logo file (offline, blocked) the word mark still shows.
-  const logo = await loadImage(BRAND.icon);
-  let x = 60;
+  const look = SHARE_LOOK[spec.kind] ?? SHARE_LOOK.streak;
+  const icon = spec.icon ?? look.icon;
+  const pad = 72;
+
+  // Background: deep brand gradient with two soft glows.
+  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
+  bg.addColorStop(0, "#04140f");
+  bg.addColorStop(0.5, "#082a22");
+  bg.addColorStop(1, "#0b3442");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const glow = (x: number, y: number, r: number, color: string) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  };
+  glow(W * 0.82, 300, 620, `${look.b}66`);
+  glow(80, H - 120, 560, "rgba(15,157,107,0.30)");
+  const accent = ctx.createLinearGradient(0, 0, W, 0);
+  accent.addColorStop(0, look.a);
+  accent.addColorStop(1, look.b);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, W, 10);
+
+  const [logo, art] = await Promise.all([loadImage(BRAND.icon), loadImage(`/i3d/${icon}`)]);
+
+  // Header: logo + word mark, and the kind of achievement as a chip.
+  let x = pad;
   if (logo) {
-    ctx.drawImage(logo, x, size - 106, 82, 82);
-    x += 100;
+    ctx.drawImage(logo, x, 64, 76, 76);
+    x += 96;
   }
-  ctx.fillStyle = "#fff";
-  ctx.font = font(800, 54);
+  ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
-  ctx.fillText("Fit", x, size - 48);
-  const fw = ctx.measureText("Fit").width;
+  ctx.font = font(800, 58);
+  ctx.fillStyle = "#fff";
+  ctx.fillText("Fit", x, 122);
   ctx.fillStyle = "#ffd166";
-  ctx.fillText("ly", x + fw, size - 48);
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  ctx.font = font(500, 34);
-  ctx.textAlign = "right";
-  ctx.fillText(footer, size - 60, size - 52);
+  ctx.fillText("ly", x + ctx.measureText("Fit").width, 122);
+  const chip = t(look.chip).toUpperCase();
+  ctx.font = font(700, 26);
+  const cw = ctx.measureText(chip).width + 48;
+  roundRect(ctx, W - pad - cw, 78, cw, 50, 25);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.fillStyle = "#1c1206";
+  ctx.textAlign = "center";
+  ctx.fillText(chip, W - pad - cw / 2, 112);
+
+  // Glass card with the icon, the number and the words.
+  const cx = pad;
+  const cy = 190;
+  const cwid = W - pad * 2;
+  const ch = 800;
+  roundRect(ctx, cx, cy, cwid, ch, 56);
+  const glass = ctx.createLinearGradient(0, cy, 0, cy + ch);
+  glass.addColorStop(0, "rgba(255,255,255,0.13)");
+  glass.addColorStop(1, "rgba(255,255,255,0.04)");
+  ctx.fillStyle = glass;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.font = font(800, 62);
+  const titleLines = wrap(ctx, spec.title, cwid - 120, 3);
+  ctx.font = font(500, 36);
+  const subLines = wrap(ctx, spec.sub, cwid - 140, 2);
+  const hasNum = spec.n !== undefined;
+  const iconSize = hasNum ? 210 : 280;
+  const blockH = iconSize + (hasNum ? 250 : 30) + titleLines.length * 74 + 20 + subLines.length * 48;
+  let y = cy + Math.max(50, (ch - blockH) / 2);
+
+  if (art) ctx.drawImage(art, W / 2 - iconSize / 2, y, iconSize, iconSize);
+  else {
+    ctx.font = font(400, iconSize * 0.75);
+    ctx.fillText(spec.emoji, W / 2, y + iconSize * 0.8);
+  }
+  y += iconSize;
+  if (hasNum) {
+    ctx.font = font(800, 190);
+    const numText = spec.kind === "week" ? `${spec.n}%` : String(spec.n);
+    const tw = ctx.measureText(numText).width;
+    const ng = ctx.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0);
+    ng.addColorStop(0, look.a);
+    ng.addColorStop(1, look.b);
+    ctx.fillStyle = ng;
+    ctx.fillText(numText, W / 2, y + 175);
+    ctx.font = font(600, 34);
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    if (look.unit) ctx.fillText(t(look.unit), W / 2, y + 228);
+    y += 250;
+  } else y += 30;
+  ctx.fillStyle = "#fff";
+  ctx.font = font(800, 62);
+  for (const l of titleLines) {
+    y += 74;
+    ctx.fillText(l, W / 2, y - 14);
+  }
+  y += 20;
+  ctx.font = font(500, 36);
+  ctx.fillStyle = "rgba(255,255,255,0.78)";
+  for (const l of subLines) {
+    y += 48;
+    ctx.fillText(l, W / 2, y - 10);
+  }
+
+  // Footer: who, when, and a QR code friends can scan to start.
+  const qrSize = 210;
+  const qy = H - pad - qrSize - 20;
+  const link = shareLink(spec);
+  try {
+    const QR = await import("qrcode");
+    const qr = document.createElement("canvas");
+    await QR.toCanvas(qr, link, { width: qrSize - 24, margin: 0, errorCorrectionLevel: "M", color: { dark: "#062b16", light: "#ffffff" } });
+    roundRect(ctx, W - pad - qrSize, qy, qrSize, qrSize, 28);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.drawImage(qr, W - pad - qrSize + 12, qy + 12);
+    ctx.font = font(600, 24);
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.textAlign = "center";
+    ctx.fillText(t("Scan to join free"), W - pad - qrSize / 2, qy + qrSize + 36);
+  } catch {
+    // No QR code offline; the link in the message still works.
+  }
+  ctx.textAlign = "left";
+  const by = (spec.by ?? "").trim();
+  let fy = qy + 50;
+  if (by) {
+    ctx.font = font(800, 44);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(by.length > 22 ? `${by.slice(0, 21)}…` : by, pad, fy);
+    fy += 50;
+  }
+  ctx.font = font(500, 30);
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.fillText(new Date().toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }), pad, fy);
+  fy += 64;
+  ctx.font = font(700, 30);
+  ctx.fillStyle = look.a;
+  ctx.fillText(footer, pad, fy, W - pad * 3 - qrSize);
+  fy += 42;
+  ctx.font = font(500, 26);
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  ctx.fillText(window.location.host, pad, fy);
   return new Promise((res) => canvas.toBlob((b) => res(b), "image/png"));
 }
 

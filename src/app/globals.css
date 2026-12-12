@@ -631,7 +631,7 @@ button.quick, label.quick { font: inherit; text-align: left; cursor: pointer; wi
 .sheet h2 { margin: 0; font-size: 1.2rem; }
 .sheet p { margin: 0; }
 .sheet-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--border); margin: 0 auto 4px; }
-.share-preview { aspect-ratio: 1; width: min(100%, 300px); margin: 0 auto; border-radius: 16px; overflow: hidden; background: var(--brand-soft); }
+.share-preview { aspect-ratio: 4 / 5; width: min(100%, 260px); box-shadow: 0 12px 30px rgb(0 0 0 / 0.25); margin: 0 auto; border-radius: 16px; overflow: hidden; background: var(--brand-soft); }
 .share-preview img { width: 100%; height: 100%; display: block; }
 .share-preview .skeleton { height: 100%; }
 .share-main { width: 100%; }
@@ -763,7 +763,7 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 @media (prefers-color-scheme: dark) { .verify-pill.ok { color: #4ade80; } .verify-pill.todo { color: #fbbf24; } }
 .num-field { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border); justify-items: start; }
 .num-show { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
-.num-show > span { display: grid; gap: 2px; min-width: 0; }
+.num-show > span:not(.verify-pill) { display: grid; gap: 2px; min-width: 0; }
 .num-show b { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .num-row { display: flex; gap: 8px; width: 100%; }
 .num-row select { flex: 0 0 auto; max-width: 42%; }
@@ -802,3 +802,15 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
   .header-install-text { display: none; }
   .header-install { padding: 0; width: 34px; height: 34px; justify-content: center; }
 }
+.water-vol { font-weight: 500; color: var(--muted); font-size: 0.82em; }
+.q-stepper b .water-vol { display: block; text-align: center; }
+.settings-h { display: flex; align-items: center; gap: 10px; }
+.settings-jump a { gap: 6px; }
+.num-show { justify-content: flex-start; }
+.num-show > span:not(.verify-pill) { flex: 1; }
+.field-label { display: inline-flex; align-items: center; gap: 6px; }
+.social-glyph { flex: none; }
+.mp-where { display: inline-flex; align-items: center; gap: 4px; }
+.settings-links .icon3d { flex: none; }
+.ft-links a .icon3d { margin-left: -4px; }
+.link-button .icon3d { vertical-align: -3px; }

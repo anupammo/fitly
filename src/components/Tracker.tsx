@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { waterProgress, waterVolume } from "@/lib/water";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FOODS } from "@/data/foods";
 import { ACTIVITY_LEVELS, addDays, type ActivityLevel, type Sex, type WeightGoal } from "@/lib/calculators";
@@ -63,7 +64,7 @@ export default function Tracker() {
       shortcutHandled.current = true;
       const d = loaded.days[t] ?? emptyDay();
       loaded = { ...loaded, days: { ...loaded.days, [t]: { ...d, water: d.water + 1 } } };
-      setToast(`Added a glass of water. ${d.water + 1} today.`);
+      setToast(`Added a glass of water. ${d.water + 1} today (${waterVolume(d.water + 1)}).`);
       window.history.replaceState(null, "", "/tracker");
     }
     setState(loaded);
@@ -158,7 +159,7 @@ export default function Tracker() {
             <button onClick={() => updateDay({ water: day.water + 1 })} aria-label="Add a glass">
               +
             </button>
-            <span className="muted">of {g.waterGlasses} glasses</span>
+            <span className="muted">of {g.waterGlasses} glasses · {waterProgress(day.water, g.waterGlasses)}</span>
           </div>
           <Progress value={day.water} goal={g.waterGlasses} />
         </section>

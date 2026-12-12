@@ -1,6 +1,7 @@
 "use client";
 // Daily check-in: the questions the reminders ask (sleep, water, work, sport), and the tips they produce.
 import { useEffect, useMemo, useState } from "react";
+import { waterProgress } from "@/lib/water";
 import Link from "next/link";
 import { dailyTasks, localIso, SPORTS, stageOf, ageOf, type Habit, type Member, type Sport } from "@/lib/family";
 import { insights, sleptHours } from "@/lib/habits";
@@ -153,7 +154,10 @@ function WaterCard({ m, today }: { m: Member; today: string }) {
         <button type="button" aria-label={tr("Remove one from {task}", { task: task.title })} onClick={() => set(v - 1)} disabled={v === 0}>
           −
         </button>
-        <b>{tr("{a} of {b} glasses", { a: v, b: task.target })}</b>
+        <b>
+          {tr("{a} of {b} glasses", { a: v, b: task.target })}
+          <small className="water-vol">{waterProgress(v, task.target)}</small>
+        </b>
         <button type="button" className="plus" aria-label={tr("Add one to {task}", { task: task.title })} onClick={() => set(v + 1)}>
           +
         </button>

@@ -1013,4 +1013,14 @@ export const HI: Record<string, string> = {
   "That code is wrong or has expired. Ask for a new one.": "कोड गलत है या उसकी समय-सीमा खत्म हो गई। नया कोड माँगें।",
   "Something went wrong. Try again.": "कुछ गड़बड़ हो गई। फिर कोशिश करें।",
   "USA or Canada": "अमेरिका या कनाडा",
+  "Added a glass of water for {name}: {n} today ({vol})": "{name} के लिए एक गिलास पानी जोड़ा: आज {n} ({vol})",
+  // ---------- Share cards ----------
+  "Health streak": "हेल्थ स्ट्रीक",
+  "Level up": "लेवल अप",
+  "Badge earned": "बैज मिला",
+  "days in a row": "दिन लगातार",
+  "healthy-habit level": "सेहतमंद आदतों का लेवल",
+  "of today's tasks done": "आज के काम पूरे",
+  "of family goals hit": "परिवार के लक्ष्य पूरे",
+  "Scan to join free": "मुफ़्त जुड़ने के लिए स्कैन करें",
 };

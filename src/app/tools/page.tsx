@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
 import Link from "next/link";
 import { TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
 import Icon3D from "@/components/Icon3D";
 
+const TITLE = "Free Health & Fitness Calculators";
+const DESCRIPTION = "BMI, calorie, BMR, protein, macro, water, body fat, heart rate, period, due date and sleep calculators. Free, no sign-up.";
+
 export const metadata: Metadata = {
-  title: "Free Health & Fitness Calculators",
-  description: "BMI, calorie, BMR, protein, macro, water, body fat, heart rate, period, due date and sleep calculators. Free, no sign-up.",
+  title: TITLE,
+  description: DESCRIPTION,
+  ...shareMeta({ title: TITLE, description: DESCRIPTION, image: ogPath("page", "tools") }),
   alternates: { canonical: "/tools" },
 };
 

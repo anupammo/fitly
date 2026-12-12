@@ -14,6 +14,25 @@ import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import RegionCard from "./RegionCard";
 import LocationForm from "./LocationForm";
+import Icon3D from "@/components/Icon3D";
+import type { IconName } from "@/lib/family";
+
+/** Brand marks for the social networks, drawn in each brand's colour. */
+const SOCIAL_GLYPH: Record<SocialNetwork, { color: string; path: string }> = {
+  instagram: { color: "#e1306c", path: "M12 7.4A4.6 4.6 0 1 0 12 16.6 4.6 4.6 0 0 0 12 7.4Zm0 7.6a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm4.8-8.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM12 3c-2.4 0-2.7 0-3.7.1-3.6.2-5 1.6-5.2 5.2C3 9.3 3 9.6 3 12s0 2.7.1 3.7c.2 3.6 1.6 5 5.2 5.2 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.6-.2 5-1.6 5.2-5.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c-.2-3.6-1.6-5-5.2-5.2C14.7 3 14.4 3 12 3Zm0 1.6c2.4 0 2.6 0 3.6.1 2.5.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.6-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.6 0-3.6-.1c-2.5-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.6.1-3.6C4.8 6 6 4.8 8.4 4.7c1-.1 1.2-.1 3.6-.1Z" },
+  facebook: { color: "#1877f2", path: "M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12Z" },
+  x: { color: "currentColor", path: "M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" },
+  youtube: { color: "#ff0000", path: "M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.8 15V9l5.8 3-5.8 3Z" },
+  linkedin: { color: "#0a66c2", path: "M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z" },
+};
+function SocialGlyph({ net }: { net: SocialNetwork }) {
+  const g = SOCIAL_GLYPH[net];
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="social-glyph">
+      <path fill={g.color} d={g.path} />
+    </svg>
+  );
+}
 
 const splitPhone = (e164: string | null): { dial: string; local: string } => {
   if (!e164) return { dial: "+91", local: "" };
@@ -25,10 +44,13 @@ function Status({ ok }: { ok: boolean }) {
   return <span className={`verify-pill ${ok ? "ok" : "todo"}`}>{ok ? `✓ ${tr("Verified")}` : tr("Not verified")}</span>;
 }
 
-function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+function Section({ id, icon, title, intro, children }: { id: string; icon: IconName; title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section className="settings-section card" id={id} aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`}>{title}</h2>
+      <h2 id={`${id}-h`} className="settings-h">
+        <Icon3D name={icon} size={34} />
+        {title}
+      </h2>
       {intro && <p className="muted small">{intro}</p>}
       {children}
     </section>
@@ -103,7 +125,8 @@ function NumberField({
   if (editing)
     return (
       <div className="num-field">
-        <label htmlFor={id}>
+        <label htmlFor={id} className="field-label">
+          <Icon3D name={kind === "sms" ? "phone" : "chat"} size={22} />
           <span className="small">{label}</span>
         </label>
         <div className="num-row">
@@ -133,6 +156,7 @@ function NumberField({
   return (
     <div className="num-field">
       <div className="num-show">
+        <Icon3D name={kind === "sms" ? "phone" : "chat"} size={32} />
         <span>
           <span className="small muted">{label}</span>
           <b>{maskPhone(value)}</b>
@@ -188,6 +212,7 @@ function Contact({ view, setView }: { view: SettingsView; setView: (v: SettingsV
   return (
     <>
       <div className="num-show">
+        <Icon3D name="mail" size={32} />
         <span>
           <span className="small muted">{tr("Email")}</span>
           <b>{view.email}</b>
@@ -206,6 +231,7 @@ function Contact({ view, setView }: { view: SettingsView; setView: (v: SettingsV
         view.phone && (
           <div className="num-field">
             <div className="num-show">
+              <Icon3D name="chat" size={32} />
               <span>
                 <span className="small muted">{tr("WhatsApp number")}</span>
                 <b>{maskPhone(view.phone)}</b>
@@ -297,7 +323,10 @@ function SocialLinks({ view, setView }: { view: SettingsView; setView: (v: Setti
     >
       {nets.map((n) => (
         <label key={n} htmlFor={`soc-${n}`} className="social-row">
-          <span className="small">{SOCIALS[n].label}</span>
+          <span className="small field-label">
+            <SocialGlyph net={n} />
+            {SOCIALS[n].label}
+          </span>
           <span className="social-input">
             <input id={`soc-${n}`} value={draft[n] ?? ""} placeholder={SOCIALS[n].hint} maxLength={120} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setDraft({ ...draft, [n]: e.target.value })} />
             {view.socials[n] && (
@@ -340,10 +369,13 @@ function MemberPlaces() {
             <Avatar member={m} size={36} year={year} />
             <span className="mp-text">
               <b>{m.name}</b>
-              <span className="muted small">{m.region ? `📍 ${regionLabel({ ...m.region, state: m.region.state && tr(m.region.state), country: tr(m.region.country) })}` : tr("Lives at home")}</span>
+              <span className="muted small mp-where">
+                <Icon3D name={m.region ? "pin" : "family"} size={16} />
+                {m.region ? regionLabel({ ...m.region, state: m.region.state && tr(m.region.state), country: tr(m.region.country) }) : tr("Lives at home")}
+              </span>
             </span>
             <button type="button" className="link-button small" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>
-              {tr(m.region ? "Change" : "Lives elsewhere?")}
+              {m.region ? tr("Change") : <><Icon3D name="pin" size={16} /> {tr("Lives elsewhere?")}</>}
             </button>
           </div>
           {open === m.id && (
@@ -396,12 +428,15 @@ export default function SettingsApp() {
       <h1>{tr("Settings")}</h1>
 
       <nav className="settings-jump" aria-label={tr("Settings sections")}>
-        {[["profile", "Profile"], ["language", "Language"], ["contact", "Contact"], ["location", "Location"], ["social", "Social"], ["privacy", "Privacy"]].map(([id, label]) => (
-          <a key={id} href={`#${id}`}>{tr(label)}</a>
+        {([["profile", "Profile", "user"], ["language", "Language", "globe"], ["contact", "Contact", "phone"], ["location", "Location", "pin"], ["social", "Social", "share"], ["privacy", "Privacy", "lock"]] as [string, string, IconName][]).map(([id, label, icon]) => (
+          <a key={id} href={`#${id}`}>
+            <Icon3D name={icon} size={20} />
+            {tr(label)}
+          </a>
         ))}
       </nav>
 
-      <Section id="profile" title={tr("Profile")}>
+      <Section id="profile" icon="user" title={tr("Profile")}>
         <div className="profile-row">
           {sync.user?.image ? (
             <img src={sync.user.image} alt="" className="account-photo" referrerPolicy="no-referrer" />
@@ -437,11 +472,11 @@ export default function SettingsApp() {
         )}
       </Section>
 
-      <Section id="language" title={tr("Language")} intro={tr(signedIn ? "Saved to your account, so every phone you sign in on uses it." : "Used for every screen in the app.")}>
+      <Section id="language" icon="globe" title={tr("Language")} intro={tr(signedIn ? "Saved to your account, so every phone you sign in on uses it." : "Used for every screen in the app.")}>
         <LanguagePicker signedIn={signedIn} />
       </Section>
 
-      <Section id="contact" title={tr("Email, mobile and WhatsApp")} intro={tr("Verified numbers keep your account safe and let us reach you when it matters.")}>
+      <Section id="contact" icon="phone" title={tr("Email, mobile and WhatsApp")} intro={tr("Verified numbers keep your account safe and let us reach you when it matters.")}>
         {!signedIn ? (
           <p className="muted small">{tr("Sign in with Google first. Your contact details are kept with your account, not on this phone.")}</p>
         ) : view ? (
@@ -453,23 +488,23 @@ export default function SettingsApp() {
         )}
       </Section>
 
-      <Section id="location" title={tr("Where your family lives")} intro={tr("Your area gives you local weather, food and festival tips. Set a different place for anyone who lives away from home.")}>
+      <Section id="location" icon="pin" title={tr("Where your family lives")} intro={tr("Your area gives you local weather, food and festival tips. Set a different place for anyone who lives away from home.")}>
         <RegionCard />
         <h3 className="settings-sub">{tr("Each family member")}</h3>
         <MemberPlaces />
       </Section>
 
-      <Section id="social" title={tr("Social profiles")} intro={tr("Link your social media so your profile is complete.")}>
+      <Section id="social" icon="share" title={tr("Social profiles")} intro={tr("Link your social media so your profile is complete.")}>
         {signedIn && view ? <SocialLinks key={JSON.stringify(view.socials)} view={view} setView={setView} /> : <p className="muted small">{tr("Sign in with Google to add your social profiles.")}</p>}
       </Section>
 
-      <Section id="privacy" title={tr("Notifications and privacy")}>
+      <Section id="privacy" icon="lock" title={tr("Notifications and privacy")}>
         <ul className="settings-links">
-          <li><Link href="/reminders">⏰ {tr("Reminders and notifications")}</Link></li>
-          <li><Link href="/account">☁️ {tr("Account, backup and family sharing")}</Link></li>
+          <li><Link href="/reminders"><Icon3D name="bell" size={26} /> {tr("Reminders and notifications")}</Link></li>
+          <li><Link href="/account"><Icon3D name="shield" size={26} /> {tr("Account, backup and family sharing")}</Link></li>
           <li>
             <button type="button" className="link-button" onClick={() => void download()}>
-              ⬇️ {tr("Download my data")}
+              <Icon3D name="download" size={26} /> {tr("Download my data")}
             </button>
           </li>
           {signedIn && view && (view.phone || Object.keys(view.socials).length > 0) && (
@@ -483,7 +518,7 @@ export default function SettingsApp() {
                   if (r.ok) setView(r.data);
                 }}
               >
-                🗑️ {tr("Remove my contact details")}
+                <Icon3D name="lock" size={26} /> {tr("Remove my contact details")}
               </button>
             </li>
           )}

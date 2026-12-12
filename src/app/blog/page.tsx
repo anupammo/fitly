@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
 
+const TITLE = "Health & Fitness Blog";
+const DESCRIPTION = "Practical articles on weight loss, Indian diet, protein, diabetes prevention and fitness.";
+
 export const metadata: Metadata = {
-  title: "Health & Fitness Blog",
-  description: "Practical articles on weight loss, Indian diet, protein, diabetes prevention and fitness.",
+  title: TITLE,
+  description: DESCRIPTION,
+  ...shareMeta({ title: TITLE, description: DESCRIPTION, image: ogPath("page", "blog") }),
   alternates: { canonical: "/blog" },
 };
 

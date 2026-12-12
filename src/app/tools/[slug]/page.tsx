@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { BRAND } from "@/lib/brand";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ToolRunner from "@/components/ToolRunner";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${tool.name} — Free & Accurate`,
     description: tool.description,
     alternates: { canonical: `/tools/${tool.slug}` },
-    openGraph: { title: tool.name, description: tool.description, images: [{ url: BRAND.og, ...BRAND.ogSize, alt: "Fitly" }] },
+    ...shareMeta({ title: `${tool.name}: free, no sign-up`, description: tool.description, image: ogPath("tool", tool.slug), alt: tool.name }),
   };
 }
 

@@ -305,7 +305,93 @@ const DEFS: Record<IconName, Def> = {
       </g>
     ),
   },
+  globe: {
+    c: ["#8ee6ff", "#0e7fc4"],
+    body: (f) => <circle fill={f} cx="32" cy="32" r="25" />,
+    detail: (
+      <g fill="none" stroke={W} strokeWidth="2.8" opacity=".9">
+        <ellipse cx="32" cy="32" rx="10" ry="25" />
+        <path d="M8 32h48M12 20h40M12 44h40" />
+      </g>
+    ),
+  },
+  phone: {
+    c: ["#9aa8ff", "#3b4fd8"],
+    body: (f) => <rect fill={f} x="16" y="4" width="32" height="56" rx="8" />,
+    detail: (
+      <g>
+        <rect x="20" y="11" width="24" height="38" rx="3" fill="#e8ecff" opacity=".95" />
+        <circle cx="32" cy="54" r="2.6" fill={W} />
+        <path d="M25 30l5 5 9-10" stroke="#16a34a" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </g>
+    ),
+  },
+  pin: {
+    c: ["#ff9b8a", "#e1361f"],
+    body: (f) => <path fill={f} d="M32 4a20 20 0 0 1 20 20c0 15-20 36-20 36S12 39 12 24A20 20 0 0 1 32 4Z" />,
+    detail: <circle cx="32" cy="24" r="8" fill={W} />,
+  },
+  lock: {
+    c: ["#ffd27a", "#e08a00"],
+    back: <path d="M20 30V20a12 12 0 0 1 24 0v10" stroke="#64748b" strokeWidth="6" fill="none" />,
+    body: (f) => <rect fill={f} x="10" y="28" width="44" height="30" rx="8" />,
+    detail: (
+      <g fill="#7c4a03">
+        <circle cx="32" cy="40" r="4.5" />
+        <rect x="30" y="41" width="4" height="9" rx="2" />
+      </g>
+    ),
+  },
+  share: {
+    c: ["#7ee8b8", "#0f9d6b"],
+    body: (f) => <circle fill={f} cx="32" cy="32" r="25" />,
+    detail: (
+      <g fill={W}>
+        <path d="M24 32l16-9M24 32l16 9" stroke={W} strokeWidth="3.5" />
+        <circle cx="22" cy="32" r="5" />
+        <circle cx="42" cy="22" r="5" />
+        <circle cx="42" cy="42" r="5" />
+      </g>
+    ),
+  },
+  mail: {
+    c: ["#ffb4c8", "#e11d5a"],
+    body: (f) => <rect fill={f} x="6" y="13" width="52" height="38" rx="8" />,
+    detail: <path d="M10 18l22 17 22-17" stroke={W} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
+  },
+  user: {
+    c: ["#a5f3c8", "#16a34a"],
+    body: (f) => (
+      <g fill={f}>
+        <circle cx="32" cy="21" r="13" />
+        <path d="M8 58c0-14 11-22 24-22s24 8 24 22Z" />
+      </g>
+    ),
+  },
+  chat: {
+    c: ["#6ee7a0", "#128c4b"],
+    body: (f) => <path fill={f} d="M32 6a26 26 0 0 0-22.5 39L6 58l13.4-3.5A26 26 0 1 0 32 6Z" />,
+    detail: <path d="M24 22c-2 3 0 10 6 15s11 6 13 4l1-3-5-3-2 2c-3-1-7-5-8-8l2-2-3-5Z" fill={W} />,
+  },
+  gear: {
+    c: ["#cbd5e1", "#475569"],
+    body: (f) => (
+      <path
+        fill={f}
+        d="M28 4h8l1.5 7 5 2 6-4 5.5 5.5-4 6 2 5 7 1.5v8l-7 1.5-2 5 4 6-5.5 5.5-6-4-5 2L36 60h-8l-1.5-7-5-2-6 4L10 49.5l4-6-2-5L5 37v-8l7-1.5 2-5-4-6L15.5 11l6 4 5-2Z"
+      />
+    ),
+    detail: <circle cx="32" cy="32" r="9" fill={W} opacity=".95" />,
+  },
+  download: {
+    c: ["#93c5fd", "#1d4ed8"],
+    body: (f) => <rect fill={f} x="8" y="8" width="48" height="48" rx="14" />,
+    detail: <path d="M32 18v22M22 31l10 10 10-10M20 46h24" stroke={W} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
+  },
 };
+
+/** Every icon name, for the static SVG files at /i3d/<name>. */
+export const ICON_NAMES = Object.keys(DEFS) as IconName[];
 
 export default function Icon3D({ name, size = 40, muted = false, className }: { name: IconName; size?: number; muted?: boolean; className?: string }) {
   const d = DEFS[name];

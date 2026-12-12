@@ -83,7 +83,7 @@ export default function RewardsApp() {
               {b.earned && b.id !== "share" && (
                 <ShareButton
                   className="link-button"
-                  spec={{ kind: "badge", badge: b.id, title: tr("I earned the “{badge}” badge", { badge: tr(b.title) }), sub: tr(b.detail), emoji: "🏅", by: me }}
+                  spec={{ kind: "badge", badge: b.id, title: tr("I earned the “{badge}” badge", { badge: tr(b.title) }), sub: tr(b.detail), emoji: "🏅", icon: b.icon, by: me }}
                   text={tr("I earned the “{badge}” badge on Fitly 🏅 Join me, it's free:", { badge: tr(b.title) })}
                 />
               )}

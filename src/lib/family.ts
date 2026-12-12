@@ -8,7 +8,8 @@ import * as c from "./calculators";
 export type IconName =
   | "water" | "steps" | "flame" | "moon" | "apple" | "dumbbell" | "heart" | "leaf" | "pill" | "sun" | "eye"
   | "trophy" | "medal" | "medalplain" | "star" | "coin" | "shield" | "crown" | "scale" | "family" | "bell" | "sparkle"
-  | "yoga" | "salt" | "nosugar" | "drop" | "gauge" | "play" | "bowl" | "baby" | "calendar" | "target";
+  | "yoga" | "salt" | "nosugar" | "drop" | "gauge" | "play" | "bowl" | "baby" | "calendar" | "target"
+  | "globe" | "phone" | "pin" | "lock" | "share" | "mail" | "user" | "chat" | "gear" | "download";
 
 export type Relation =
   | "self" | "spouse" | "father" | "mother" | "son" | "daughter" | "grandfather" | "grandmother" | "brother" | "sister" | "other";

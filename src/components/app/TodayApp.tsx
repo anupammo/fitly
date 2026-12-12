@@ -9,6 +9,7 @@ import {
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
+import { waterProgress, waterVolume } from "@/lib/water";
 import { locale, t as tr, useLang } from "@/lib/i18n";
 import Avatar from "./Avatar";
 import Rings, { ProgressRing } from "./Rings";
@@ -48,7 +49,7 @@ export default function TodayApp() {
     const d = localIso();
     const v = (st.logs[d]?.[m.id]?.water ?? 0) + 1;
     updateFamily((x) => ({ ...x, logs: { ...x.logs, [d]: { ...x.logs[d], [m.id]: { ...x.logs[d]?.[m.id], water: v } } } }));
-    fx({ kind: "toast", text: tr("Added a glass of water for {name} ({n} today)", { name: m.name, n: v }) });
+    fx({ kind: "toast", text: tr("Added a glass of water for {name}: {n} today ({vol})", { name: m.name, n: v, vol: waterVolume(v) }) });
   }, [hydrated]);
 
   if (!hydrated) return <div className="skeleton" aria-busy="true" />;
@@ -202,6 +203,7 @@ export default function TodayApp() {
             <span>{tr("Water")}</span>
             <b>
               {p.values.water ?? 0}/{water.target}
+              <small className="water-vol"> · {waterVolume(p.values.water ?? 0)}</small>
             </b>
           </li>
           <li>
@@ -260,7 +262,7 @@ export default function TodayApp() {
                   <b>{tr(t.title)}</b>
                   <span>
                     {t.target > 1
-                      ? tr("{v} of {n} {unit}", { v, n: t.target, unit: t.unit ?? "" })
+                      ? `${tr("{v} of {n} {unit}", { v, n: t.target, unit: t.unit ?? "" })}${t.id === "water" ? ` · ${waterProgress(v, t.target)}` : ""}`
                       : t.id === "workout" && active.routine?.sports.length
                         ? `${active.routine.sports.map((x) => tr(SPORTS[x])).join(", ")} · ${tr("30 minutes or more")}`
                         : tr(t.detail)}

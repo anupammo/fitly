@@ -78,7 +78,7 @@ export default function Home() {
               </svg>
               {(
                 [
-                  ["water", "6 of 10 glasses", false],
+                  ["water", "6 of 10 glasses · 1.5 L", false],
                   ["steps", "Walk 7,000 steps", true],
                   ["apple", "5 fruit and veg", false],
                   ["moon", "In bed by 23:00", true],

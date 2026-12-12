@@ -978,4 +978,14 @@ export const BN: Record<string, string> = {
   "That code is wrong or has expired. Ask for a new one.": "কোডটি ভুল বা মেয়াদ শেষ। নতুন কোড চান।",
   "Something went wrong. Try again.": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",
   "USA or Canada": "আমেরিকা বা কানাডা",
+  "Added a glass of water for {name}: {n} today ({vol})": "{name}-এর জন্য এক গ্লাস জল যোগ হলো: আজ {n} ({vol})",
+  // ---------- Share cards ----------
+  "Health streak": "হেলথ স্ট্রিক",
+  "Level up": "লেভেল আপ",
+  "Badge earned": "ব্যাজ পেয়েছেন",
+  "days in a row": "দিন টানা",
+  "healthy-habit level": "সুস্থ অভ্যাসের লেভেল",
+  "of today's tasks done": "আজকের কাজ শেষ",
+  "of family goals hit": "পরিবারের লক্ষ্য পূরণ",
+  "Scan to join free": "বিনামূল্যে যোগ দিতে স্ক্যান করুন",
 };

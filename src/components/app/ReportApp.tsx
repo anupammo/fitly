@@ -1,6 +1,7 @@
 "use client";
 // Weekly family report: a card per member with this week vs last week, shareable on WhatsApp.
 import { useMemo, useState } from "react";
+import { waterProgress } from "@/lib/water";
 import Link from "next/link";
 import { localIso, mainMember, reportText, weeklyReport } from "@/lib/family";
 import { countShare } from "@/lib/share";
@@ -98,7 +99,7 @@ export default function ReportApp() {
               </div>
               <ul>
                 <li>
-                  <Icon3D name="water" size={22} /> {tr("{a} of {b} glasses a day", { a: x.waterAvg, b: x.waterTarget })}
+                  <Icon3D name="water" size={22} /> {tr("{a} of {b} glasses a day", { a: x.waterAvg, b: x.waterTarget })} <span className="muted">({waterProgress(x.waterAvg, x.waterTarget)})</span>
                 </li>
                 <li>
                   <Icon3D name="coin" size={22} /> {tr("{n} XP this week", { n: x.xp })}

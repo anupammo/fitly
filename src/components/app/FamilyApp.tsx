@@ -1,6 +1,7 @@
 "use client";
 // Family list, profile wizard and each member's health report (scope, targets, plan, milestones, weight).
 import { useMemo, useState } from "react";
+import { waterVolume } from "@/lib/water";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -235,7 +236,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
         <div className="target-grid">
           {t.calories && <Target icon="flame" value={`${t.calories.toLocaleString(locale())}`} unit="kcal" label="Calories" />}
           {t.proteinG && <Target icon="bowl" value={`${t.proteinG}`} unit="g" label="Protein" />}
-          <Target icon="water" value={`${t.water}`} unit="glasses" label="Water" />
+          <Target icon="water" value={`${t.water}`} unit="glasses" extra={waterVolume(t.water)} label="Water" />
           {t.steps ? <Target icon="steps" value={t.steps.toLocaleString(locale())} unit="steps" label="Walking" /> : <Target icon="play" value="60" unit="min" label="Active play" />}
           <Target icon="moon" value={`${t.sleep[0]}–${t.sleep[1]}`} unit="hours" label="Sleep" />
           {t.healthyRange && (
@@ -331,13 +332,14 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
   );
 }
 
-function Target({ icon, value, unit, label }: { icon: Parameters<typeof Icon3D>[0]["name"]; value: string; unit: string; label: string }) {
+function Target({ icon, value, unit, label, extra }: { icon: Parameters<typeof Icon3D>[0]["name"]; value: string; unit: string; label: string; extra?: string }) {
   return (
     <div className="target">
       <Icon3D name={icon} size={36} />
       <b>{value}</b>
       <small>
-        {tr(unit)} · {tr(label)}
+        {tr(unit)}
+        {extra ? ` (${extra})` : ""} · {tr(label)}
       </small>
     </div>
   );

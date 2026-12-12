@@ -156,11 +156,11 @@ export function FamilyToday() {
       )}
 
       <nav className="ft-links" aria-label={t("Shortcuts")}>
-        <Link href="/reminders">⏰ {t("Reminders")}</Link>
-        <Link href="/rewards">🏆 {t("Rewards")}</Link>
-        <Link href="/tracker">🍽️ {t("Food and water tracker")}</Link>
-        <Link href="/checkin">✅ {t("Check-in")}</Link>
-        <Link href="/settings">⚙️ {t("Settings")}</Link>
+        <Link href="/reminders"><Icon3D name="bell" size={22} /> {t("Reminders")}</Link>
+        <Link href="/rewards"><Icon3D name="trophy" size={22} /> {t("Rewards")}</Link>
+        <Link href="/tracker"><Icon3D name="water" size={22} /> {t("Food and water tracker")}</Link>
+        <Link href="/checkin"><Icon3D name="calendar" size={22} /> {t("Check-in")}</Link>
+        <Link href="/settings"><Icon3D name="gear" size={22} /> {t("Settings")}</Link>
       </nav>
     </section>
   );

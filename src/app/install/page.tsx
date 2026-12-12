@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
 import InstallHelp from "@/components/InstallHelp";
 
+const TITLE = "Install the Fitly App";
+const DESCRIPTION = "Install Fitly on your Android phone, iPhone or computer. Free, works offline, no app store needed.";
+
 export const metadata: Metadata = {
-  title: "Install the Fitly App",
-  description: "Install Fitly on your Android phone, iPhone or computer. Free, works offline, no app store needed.",
+  title: TITLE,
+  description: DESCRIPTION,
+  ...shareMeta({ title: TITLE, description: DESCRIPTION, image: ogPath("page", "install") }),
   alternates: { canonical: "/install" },
 };
 

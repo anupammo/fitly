@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/og";
+import { ogPath } from "@/lib/ogCards";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FOODS, getFood, per100g } from "@/data/foods";
@@ -19,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Calories in ${f.name} (${f.serving}) — ${f.kcal} kcal`,
     description: `${f.serving} of ${f.name} (${f.hindi}) has about ${f.kcal} calories, ${f.protein} g protein, ${f.carbs} g carbs and ${f.fat} g fat.`,
     alternates: { canonical: `/calories/${f.slug}` },
+    ...shareMeta({ title: `Calories in ${f.name}: ${f.kcal} kcal per ${f.serving}`, description: `${f.protein} g protein, ${f.carbs} g carbs, ${f.fat} g fat. Free Indian food calorie chart on Fitly.`, image: ogPath("food", f.slug), alt: `Calories in ${f.name}` }),
   };
 }
 
