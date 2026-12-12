@@ -1,0 +1,160 @@
+// Smart reminder text. The phone keeps a small snapshot (today's water, ticks, streak, next badge)
+// plus the message templates in its language; when a reminder arrives, pickNudge() chooses the
+// message that fits right now. It runs both in the app and inside the service worker, so it must
+// not use anything outside its own body.
+import {
+  dailyTasks, familyDay, familyStats, localIso, mainMember, nextBadge, SPORTS, type FamilyState,
+} from "./family";
+import { regionTips } from "./regions";
+
+export type Snap = {
+  date: string;
+  name: string;
+  streak: number;
+  water: number;
+  waterGoal: number;
+  done: number;
+  total: number;
+  moved: boolean;
+  sport: string;
+  badge: string;
+  badgeDetail: string;
+  /** Message templates in the app's language, several per key so days don't repeat. */
+  t: Record<string, string[]>;
+};
+
+/** English templates. {placeholders} are filled when the reminder fires. */
+export const NUDGE_TEXT: Record<string, string[]> = {
+  morning: [
+    "Good morning {name}! ☀️ Tap to log last night's sleep",
+    "Rise and shine {name}! Start with a glass of water, then log your sleep 💧",
+  ],
+  "morning.streak": [
+    "Good morning {name}! 🔥 Day {streak} of your streak. Log your sleep to begin",
+    "{streak} days in a row 🔥 Keep it going today, {name}. Tap to log your sleep",
+  ],
+  "water.low": ["Only {c} of {g} glasses so far. Drink one now 💧", "Your body needs water: {left} glasses to go today 💧"],
+  "water.ok": ["Nice, {c} of {g} glasses. One more keeps you on track 💧", "On track with {c} glasses. Time for the next one 💧"],
+  "water.done": ["Water goal done: {c} glasses! 🏆 Well done"],
+  lunch: [
+    "Lunch time 🍛 Half plate sabzi, a katori of dal, then rice or roti. Log it",
+    "Lunch tip: start with salad or curd, then your thali 🥗 Log it",
+  ],
+  snack: ["Chai time ☕ Swap biscuits for roasted chana or a fruit", "4 pm hunger? A handful of nuts beats namkeen 🥜"],
+  dinner: ["Dinner by 8:30 helps you sleep better 🌙 Keep it light and log it", "Light dinner tonight: dal, sabzi and 2 rotis 🌙"],
+  "evening.risk": ["⚠️ Your {streak}-day streak ends at midnight. One tick saves it", "Don't lose {streak} days 🔥 Tick one task before bed"],
+  "evening.start": ["Tick one task tonight and start a new streak 🔥", "One small tick tonight starts your streak 🔥"],
+  "evening.done": ["Great day! {done} of {total} tasks done ✅", "{done} tasks done today 💪 You're building a habit"],
+  "evening.badge": ["{done} tasks done ✅ Next badge: “{badge}”, {detail} 🏅"],
+  move: ["Did you move today? 20 minutes of walking counts. Log it 🏃", "Workout time 💪 Even 15 minutes helps. Log it when done"],
+  "move.sport": ["{sport} today? Log your game or workout 💪", "Time for {sport}? Log it to keep your streak 🔥"],
+  "move.done": ["Workout logged 💪 Proud of you! Stretch for 5 minutes tonight"],
+  "act.water": ["+1 glass 💧"],
+  "act.done": ["Log it ✅"],
+};
+
+/** Which reminders get smart text. */
+export const SMART = new Set(["q-sleep", "n-water-am", "n-water-pm", "q-water", "n-lunch", "n-snack", "n-dinner", "n-streak", "q-move"]);
+
+/** Pick the message for reminder `id` from the snapshot. Returns null to keep the stored text. */
+export function pickNudge(id: string, snap: Snap | null, now: Date): string | null {
+  if (!snap || !snap.t) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const fresh = snap.date === today;
+  const water = fresh ? snap.water : 0;
+  const done = fresh ? snap.done : 0;
+  const moved = fresh && snap.moved;
+  const hour = now.getHours() + now.getMinutes() / 60;
+  const expected = Math.round(snap.waterGoal * Math.min(1, Math.max(0, (hour - 7) / 14)));
+  const vars: Record<string, string | number> = {
+    name: snap.name, streak: snap.streak, c: water, g: snap.waterGoal, left: Math.max(0, snap.waterGoal - water),
+    done, total: snap.total, sport: snap.sport, badge: snap.badge, detail: snap.badgeDetail,
+  };
+  const dayNo = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+  const pick = (key: string): string | null => {
+    const list = snap.t[key];
+    if (!list || !list.length) return null;
+    return list[dayNo % list.length].replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  };
+  switch (id) {
+    case "q-sleep":
+      return pick(snap.streak > 0 ? "morning.streak" : "morning");
+    case "n-water-am":
+    case "n-water-pm":
+    case "q-water":
+      return pick(water >= snap.waterGoal ? "water.done" : water >= expected ? "water.ok" : "water.low");
+    case "n-lunch":
+      return pick("lunch");
+    case "n-snack":
+      return pick("snack");
+    case "n-dinner":
+      return pick("dinner");
+    case "n-streak":
+      if (done > 0) return pick(snap.badge ? "evening.badge" : "evening.done");
+      return pick(snap.streak > 0 ? "evening.risk" : "evening.start");
+    case "q-move":
+      return pick(moved ? "move.done" : snap.sport ? "move.sport" : "move");
+  }
+  return null;
+}
+
+/** Buttons on the notification: log a glass from the lock screen, or jump to the check-in. */
+export function nudgeActions(id: string, snap: Snap | null): { action: string; title: string }[] {
+  const label = (k: string, en: string) => snap?.t?.[k]?.[0] ?? en;
+  if (id === "n-water-am" || id === "n-water-pm" || id === "q-water") return [{ action: "/today?add=water", title: label("act.water", "+1 glass 💧") }];
+  if (id === "q-move" || id === "n-lunch" || id === "n-dinner") return [{ action: id === "q-move" ? "/checkin?q=move" : "/tracker", title: label("act.done", "Log it ✅") }];
+  return [];
+}
+
+/** Today's snapshot of the family, with templates translated by `tr`. */
+export function buildSnap(s: FamilyState, tr: (en: string) => string, now = new Date()): Snap | null {
+  const m = mainMember(s);
+  if (!m) return null;
+  const today = localIso(now);
+  const values = s.logs[today]?.[m.id] ?? {};
+  const water = dailyTasks(m, today).find((x) => x.id === "water");
+  const day = familyDay(s, today);
+  const stats = familyStats(s, today);
+  const nb = nextBadge(s, today);
+  const habit = s.habits?.[today]?.[m.id];
+  const sport = m.routine?.sports?.find((x) => x !== "walking") ?? m.routine?.sports?.[0];
+  const t: Record<string, string[]> = {};
+  for (const [k, list] of Object.entries(NUDGE_TEXT)) t[k] = list.map(tr);
+  return {
+    date: today,
+    name: m.name.split(" ")[0] ?? "",
+    streak: stats.streak,
+    water: values.water ?? 0,
+    waterGoal: water?.target ?? 8,
+    done: day.done,
+    total: day.total,
+    moved: (habit?.minutes ?? 0) > 0 || !!values.workout || !!values.play,
+    sport: sport ? tr(SPORTS[sport]) : "",
+    badge: nb ? tr(nb.title) : "",
+    badgeDetail: nb ? tr(nb.detail) : "",
+    t,
+  };
+}
+
+/** Local tip of the day for the family's region, if they told us where they live. */
+export function regionTipToday(s: FamilyState, now = new Date()): string | null {
+  const tips = regionTips(s.region, now.getMonth() + 1);
+  if (!tips.length) return null;
+  return tips[Math.floor(now.getTime() / 86400000) % tips.length];
+}
+
+const SNAP_CACHE = "snap-fitly";
+const SNAP_URL = "/__fitly-snap";
+
+/** Save the snapshot where the service worker can read it. */
+export async function saveSnap(snap: Snap | null) {
+  if (typeof caches === "undefined") return;
+  try {
+    const c = await caches.open(SNAP_CACHE);
+    if (!snap) await c.delete(SNAP_URL);
+    else await c.put(SNAP_URL, new Response(JSON.stringify(snap), { headers: { "Content-Type": "application/json" } }));
+  } catch {}
+}
+
+export const SNAP_LOCATION = { cache: SNAP_CACHE, url: SNAP_URL };

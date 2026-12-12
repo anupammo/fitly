@@ -1,0 +1,75 @@
+// Cloud copy of a signed-in user's family. The phone sends its copy; the server merges it with
+// the stored one (nothing logged on either side is lost) and returns the result.
+import { currentUserId } from "@/lib/auth/server";
+import { sql } from "@/lib/db";
+import { familyIdFor } from "@/lib/familyAccess";
+import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
+
+export const dynamic = "force-dynamic";
+const MAX_BYTES = 1_000_000;
+
+type Row = { data: FamilyState; updated_at: string };
+
+const noStore = { "Cache-Control": "no-store" };
+const unauthorized = () => Response.json({ error: "Not signed in" }, { status: 401, headers: noStore });
+
+async function load(userId: string): Promise<Row | null> {
+  // updated_at as text: the driver turns timestamps into JS Dates, which drop the microseconds,
+  // so comparing a Date back against the column never matches and every save looked "busy".
+  const rows = (await sql()`SELECT data, updated_at::text AS updated_at FROM family_data WHERE user_id = ${userId}`) as Row[];
+  return rows[0] ?? null;
+}
+
+/** The family this account reads and writes (its own, or one it was invited to). */
+async function family(): Promise<string | null> {
+  const me = await currentUserId();
+  return me ? familyIdFor(me) : null;
+}
+
+export async function GET() {
+  const userId = await family();
+  if (!userId) return unauthorized();
+  const row = await load(userId);
+  return Response.json({ data: row ? parseFamily(JSON.stringify(row.data)) : null, updatedAt: row?.updated_at ?? null }, { headers: noStore });
+}
+
+export async function PUT(req: Request) {
+  const userId = await family();
+  if (!userId) return unauthorized();
+  const text = await req.text();
+  if (text.length > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return Response.json({ error: "Bad JSON" }, { status: 400, headers: noStore });
+  }
+  const incoming = parseFamily(JSON.stringify((body as { data?: unknown })?.data ?? null));
+
+  // Optimistic write: if another phone saved in between, merge again with its copy.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const row = await load(userId);
+    const merged = row ? mergeFamily(incoming, parseFamily(JSON.stringify(row.data))) : incoming;
+    const json = JSON.stringify(merged);
+    const saved = row
+      ? ((await sql()`UPDATE family_data SET data = ${json}::jsonb, updated_at = now() WHERE user_id = ${userId} AND updated_at = ${row.updated_at}::timestamptz RETURNING updated_at`) as { updated_at: string }[])
+      : ((await sql()`INSERT INTO family_data (user_id, data) VALUES (${userId}, ${json}::jsonb) ON CONFLICT (user_id) DO NOTHING RETURNING updated_at`) as { updated_at: string }[]);
+    if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at }, { headers: noStore });
+  }
+  return Response.json({ error: "Busy, try again" }, { status: 409, headers: noStore });
+}
+
+export async function DELETE() {
+  const me = await currentUserId();
+  if (!me) return unauthorized();
+  const familyId = await familyIdFor(me);
+  if (familyId !== me) {
+    // Someone who joined a family just stops sharing it; the family itself stays.
+    await sql()`DELETE FROM family_access WHERE user_id = ${me}`;
+    return Response.json({ ok: true }, { headers: noStore });
+  }
+  await sql()`DELETE FROM family_access WHERE family_id = ${me}`;
+  await sql()`DELETE FROM family_invites WHERE family_id = ${me}`;
+  await sql()`DELETE FROM family_data WHERE user_id = ${me}`;
+  return Response.json({ ok: true }, { headers: noStore });
+}

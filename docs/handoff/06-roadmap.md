@@ -1,0 +1,90 @@
+# 06 · Roadmap: upcoming features, UI/UX and brand
+
+> This is a ranked plan for Fitly. Items marked 🌐 are platform features: build them once and every sister app gets them. Effort: S ≤ 2 days, M ≤ 1 week, L > 1 week.
+
+## Now (next 4–6 weeks): trust, polish, measurement
+
+| # | Item | Why | Effort | 🌐 |
+|---|---|---|---|---|
+| 1 | **Own Google OAuth app** (Fitly name and logo on the consent screen) | Trust at sign-in; the shared Neon app shows the wrong brand | S | 🌐 |
+| 2 | **Privacy-friendly analytics** (Vercel Web Analytics or Plausible) reading the UTM tags; funnels for install, push opt-in, first tick, D7 | We tag every share but count nothing | S | 🌐 |
+| 3 | **Weekly report reminder** (Sunday 19:00) + monthly recap card | Closes the weekly loop; very shareable | S | 🌐 |
+| 4 | **Translate public pages and `/s`** (Hindi, Bengali) + `hreflang` | Shared links open in English today; SEO in regional languages | M | 🌐 |
+| 5 | **Indic fonts for preview images** (Noto Sans Devanagari and Bengali subsets in `ImageResponse`) | Names in Hindi or Bengali are dropped from previews today | S | 🌐 |
+| 6 | **Error and uptime monitoring** (Sentry or Vercel logs plus an alert on `/api/sync` 409 and 5xx) | We found the sync bug from user reports, not alerts | S | 🌐 |
+| 7 | **Per-member "+1" from a notification** (the action names the member) | The current +1 goes to the selected member | S | |
+| 8 | **Onboarding in 60 seconds** (3 screens: who, goal, reminders) with a skippable tour | Faster first value; higher push opt-in | M | 🌐 |
+
+## Next major feature: family medical records (full spec in 08)
+
+| # | Item | Why | Effort | 🌐 |
+|---|---|---|---|---|
+| M1 | **Health file per member** (allergies, conditions, medicines, vaccines with child schedule, vitals and trends, visits), emergency card, printable A4 summary, app lock, medicine and vaccine reminders | Families have no single place for medical history; it feeds the daily loop | L (2–3 wks) | |
+| M2 | **Documents + doctor links** (encrypted uploads, expiring view-only links with PIN, revoke and access log, PDF with attachments, QR at the clinic) | Safe sharing with doctors and family | L (2–3 wks) | 🌐 Records vault |
+| M3 | **ABHA / ABDM connected records**, FHIR import and export, reading lab reports by OCR | Pull records from hospitals and labs automatically | L (4–8 wks) | |
+| M4 | **Plain-language lab explanations and a doctor summary** (AI, grounded, not advice) | Understand reports; better consultations | M–L | 🌐 |
+
+## Next (1–3 months): retention and growth
+
+| # | Item | Why | Effort | 🌐 |
+|---|---|---|---|---|
+| 9 | **Family challenges** (7-day water or steps challenge between members or families, opt-in) | Social accountability drives D30 | M | 🌐 |
+| 10 | **Referrals** (personal invite code → both get a streak freeze plus a badge) | Turns sharing into tracked growth | M | 🌐 |
+| 11 | **Public profile `/u/handle`** (opt-in: level, badges, streak; never health numbers) and **linked social handles** (Instagram, YouTube, Facebook links only, no tokens) | Next phase from the growth plan | M | 🌐 |
+| 12 | **Auto share prompt at milestones** (streak 7 / 30, level up, first kg) with the pre-made card | Shares at peak pride | S | 🌐 |
+| 13 | **Festival campaigns by region** (Pujo step challenge, Navratri fasting-safe plan, Ramzan hydration timing) | Regional relevance plus PR moments | M | 🌐 |
+| 14 | **Grandparent mode** (fewer tasks, larger text, voice reminders in Hindi and Bengali) | Elders are a big share of Indian families | M | |
+| 15 | **More languages**: Tamil, Telugu, Marathi, Gujarati, Kannada | Reach beyond the Hindi and Bengali belts | M each | 🌐 |
+| 16 | **Food logging upgrade**: 500+ Indian dishes, photo log, regional thalis | Food is the most-asked feature | L | |
+| 17 | **Step sync** (Health Connect on Android through a TWA; Apple Health through an iOS wrapper later) | Steps logged by hand get skipped | L | |
+
+## Later (3–9 months): platform and expansion
+
+| # | Item | Why | Effort | 🌐 |
+|---|---|---|---|---|
+| 18 | **Play Store app (TWA)** with a home-screen widget (rings + streak) and Health Connect | Discovery, widgets, trust | M | 🌐 |
+| 19 | **AI coach (Fitu chat)** that answers in Hindi or Bengali, grounded in the profile and the checked content, with a "not medical advice" guard | Personal help at scale | L | 🌐 |
+| 20 | **Doctor and dietitian connect** (share a report PDF with a professional; consent-based) | Value for conditions (diabetes, PCOS) | L | |
+| 21 | **Wearables** (Mi Band, Noise and boAt through Health Connect) | Automatic data | L | |
+| 22 | **Premium (Fitly Plus)**: plans for conditions, unlimited family, custom challenges, ad-free reports; UPI autopay | Sustainability | L | 🌐 |
+| 23 | **White-label kit**: run a sister app from one codebase by setting `BRAND` + `DOMAIN` config (see 07) | Faster launches in other fields | L | 🌐 |
+| 24 | **Offline AI tips** (on-device small model for tips without network) | Rural reach | L | 🌐 |
+
+## UI and UX upgrades
+
+- **Motion:**
+  - View Transitions between tabs.
+  - A spring ring fill on each tick.
+  - A streak flame that grows with the streak.
+- **Today screen:**
+  - A "next best action" card at the top.
+  - Swipe to tick.
+  - Long-press for details.
+- **Empty states with the mascot** for every list (no badges yet, no reminders, no region).
+- **Smart defaults:** guess the region from the time zone and language, and confirm with one tap.
+- **Settings hub:** one page for language, reminders, units, privacy, data export and delete.
+- **Data export** (JSON and PDF report) and **import**.
+- **Haptic language:** a light tap on a tick, success on a perfect day, a warning on streak risk.
+- **Accessibility audit** (WCAG 2.2 AA): a larger-text option, high-contrast mode, screen-reader pass in Hindi and Bengali.
+- **Performance budget:** under 150 KB JS on Today; LCP under 2.0s on 4G; INP under 200ms.
+- **Seasonal skins:** Diwali, Pujo and Holi accents applied by date and region (never hiding content).
+
+## Brand identity work
+
+- **Logo system:** primary mark, white badge, monochrome, a festival variant, and a minimum-size rule. Add an app-store feature graphic.
+- **Word mark font:** one custom display face for "Fitly" (and later for the sister apps' names) so the brand reads the same in images and UI.
+- **Mascot pack:** Fitu in 8 moods plus regional outfits (Pujo, Diwali, cricket season); stickers for WhatsApp.
+- **Voice guide:** 50 approved lines per language (greetings, praise, streak risk, errors), plus words never to use.
+- **Brand frames:** templates for Status and Reels (9:16) and the feed (1:1, 4:5) with the logo lock-up.
+- **Family-of-apps architecture:** "Fitly / Padhly / Paisly / Tarly / Drivly / Tripsly", with one shared shape and a colour per app. See 02 §10 and 05.
+
+## Done (for reference)
+
+- Phase 0 MVP: 16 calculators, Indian food calories, blog, tracker
+- PWA: install everywhere, offline, update banner (fixed), shortcuts
+- Family profiles, health score, daily checklist, XP, levels, badges, streak freeze, Fitu, weekly report
+- Google sign-in, cloud sync with merge (fixed), shared family across phones by invite
+- Web push day plan with smart text, action buttons, Light / Balanced / Coach levels
+- Hindi and Bengali; regional tips by state and festival
+- Achievement cards, link sharing everywhere, QR codes, UTM tags, rich previews
+- Brand on every notification, toast, card and preview
