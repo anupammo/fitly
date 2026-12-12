@@ -3,8 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { authClient } from "./auth/client";
 import { setLang } from "./i18n";
-import { sameFamily, type FamilyState } from "./family";
-import { getFamily, replaceFamily } from "./useFamily";
+import { linkAccount, safePhoto, sameFamily, type FamilyState } from "./family";
+import { getFamily, replaceFamily, updateFamily } from "./useFamily";
 
 export type SyncUser = { id: string; name: string; email: string; image?: string | null };
 export type SyncState = {
@@ -64,9 +64,42 @@ export async function refreshSession() {
     set({ user: { id: u.id, name: u.name, email: u.email, image: u.image ?? null } });
     void applySavedLang();
     await syncNow();
+    await linkMe();
   } catch {
     set({ phase: state.user ? "error" : "signed-out", error: "Could not reach Fitly. Check your internet." });
   }
+}
+
+let linkTried = false;
+/** Shows the Google photo on this person's profile: keeps it fresh on the profile already linked to
+ *  this account, or links the "You" profile when this account owns the family. Someone who joined
+ *  a family picks their profile in Settings instead, so they never take over the owner's. */
+async function linkMe() {
+  const u = state.user;
+  if (!u) return;
+  const fam = getFamily();
+  const mine = fam.members.find((m) => m.account === u.id);
+  if (mine) {
+    if (mine.photo !== safePhoto(u.image)) updateFamily((s) => linkAccount(s, mine.id, u.id, u.image));
+    else return;
+  } else {
+    if (linkTried) return;
+    linkTried = true;
+    const self = fam.members.find((m) => m.relation === "self" && !m.account);
+    if (!self) return;
+    const info = await familyPeople().catch(() => null);
+    if (!info?.owner) return;
+    updateFamily((s) => linkAccount(s, self.id, u.id, u.image));
+  }
+  await syncNow();
+}
+
+/** Link or unlink this account's profile by hand (Settings). */
+export function setMyProfile(memberId: string | null) {
+  const u = state.user;
+  if (!u) return;
+  updateFamily((s) => linkAccount(s, memberId, u.id, u.image));
+  void syncNow();
 }
 
 /** A new phone with no language chosen yet takes the one saved to the account in Settings. */

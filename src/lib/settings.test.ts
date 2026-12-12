@@ -49,3 +49,23 @@ describe("locations", () => {
     expect(regionLabel({ country: "India", state: "West Bengal", district: "Kolkata", city: "Kolkata" })).toBe("Kolkata, West Bengal, India");
   });
 });
+
+import { linkAccount, safePhoto, defaultFamily, blankMember } from "./family";
+describe("Google photo on profiles", () => {
+  it("keeps only Google picture links", () => {
+    expect(safePhoto("https://lh3.googleusercontent.com/a/abc=s96-c")).toBeTruthy();
+    expect(safePhoto("https://evil.example.com/x.png")).toBeUndefined();
+    expect(safePhoto("javascript:alert(1)")).toBeUndefined();
+  });
+  it("links one profile per account", () => {
+    const a = { ...blankMember("self", "2026-01-01"), id: "a" };
+    const b = { ...blankMember("spouse", "2026-01-01"), id: "b" };
+    let s = { ...defaultFamily(), members: [a, b] };
+    s = linkAccount(s, "a", "u1", "https://lh3.googleusercontent.com/a/x=s96-c");
+    expect(s.members[0].photo).toContain("googleusercontent");
+    s = linkAccount(s, "b", "u1", null);
+    expect(s.members[0].account).toBeUndefined();
+    expect(s.members[1].account).toBe("u1");
+    expect(s.members[1].photo).toBeUndefined();
+  });
+});

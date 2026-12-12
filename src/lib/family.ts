@@ -83,7 +83,31 @@ export type Member = {
   routine?: Routine;
   /** Set when this person lives away from the family home (grandparents in the village, a child at college). */
   region?: Region;
+  /** Google account this profile belongs to (set when that person signs in, or picked in Settings). */
+  account?: string;
+  /** That account's Google profile picture, shown instead of the drawn avatar. */
+  photo?: string;
 };
+
+/** Only Google's own picture links are kept, since the family copy is shared between phones. */
+export const safePhoto = (url: unknown): string | undefined =>
+  typeof url === "string" && url.length < 600 && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(url) ? url : undefined;
+
+/** Links one profile to a Google account (and its picture), unlinking any other profile from it. */
+export function linkAccount(s: FamilyState, memberId: string | null, account: string, image: string | null | undefined): FamilyState {
+  const photo = safePhoto(image);
+  return {
+    ...s,
+    members: s.members.map((m) => {
+      if (m.id === memberId) return { ...m, account, photo };
+      if (m.account === account) {
+        const { account: _a, photo: _p, ...rest } = m;
+        return rest;
+      }
+      return m;
+    }),
+  };
+}
 
 /** memberId -> taskId -> value (1 for a ticked task, a count for counters such as water) */
 export type DayLog = Record<string, Record<string, number>>;

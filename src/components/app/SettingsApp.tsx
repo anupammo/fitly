@@ -7,7 +7,7 @@ import { LANGS, setLang, t as tr, useLang, type Lang } from "@/lib/i18n";
 import { fx, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import { localIso, mainMember, type Member, type Region } from "@/lib/family";
 import { regionLabel } from "@/lib/regions";
-import { useSync } from "@/lib/sync";
+import { setMyProfile, useSync } from "@/lib/sync";
 import { DIAL_CODES, maskPhone, SOCIALS, type SettingsView, type SocialNetwork } from "@/lib/settings";
 import { checkCode, forgetSettings, getSettings, saveSettings, sendCode } from "@/lib/userSettings";
 import { GoogleButton } from "./AccountApp";
@@ -410,7 +410,8 @@ export default function SettingsApp() {
   }, [signedIn]);
 
   if (!hydrated || sync.phase === "loading") return <div className="skeleton" aria-busy="true" />;
-  const me = family.members.length ? mainMember(family) : null;
+  const linked = sync.user ? family.members.find((m) => m.account === sync.user?.id) : undefined;
+  const me = linked ?? (family.members.length ? mainMember(family) : null);
   const year = Number(localIso().slice(0, 4));
 
   const download = async () => {
@@ -464,6 +465,22 @@ export default function SettingsApp() {
             {tr("Family profiles")}
           </Link>
         </div>
+        {signedIn && family.members.length > 0 && (
+          <div className="whoami">
+            <span className="label">{tr("Which profile is you?")}</span>
+            <div className="chips who">
+              {family.members.map((m) => {
+                const taken = Boolean(m.account && m.account !== sync.user?.id);
+                return (
+                  <button key={m.id} type="button" aria-pressed={m.id === linked?.id} disabled={taken} title={taken ? tr("Linked to another account") : undefined} onClick={() => setMyProfile(m.id === linked?.id ? null : m.id)}>
+                    <Avatar member={m} size={22} year={year} /> {m.name}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="muted small">{tr(sync.user?.image ? "Your Google photo shows on this profile on every phone in the family." : "Your Google account has no photo, so the drawn avatar stays.")}</p>
+          </div>
+        )}
         {!signedIn && sync.phase !== "unavailable" && (
           <div className="signin-box">
             <p className="small">{tr("Sign in to back up your family, verify your mobile and WhatsApp, and save your social profiles.")}</p>

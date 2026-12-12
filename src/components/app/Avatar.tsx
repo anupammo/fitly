@@ -1,6 +1,8 @@
+"use client";
 // Vector family avatars: gradient badge, skin tone and hair style chosen from the profile.
 import type { Member } from "@/lib/family";
-import { stageOf } from "@/lib/family";
+import { safePhoto, stageOf } from "@/lib/family";
+import { useState } from "react";
 
 export const AVATAR_COLORS: [string, string][] = [
   ["#7ee8b8", "#0f9d6b"],
@@ -23,7 +25,24 @@ export function lookOf(m: Pick<Member, "sex" | "birthYear">, year: number): Look
   return m.sex === "female" ? "woman" : "man";
 }
 
-export default function Avatar({ member, size = 48, year }: { member: Pick<Member, "sex" | "birthYear" | "avatar" | "id">; size?: number; year: number }) {
+/** Google serves its profile pictures at any size: ask for one sharp enough for this screen. */
+const sized = (url: string, px: number) => (/=s\d+(-c)?$/.test(url) ? url.replace(/=s\d+(-c)?$/, `=s${px}-c`) : url);
+
+type AvatarMember = Pick<Member, "sex" | "birthYear" | "avatar" | "id"> & { photo?: string };
+
+/** The person's Google photo when their profile is linked to their account, otherwise the drawn avatar. */
+export default function Avatar({ member, size = 48, year }: { member: AvatarMember; size?: number; year: number }) {
+  const photo = safePhoto(member.photo);
+  const [broken, setBroken] = useState<string | null>(null);
+  if (photo && broken !== photo)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={sized(photo, Math.min(256, Math.ceil(size * 2)))} alt="" width={size} height={size} className="avatar avatar-photo" referrerPolicy="no-referrer" loading="lazy" onError={() => setBroken(photo)} />
+    );
+  return <Drawn member={member} size={size} year={year} />;
+}
+
+function Drawn({ member, size, year }: { member: AvatarMember; size: number; year: number }) {
   const [a, b] = AVATAR_COLORS[member.avatar % AVATAR_COLORS.length];
   const skin = SKIN[(member.avatar + member.birthYear) % SKIN.length];
   const look = lookOf(member, year);

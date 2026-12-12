@@ -36,6 +36,13 @@ Sections, each with an Icon3D header and a jump link: Profile · Language · Con
 - **Privacy & data:** download everything as JSON; remove contact details (clears phone, WhatsApp, socials, verification) in one tap.
 - **Split rule:** anything about one person the family shouldn't see goes in `user_settings` keyed by user id, never in the shared family JSON.
 
+### Google photo on the profile
+
+- `member.account` (Google user id) and `member.photo` (the Google picture link) live on the family profile, so every phone in the family sees the photo.
+- After sign-in, `linkMe()` in `sync.ts` keeps the photo fresh on the profile already linked to the account. If none is linked, it links the "You" profile, but only when the account **owns** the family, so someone who joined never takes over the owner's profile. Everyone can choose "Which profile is you?" in Settings; one account links to one profile.
+- `safePhoto()` keeps only `https://*.googleusercontent.com/` links (the family copy is shared). `Avatar` asks Google for a size twice the display size (`=s<px>-c`) and falls back to the drawn avatar if the image fails to load.
+- **Other apps:** use the same for any person card: account holder photo where linked, drawn avatar otherwise.
+
 ## 3. Phone and WhatsApp verification
 
 - Email is verified by Google sign-in. Mobile and WhatsApp use **Twilio Verify** (channels `sms` and `whatsapp`): Twilio creates, sends and checks the code; the app stores only `phone_verified_at` / `whatsapp_verified_at`.
