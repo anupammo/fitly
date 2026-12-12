@@ -168,7 +168,17 @@ evening.done:   "Perfect day ✅ See you tomorrow."
 - The owner can remove people. Anyone can leave and keep a copy.
 - People without accounts can still move a group by an offline family link or backup code.
 
-## 11. Metrics to track
+## 11. Records vault (sensitive documents)
+
+Every field has documents people need at the right moment: medical reports, mark sheets, policies, vehicle papers, passports. The shared pattern (full spec in 08 §12):
+
+- Structured entries plus documents **encrypted on the device**.
+- **Expiring, view-only links** with an optional PIN, revoke and an access log, sent by WhatsApp, SMS, email or QR.
+- A **printable summary** and a **quick card** (emergency card, vehicle papers card, trip card).
+- **Social cards show milestones only, never the records.**
+- Due dates (renewals, vaccines, exams) become tier-1 reminders and badges.
+
+## 12. Metrics to track
 
 | Metric | Target to aim for |
 |---|---|
@@ -181,10 +191,11 @@ evening.done:   "Perfect day ✅ See you tomorrow."
 | Invite → joined group | ≥ 30% |
 | Install rate (PWA) | ≥ 20% of returning visitors |
 
-## 12. Anti-patterns (do not)
+## 13. Anti-patterns (do not)
 
 - More than 8 reminders a day, or any reminder after the person's bedtime.
 - Shaming copy ("You failed"), public leaderboards by default, or streak loss without a freeze.
 - Requiring sign-up before the first value.
 - Fake urgency, dark patterns, and paid "streak repair" in the first months.
 - Notifications without the brand or without a way to change how often they come.
+- Posting sensitive records (medical, financial, identity) publicly, or putting them in URLs, push payloads or analytics.

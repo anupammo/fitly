@@ -1,4 +1,6 @@
-# Fitly handoff pack
+# App family blueprint (Fitly handoff pack)
+
+**This pack is the blueprint for every upcoming app in the family.** Fitly is the reference build. New apps for education, finance, astrology, automobile, travel or any other field start from this pack, not from scratch.
 
 This pack explains how Fitly works and how to reuse its design and systems for other apps.
 
@@ -15,11 +17,34 @@ Each file stands on its own, so you can share one without the others.
 | 5 | [05-domain-playbooks.md](05-domain-playbooks.md) | starting a new app | Ready mappings for education, finance, astrology, automobile, travel, real estate, retail, agriculture, jobs, events and clinics |
 | 6 | [06-roadmap.md](06-roadmap.md) | planning what comes next | Upcoming features, UI/UX upgrades and brand work, ranked by priority |
 | 7 | [07-new-app-starter.md](07-new-app-starter.md) | building the next app | Step-by-step checklist, which files to copy and rename, a config template, and a prompt to give an AI coding agent |
+| 8 | [08-medical-records-spec.md](08-medical-records-spec.md) | planning Fitly's next major feature | Family medical records: record types, screens, safe sharing (doctor links, print, emergency card), privacy law, phases. Also defines the reusable **Records vault** pattern for every sister app. |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph
 
 Every app in this family has the same core. A person (or a household) has a profile. The app turns the profile into a short list of daily actions, rewards each action with points, and keeps a streak alive. Through the day it sends a few well-timed reminders whose text reflects the person's live progress. Each week it sends a report, and it makes it easy to share wins. All of it works offline and in the person's language. Only three things change from field to field: the profile, the list of actions, and the content. The engine, the design system and the platform stay the same.
+
+## Using the blueprint in different scenarios
+
+| Scenario | Start with | Then |
+|---|---|---|
+| **New app in a new field** (for example, a finance app) | 05 (your playbook) → 03 | 02 re-skin, 07 starter kit and agent prompt, 04 for engineering |
+| **Upgrading an existing app** (any stack) | `feature-catalog.json` (pick the features with `neutral: true`) | 03 for the mechanics, 04 for the patterns and lessons; copy modules or re-implement them |
+| **Adding one capability** (for example, smart reminders, share sheet, records vault) | The matching section in 03, 04 or 08 | The module listed in the catalog |
+| **Agency or client white-label** | 07 config template | 02 brand checklist, 06 #23 white-label kit |
+| **Designer only** | 02 | 03 §9 share moments, 08 §5 screens |
+| **AI coding agent** | 07 prompt plus 02, 03, 04 and the playbook | The quality gate in 07, step 6 |
+
+## Blueprint rules (apply to every app)
+
+1. **Value before sign-up.** The first useful screen comes without an account.
+2. **Local-first, merge-safe sync.** No data is lost between phones.
+3. **Brand on every surface:** notifications, toasts, cards, previews, QR codes and prints.
+4. **Daily loop:** actions, XP, streaks with a freeze, badges, smart reminders the person can tune, and a weekly report.
+5. **Regional and multilingual from day one.**
+6. **Private by default.** Sensitive records go through expiring private links or print, never public posts. Social cards show milestones only.
+7. **Accessible and fast:** 360px with no overflow, keyboard and screen-reader friendly, under 150 KB of JS on the main screen.
+8. **Every production bug becomes a lesson** in 04 §13.
 
 ## How to use this pack with another app
 

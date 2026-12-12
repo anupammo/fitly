@@ -15,6 +15,15 @@
 | 7 | **Per-member "+1" from a notification** (the action names the member) | The current +1 goes to the selected member | S | |
 | 8 | **Onboarding in 60 seconds** (3 screens: who, goal, reminders) with a skippable tour | Faster first value; higher push opt-in | M | 🌐 |
 
+## Next major feature: family medical records (full spec in 08)
+
+| # | Item | Why | Effort | 🌐 |
+|---|---|---|---|---|
+| M1 | **Health file per member** (allergies, conditions, medicines, vaccines with child schedule, vitals and trends, visits), emergency card, printable A4 summary, app lock, medicine and vaccine reminders | Families have no single place for medical history; it feeds the daily loop | L (2–3 wks) | |
+| M2 | **Documents + doctor links** (encrypted uploads, expiring view-only links with PIN, revoke and access log, PDF with attachments, QR at the clinic) | Safe sharing with doctors and family | L (2–3 wks) | 🌐 Records vault |
+| M3 | **ABHA / ABDM connected records**, FHIR import and export, reading lab reports by OCR | Pull records from hospitals and labs automatically | L (4–8 wks) | |
+| M4 | **Plain-language lab explanations and a doctor summary** (AI, grounded, not advice) | Understand reports; better consultations | M–L | 🌐 |
+
 ## Next (1–3 months): retention and growth
 
 | # | Item | Why | Effort | 🌐 |
