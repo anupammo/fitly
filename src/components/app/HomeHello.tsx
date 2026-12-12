@@ -11,6 +11,7 @@ import { familyDay, familyStats, localIso, mainMember, MAX_MEMBERS, memberStats,
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
 import Icon3D from "@/components/Icon3D";
+import SetupMeter from "./SetupMeter";
 
 function greeting(h: number) {
   if (h < 5) return "Good night";
@@ -87,11 +88,8 @@ export function FamilyToday() {
   const left = day.total - day.done;
 
   const steps: { href: string; icon: Parameters<typeof Icon3D>[0]["name"]; title: string; text: string }[] = [];
-  if (sync.phase === "signed-out")
-    steps.push({ href: "/account", icon: "shield", title: t("Back up your family"), text: t("Sign in with Google to keep your data safe and use it on every phone.") });
-  if (s.members.length < 2)
-    steps.push({ href: "/family?new=1", icon: "family", title: t("Add a family member"), text: t("Healthier together: each person gets their own plan.") });
-  else if (s.members.length < MAX_MEMBERS && sync.user)
+  // Backing up and adding members are in the setup meter below; these are the steps after setup.
+  if (s.members.length >= 2 && s.members.length < MAX_MEMBERS && sync.user)
     steps.push({ href: "/account", icon: "family", title: t("Invite family to this account"), text: t("They see the same profiles and streaks on their own phone.") });
   if (badge)
     steps.push({ href: "/rewards", icon: badge.icon, title: t("Next badge: {name}", { name: t(badge.title) }), text: t("{n}% there", { n: Math.round(badge.progress * 100) }) });
@@ -140,6 +138,8 @@ export function FamilyToday() {
           {t("Weekly report")}
         </Link>
       </div>
+
+      <SetupMeter compact />
 
       {steps.length > 0 && (
         <div className="ft-steps">

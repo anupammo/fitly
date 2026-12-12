@@ -12,6 +12,7 @@ import { DIAL_CODES, maskPhone, SOCIALS, type SettingsView, type SocialNetwork }
 import { checkCode, forgetSettings, getSettings, saveSettings, sendCode } from "@/lib/userSettings";
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
+import SetupMeter from "./SetupMeter";
 import RegionCard from "./RegionCard";
 import LocationForm from "./LocationForm";
 import Icon3D from "@/components/Icon3D";
@@ -427,6 +428,8 @@ export default function SettingsApp() {
   return (
     <div className="settings">
       <h1>{tr("Settings")}</h1>
+
+      <SetupMeter />
 
       <nav className="settings-jump" aria-label={tr("Settings sections")}>
         {([["profile", "Profile", "user"], ["language", "Language", "globe"], ["contact", "Contact", "phone"], ["location", "Location", "pin"], ["social", "Social", "share"], ["privacy", "Privacy", "lock"]] as [string, string, IconName][]).map(([id, label, icon]) => (

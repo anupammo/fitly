@@ -69,3 +69,22 @@ describe("Google photo on profiles", () => {
     expect(s.members[1].photo).toBeUndefined();
   });
 });
+
+import { SETUP_IDS, SETUP_XP, setupItems, newlyDone } from "./setup";
+import { SETUP_STEPS, mergeFamily, badges } from "./family";
+describe("setup meter", () => {
+  it("matches the badge constants", () => {
+    expect(SETUP_IDS.length).toBe(SETUP_STEPS);
+    expect(SETUP_XP).toBe(20);
+  });
+  it("remembers steps once and merges them across phones", () => {
+    const a = { ...blankMember("self", "2026-01-01"), id: "a" };
+    const s = { ...defaultFamily(), members: [a], region: { country: "India", state: "Bihar" } };
+    const items = setupItems(s, { signedIn: true, langChosen: false, pushOn: false });
+    expect(newlyDone(s, items).sort()).toEqual(["backup", "place"]);
+    const m = mergeFamily({ ...s, setup: ["place"] }, { ...s, setup: ["backup"], savedAt: "2027" });
+    expect(m.setup).toEqual(["backup", "place"]);
+    const all = { ...s, setup: [...SETUP_IDS] };
+    expect(badges(all, "2026-12-12").find((b) => b.id === "all-set")?.earned).toBe(true);
+  });
+});

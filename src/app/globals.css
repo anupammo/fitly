@@ -818,3 +818,14 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .whoami { margin-top: 14px; display: grid; gap: 8px; }
 .whoami .who button { display: inline-flex; align-items: center; gap: 6px; }
 .whoami .who button:disabled { opacity: 0.45; cursor: not-allowed; }
+.setup-meter { display: grid; gap: 12px; margin: 0 0 16px; }
+.setup-head { display: flex; align-items: center; gap: 14px; }
+.setup-head h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.setup-head p { margin: 0; }
+.setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.setup-list a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; color: var(--text); text-decoration: none; background: var(--bg); border: 1px solid var(--border); }
+.setup-list a > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
+.setup-list li.done a { opacity: 0.6; }
+.setup-list li.done b { text-decoration: line-through; text-decoration-color: var(--brand); }
+.setup-tick { font-weight: 800; color: var(--brand); font-size: 1.1rem; }
+.family-today .setup-meter { margin: 14px 0 0; }

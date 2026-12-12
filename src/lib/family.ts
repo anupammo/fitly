@@ -167,6 +167,8 @@ export type FamilyState = {
   region?: Region;
   /** Achievements shared to WhatsApp or social media. */
   shares?: number;
+  /** Setup steps finished at least once (see lib/setup.ts). */
+  setup?: string[];
 };
 
 /** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
@@ -658,10 +660,14 @@ export function familyStats(s: FamilyState, todayIso: string) {
   const allActive = (d: string) => s.members.length > 0 && s.members.every((m) => isActiveDay(m, s.logs[d], d));
   const familyPerfect = dates.filter((d) => familyDay(s, d).allPerfect).length;
   const memberXps = s.members.map((m) => memberXp(s, m, todayIso));
-  const xp = memberXps.reduce((a, b) => a + b, 0) + (s.members.length > 1 ? familyPerfect * FAMILY_DAY_BONUS : 0);
+  const xp = memberXps.reduce((a, b) => a + b, 0) + (s.members.length > 1 ? familyPerfect * FAMILY_DAY_BONUS : 0) + SETUP_STEP_XP * (s.setup?.length ?? 0);
   const streak = currentStreak(allActive, todayIso);
   return { xp, familyPerfect, streak, best: Math.max(streak, bestStreak(allActive, dates)), memberXps };
 }
+
+/** Kept equal to lib/setup.ts (SETUP_IDS.length, SETUP_XP); a test checks it. */
+export const SETUP_STEPS = 7;
+export const SETUP_STEP_XP = 20;
 
 export type Badge = { id: string; title: string; detail: string; icon: IconName; earned: boolean; progress: number };
 
@@ -693,6 +699,7 @@ export function badges(s: FamilyState, todayIso: string): Badge[] {
     ["century", "Century", "100 tasks done", "target", sum((x) => x.tasksDone), 100],
     ["kg-1", "Lighter", "Lose your first kilogram", "scale", lostAny, 1],
     ["level-5", "Fit Warrior", "Reach level 5", "dumbbell", level, 5],
+    ["all-set", "All set", "Finish setting up your family", "gear", s.setup?.length ?? 0, SETUP_STEPS],
     ["share", "Inspiration", "Share an achievement with friends", "sparkle", s.shares ?? 0, 1],
   ];
   return list.map(([id, title, detail, icon, v, goal]) => ({ id, title, detail, icon, earned: v >= goal, progress: Math.max(0, Math.min(1, v / goal)) }));
@@ -1142,7 +1149,13 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     nudgeLevel: win.nudgeLevel ?? lose.nudgeLevel,
     region: win.region ?? lose.region,
     shares: Math.max(win.shares ?? 0, lose.shares ?? 0) || undefined,
+    setup: union(win.setup, lose.setup),
   };
+}
+
+function union(a?: string[], b?: string[]): string[] | undefined {
+  const all = [...new Set([...(a ?? []), ...(b ?? [])])].sort();
+  return all.length ? all : undefined;
 }
 
 /** True when two copies hold the same data (ignoring which member is open on this phone). */
