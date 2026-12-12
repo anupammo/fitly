@@ -1,0 +1,37 @@
+# Fitly handoff pack
+
+This pack explains how Fitly works and how to reuse its design and systems for other apps.
+
+Fitly is a health and fitness PWA for Indian families. It is live at https://fitly-virid-phi.vercel.app. Its parts were built so the same patterns work in other fields: education, personal finance, astrology, cars and bikes, travel, and more.
+
+Each file stands on its own, so you can share one without the others.
+
+| # | File | Read it if you are… | What it covers |
+|---|------|---------------------|----------------|
+| 1 | [01-product-fitly.md](01-product-fitly.md) | taking over Fitly | Every screen, feature, data rule, API, setting and known issue in the live app |
+| 2 | [02-brand-and-design-system.md](02-brand-and-design-system.md) | a designer, or building any app in this family | Brand identity, tokens, type, components, motion, notification branding, accessibility, and how to re-skin for a new brand |
+| 3 | [03-engagement-framework.md](03-engagement-framework.md) | a product owner in any field | The daily loop: tasks, XP, levels, badges, streaks, smart reminders, check-ins, reports, sharing and regional content, written without health terms |
+| 4 | [04-platform-architecture.md](04-platform-architecture.md) | an engineer in any field | Local-first data with cloud merge, Google sign-in, shared households, web push, offline PWA, link previews, i18n, privacy, testing and deploy, plus the bugs we hit and how they were fixed |
+| 5 | [05-domain-playbooks.md](05-domain-playbooks.md) | starting a new app | Ready mappings for education, finance, astrology, automobile, travel, real estate, retail, agriculture, jobs, events and clinics |
+| 6 | [06-roadmap.md](06-roadmap.md) | planning what comes next | Upcoming features, UI/UX upgrades and brand work, ranked by priority |
+| 7 | [07-new-app-starter.md](07-new-app-starter.md) | building the next app | Step-by-step checklist, which files to copy and rename, a config template, and a prompt to give an AI coding agent |
+| — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
+
+## The idea in one paragraph
+
+Every app in this family has the same core. A person (or a household) has a profile. The app turns the profile into a short list of daily actions, rewards each action with points, and keeps a streak alive. Through the day it sends a few well-timed reminders whose text reflects the person's live progress. Each week it sends a report, and it makes it easy to share wins. All of it works offline and in the person's language. Only three things change from field to field: the profile, the list of actions, and the content. The engine, the design system and the platform stay the same.
+
+## How to use this pack with another app
+
+1. Read **03** (engagement) and **05** (your field) to decide the profile, actions, badges and reminder schedule.
+2. Give **02** (brand) to the designer to pick a name, colour, logo and voice using the re-skin steps.
+3. Give **04** (platform) and **07** (starter) to the engineer, or paste the prompt in 07 into an AI coding agent.
+4. Use **06** to plan improvements after launch.
+
+## Keeping this pack current
+
+- Update **01** and `feature-catalog.json` whenever a feature ships or changes in Fitly.
+- Add any new pattern that would help another app to **03** or **04**, written in neutral terms.
+- Record every new production bug and its fix under "Lessons learned" in **04**.
+
+_Last updated: December 2026, at commit `6f7b286` and later._
