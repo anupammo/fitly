@@ -4,6 +4,7 @@ import { FOODS } from "@/data/foods";
 import { getAllPosts } from "@/lib/blog";
 import Icon3D from "@/components/Icon3D";
 import type { IconName } from "@/lib/family";
+import { HomeShare, InviteButton } from "@/components/app/LinkShare";
 
 const FEATURED = ["bmi-calculator", "calorie-calculator", "protein-calculator", "water-intake-calculator", "period-calculator", "sleep-calculator"];
 const POPULAR_FOODS = ["roti", "white-rice", "idli", "poha", "dal-tadka", "paneer", "samosa", "banana"];
@@ -50,6 +51,7 @@ export default function Home() {
               Free health tools
             </Link>
           </div>
+          <InviteButton className="link-button hero-share" />
         </div>
         <div className="phone-art" aria-hidden>
           <div className="phone">
@@ -111,6 +113,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <HomeShare />
 
       <section className="section">
         <h2>Popular tools</h2>

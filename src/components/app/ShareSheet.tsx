@@ -1,17 +1,29 @@
 "use client";
 // "Share" button and sheet: a preview of the achievement card and one-tap targets.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { t as tr, useLang } from "@/lib/i18n";
 import { countShare, shareImage, shareTo, type ShareSpec, type ShareTarget } from "@/lib/share";
 import { fx } from "@/lib/useFamily";
+import { TargetIcon } from "./LinkShare";
 
-const TARGETS: { id: ShareTarget; label: string; icon: string }[] = [
-  { id: "whatsapp", label: "WhatsApp", icon: "🟢" },
-  { id: "facebook", label: "Facebook", icon: "📘" },
-  { id: "x", label: "X", icon: "✖️" },
-  { id: "copy", label: "Copy link", icon: "🔗" },
-  { id: "download", label: "Save image", icon: "⬇️" },
+const TARGETS: { id: ShareTarget; label: string }[] = [
+  { id: "whatsapp", label: "WhatsApp" },
+  { id: "facebook", label: "Facebook" },
+  { id: "x", label: "X" },
+  { id: "copy", label: "Copy link" },
+  { id: "download", label: "Save image" },
 ];
+
+function Glyph({ id }: { id: ShareTarget }) {
+  if (id === "whatsapp" || id === "facebook" || id === "x" || id === "copy") return <TargetIcon id={id} size={40} />;
+  return (
+    <svg width={40} height={40} viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="12" fill="#f0642a" />
+      <path d="M12 6v8m-3.5-3.5L12 14l3.5-3.5M7 17.5h10" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function ShareButton({ spec, text, label, className = "btn btn-ghost btn-sm" }: { spec: ShareSpec; text: string; label?: string; className?: string }) {
   useLang();
@@ -52,7 +64,7 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
     onClose();
   };
 
-  return (
+  return createPortal(
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
       <div className="sheet share-sheet" role="dialog" aria-modal="true" aria-label={tr("Share your achievement")} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
@@ -65,7 +77,7 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
         <div className="share-targets">
           {TARGETS.map((x) => (
             <button key={x.id} type="button" onClick={() => go(x.id)}>
-              <span aria-hidden>{x.icon}</span>
+              <Glyph id={x.id} />
               <small>{tr(x.label)}</small>
             </button>
           ))}
@@ -74,6 +86,7 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
           {tr("Close")}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

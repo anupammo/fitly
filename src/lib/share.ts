@@ -126,9 +126,77 @@ export function countShare() {
 
 export type ShareTarget = "system" | "whatsapp" | "facebook" | "x" | "copy" | "download";
 
+/** Every app a plain link can go to. */
+export type LinkTarget = "system" | "whatsapp" | "telegram" | "facebook" | "x" | "linkedin" | "email" | "sms" | "copy";
+export type LinkShare = { title: string; text: string; url: string };
+
+/** Adds where the share went (utm tags), so the owner can see which channel brings new families.
+ *  Only Fitly's own links are tagged. */
+export function tagLink(url: string, medium: string, campaign = "share"): string {
+  try {
+    const u = new URL(url, window.location.origin);
+    if (u.origin !== window.location.origin) return url;
+    u.searchParams.set("utm_source", "share");
+    u.searchParams.set("utm_medium", medium);
+    u.searchParams.set("utm_campaign", campaign);
+    return u.href;
+  } catch {
+    return url;
+  }
+}
+
+const isApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
+
+/** The web address that opens each app's own "share" screen. */
+export function targetUrl(target: LinkTarget, s: LinkShare): string | null {
+  const msg = `${s.text} ${s.url}`;
+  const e = encodeURIComponent;
+  switch (target) {
+    case "whatsapp":
+      return `https://wa.me/?text=${e(msg)}`;
+    case "telegram":
+      return `https://t.me/share/url?url=${e(s.url)}&text=${e(s.text)}`;
+    case "facebook":
+      return `https://www.facebook.com/sharer/sharer.php?u=${e(s.url)}`;
+    case "x":
+      return `https://x.com/intent/post?text=${e(s.text)}&url=${e(s.url)}`;
+    case "linkedin":
+      return `https://www.linkedin.com/sharing/share-offsite/?url=${e(s.url)}`;
+    case "email":
+      return `mailto:?subject=${e(s.title)}&body=${e(msg)}`;
+    case "sms":
+      return `sms:${isApple() ? "&" : "?"}body=${e(msg)}`;
+    default:
+      return null;
+  }
+}
+
+/** Share a link: the phone's own share menu, an app, or the clipboard. False if cancelled or failed. */
+export async function shareLinkTo(target: LinkTarget, share: LinkShare, campaign = "share"): Promise<boolean> {
+  const s = { ...share, url: tagLink(share.url, target === "system" ? "native" : target, campaign) };
+  try {
+    if (target === "system") {
+      if (!navigator.share) return false;
+      await navigator.share({ title: s.title, text: s.text, url: s.url });
+      return true;
+    }
+    if (target === "copy") {
+      await navigator.clipboard.writeText(`${s.text} ${s.url}`);
+      return true;
+    }
+    const href = targetUrl(target, s);
+    if (!href) return false;
+    if (href.startsWith("mailto:") || href.startsWith("sms:")) window.location.href = href;
+    else window.open(href, "_blank", "noopener");
+    return true;
+  } catch {
+    return false; // closed the share menu, or the clipboard was blocked
+  }
+}
+
 /** Hand the achievement to another app. Returns false if nothing happened (cancelled or failed). */
 export async function shareTo(target: ShareTarget, spec: ShareSpec, text: string, footer: string): Promise<boolean> {
-  const url = shareLink(spec);
+  const url = tagLink(shareLink(spec), target === "system" ? "native" : target, "achievement");
   const msg = `${text} ${url}`;
   try {
     if (target === "system") {
@@ -144,16 +212,8 @@ export async function shareTo(target: ShareTarget, spec: ShareSpec, text: string
       }
       target = "whatsapp";
     }
-    if (target === "whatsapp") {
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      return true;
-    }
-    if (target === "facebook") {
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "_blank", "noopener");
-      return true;
-    }
-    if (target === "x") {
-      window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
+    if (target === "whatsapp" || target === "facebook" || target === "x") {
+      window.open(targetUrl(target, { title: text, text, url })!, "_blank", "noopener");
       return true;
     }
     if (target === "copy") {

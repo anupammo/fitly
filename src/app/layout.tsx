@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/brand";
 import PwaManager from "@/components/PwaManager";
 import LangToggle, { T } from "@/components/app/LangToggle";
 import HeaderInstall from "@/components/HeaderInstall";
+import { HeaderShare } from "@/components/app/LinkShare";
 import TabBar from "@/components/app/TabBar";
 import Celebrations from "@/components/app/Celebrations";
 import ReminderAgent from "@/components/app/ReminderAgent";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/calories"><T>Food calories</T></Link>
               <Link href="/blog"><T>Blog</T></Link>
             </nav>
+            <HeaderShare />
             <LangToggle compact />
             <HeaderInstall />
           </div>

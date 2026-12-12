@@ -667,3 +667,43 @@ button.quick, label.quick { font: inherit; text-align: left; cursor: pointer; wi
 .btn-sm { padding: 8px 14px; font-size: 0.9rem; border-radius: 12px; }
 .btn.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
 .badge .link-button { margin-top: 6px; font-size: 0.82rem; }
+
+/* ---------- Link sharing (header button, homepage, invite sheet) ---------- */
+.header-share { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; margin-left: 4px; }
+.header-share:hover { background: var(--brand-soft); color: var(--brand); }
+.header-share:focus-visible, .link-targets button:focus-visible, .share-targets button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 759px) {
+  .site-header .header-share { margin-left: auto; }
+  .site-header .header-share + .lang-toggle { margin-left: 0; }
+}
+.link-preview { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); }
+.link-preview img { border-radius: 12px; flex: none; }
+.link-preview div { display: grid; min-width: 0; }
+.link-preview b, .link-preview small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-preview small { color: var(--muted); }
+.share-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.link-targets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 6px; }
+.link-targets button { display: grid; justify-items: center; gap: 6px; padding: 8px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--text); font: inherit; cursor: pointer; min-height: 48px; }
+.link-targets button:hover { background: var(--brand-soft); }
+.link-targets small { font-size: 0.75rem; line-height: 1.2; text-align: center; }
+.target-icon { display: block; }
+.share-targets button svg { display: block; }
+.qr-toggle { justify-self: center; }
+.qr-box { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.qr { position: relative; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--border); padding: 6px; box-sizing: content-box; }
+.qr-svg, .qr-svg svg { width: 100%; height: 100%; display: block; }
+.qr .skeleton { width: 100%; height: 100%; }
+.qr-logo { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 22%; box-shadow: 0 0 0 4px #fff; }
+.hero-share { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-weight: 650; }
+.home-share { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; padding: 28px; border-radius: 28px; background: linear-gradient(135deg, var(--brand-soft), color-mix(in srgb, var(--surface) 70%, transparent)); border: 1px solid var(--border); }
+.home-share h2 { margin-top: 0; }
+.home-share .btn { display: inline-flex; align-items: center; gap: 8px; }
+.home-share-qr { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.btn-whatsapp { background: #128c4b; color: #fff; }
+.btn-whatsapp:hover { background: #0e7a41; }
+/* On a phone the code would point at itself, so it only shows on larger screens. */
+@media (max-width: 759px) {
+  .home-share { grid-template-columns: 1fr; padding: 20px 16px; }
+  .home-share-qr { display: none; }
+  .home-share .btn-row .btn { flex: 1 1 100%; justify-content: center; }
+}
