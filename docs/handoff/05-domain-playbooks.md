@@ -66,6 +66,8 @@
 
 ## C. Astrology and spirituality: "Tarly" (daily guidance, rituals)
 
+> Full app blueprint: [11-astrology-app-blueprint.md](11-astrology-app-blueprint.md).
+
 | Object | Mapping |
 |---|---|
 | Subject | A person (and their birth chart) |
@@ -92,6 +94,8 @@
 - **Compliance:** present content as cultural and spiritual guidance, not as guaranteed outcomes. No fear-based upsells ("remedy now or else"). Birth details count as personal data, so get consent and offer deletion.
 
 ## D. Automobile: "Drivly" (car and bike owners)
+
+> Full app blueprint: [10-motor-vehicle-app-blueprint.md](10-motor-vehicle-app-blueprint.md).
 
 | Object | Mapping |
 |---|---|
