@@ -179,6 +179,14 @@ export default function AccountApp() {
       {msg && !joining && <p className="notice">{msg}</p>}
       <ShareFamily />
 
+      <Link href="/settings" className="card card-icon settings-link-card">
+        <Icon3D name="shield" size={40} />
+        <span>
+          <h3>{tr("Settings")}</h3>
+          <p>{tr("Language, verified mobile and WhatsApp, where your family lives, and social profiles.")}</p>
+        </span>
+      </Link>
+
       <section className="section-tight">
         <h2>{tr("Use Fitly on another phone")}</h2>
         <p className="muted">{tr("Open Fitly on that phone, go to Account and sign in with the same Google account. Everyone's profiles and ticks appear there and stay in step.")}</p>

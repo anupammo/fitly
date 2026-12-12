@@ -160,6 +160,7 @@ export function FamilyToday() {
         <Link href="/rewards">🏆 {t("Rewards")}</Link>
         <Link href="/tracker">🍽️ {t("Food and water tracker")}</Link>
         <Link href="/checkin">✅ {t("Check-in")}</Link>
+        <Link href="/settings">⚙️ {t("Settings")}</Link>
       </nav>
     </section>
   );

@@ -80,6 +80,8 @@ export type Member = {
   createdAt: string; // ISO date
   /** Sports, work and sleep schedule. Missing on profiles made before it existed. */
   routine?: Routine;
+  /** Set when this person lives away from the family home (grandparents in the village, a child at college). */
+  region?: Region;
 };
 
 /** memberId -> taskId -> value (1 for a ticked task, a count for counters such as water) */
@@ -142,7 +144,8 @@ export type FamilyState = {
   shares?: number;
 };
 
-export type Region = { country: string; state?: string; city?: string };
+/** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
+export type Region = { country: string; state?: string; district?: string; block?: string; city?: string; pin?: string };
 
 export const STORAGE_KEY = "fitly:family:v1";
 export const MAX_MEMBERS = 8;

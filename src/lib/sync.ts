@@ -2,6 +2,7 @@
 // Keeps this phone's family in step with the signed-in user's cloud copy.
 import { useSyncExternalStore } from "react";
 import { authClient } from "./auth/client";
+import { setLang } from "./i18n";
 import { sameFamily, type FamilyState } from "./family";
 import { getFamily, replaceFamily } from "./useFamily";
 
@@ -61,10 +62,22 @@ export async function refreshSession() {
       return set({ phase: "signed-out", user: null });
     }
     set({ user: { id: u.id, name: u.name, email: u.email, image: u.image ?? null } });
+    void applySavedLang();
     await syncNow();
   } catch {
     set({ phase: state.user ? "error" : "signed-out", error: "Could not reach Fitly. Check your internet." });
   }
+}
+
+/** A new phone with no language chosen yet takes the one saved to the account in Settings. */
+async function applySavedLang() {
+  try {
+    if (localStorage.getItem("fitly:lang")) return;
+    const res = await fetch("/api/settings", { credentials: "same-origin", cache: "no-store" });
+    if (!res.ok) return;
+    const { lang } = (await res.json()) as { lang?: string | null };
+    if (lang === "en" || lang === "hi" || lang === "bn") setLang(lang);
+  } catch {}
 }
 
 /** True when this phone has changes the cloud has not seen yet. */

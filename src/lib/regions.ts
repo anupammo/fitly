@@ -77,7 +77,8 @@ export const regionInfo = (r?: Region | null): Info | null => {
 /** The app language most people in this region read, if we have it. */
 export const regionLang = (r?: Region | null) => regionInfo(r)?.lang ?? null;
 
-export const regionLabel = (r?: Region | null) => (r ? [r.city, r.state, r.country].filter(Boolean).join(", ") : "");
+export const regionLabel = (r?: Region | null) =>
+  r ? [r.city, r.district && r.district !== r.city ? r.district : undefined, r.state, r.country].filter(Boolean).join(", ") : "";
 
 /** A first guess from the phone's time zone, before the user picks. */
 export function guessCountry(tz = Intl.DateTimeFormat().resolvedOptions().timeZone): string {
