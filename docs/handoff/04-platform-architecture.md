@@ -129,9 +129,12 @@ content/blog/*.md           articles (gray-matter + marked)
 
 ## 9. Link previews and share cards
 
-- Default `og:image` and `twitter:image` = `/og.png` (static `ImageResponse`). Pages that set their own `openGraph` must include `images` again, because a nested `openGraph` replaces the parent's.
-- Achievement links: `/s?k=streak&n=7&by=Name` has `generateMetadata` that points to `/s/og?…`. Non-Latin names are dropped from the image (the font covers Latin only).
-- The phone draws share cards on a 1080×1080 canvas with the logo, and shares them as a file through `navigator.share({ files })` when supported.
+- **One template, many images.** `lib/og.tsx` exports `ogImage(card)` (the design in 02 §4a) and `shareMeta({title, description, image})`, which returns both `openGraph` and `twitter` tags. `lib/ogCards.ts` says what each page's card shows.
+- **Static per-page images:** `app/og/[kind]/[slug]/route.tsx` with `generateStaticParams` builds one PNG per tool, food, blog post and app page at deploy (`force-static`, `dynamicParams = false`). Every public page's metadata calls `shareMeta(... ogPath(kind, slug))`. A page that sets `openGraph` replaces the parent's whole object, so always go through `shareMeta`.
+- **Achievements:** `/s?k=streak&n=7&by=Name` → `generateMetadata` → `/s/og?…` (dynamic, same template). Only a letters-only first name goes in the link.
+- **Icons inside images:** the image renderer can't run React components, and `react-dom/server` can't be imported in the app router. `svgMarkup()` serialises Icon3D's elements to an SVG string (data URI). `/i3d/<name>` serves the same SVG as a file for canvases.
+- **Fonts:** Inter TTF files read with `fs` from `assets/fonts` (`process.cwd()` path so the deploy includes them).
+- **Phone-drawn card:** `shareImage()` draws 1080×1350 on a canvas (icon from `/i3d`, QR from `qrcode`), and shares the file through `navigator.share({ files })` when supported, else the link.
 
 ## 10. Internationalisation
 
@@ -146,7 +149,9 @@ content/blog/*.md           articles (gray-matter + marked)
 - Health or personal data is stored on the phone, and in Postgres only for signed-in users. It is never placed in URLs, push payloads or analytics.
 - Push payloads carry only the reminder id, title and label. The personal text is built on the device from the local snapshot.
 - Shared links contain a first name made of letters only, plus the achievement.
-- Location: only country, state and city are kept, never coordinates.
+- Location: only area names are kept (country, state, district, block, town, PIN), never coordinates or a street address. PIN and reverse-geocode lookups run from the phone to India Post and BigDataCloud; the server never sees the position.
+- **Personal vs shared data:** anything about one person that the family shouldn't see (phone numbers, verification state, social handles, account language) lives in `user_settings`, keyed by the user id, never in the shared family JSON. Numbers are masked on screen and in exports to other people.
+- **Verification:** codes are created, sent and checked by Twilio Verify; the app stores only `*_verified_at`. Changing a number clears it. Rate limits are enforced in one SQL `UPDATE … WHERE` (1 a minute, 6 a day per user), so two quick taps can't both pass.
 - Every API route checks the session, responses use `Cache-Control: no-store`, the request size is capped at 1 MB, and SQL uses parameters (tagged templates).
 - The scheduler endpoint is protected by a secret header.
 - India's DPDP Act 2023: get clear consent at sign-in, offer delete (Account → Delete cloud copy), and collect the minimum.
@@ -174,6 +179,11 @@ content/blog/*.md           articles (gray-matter + marked)
 | 4 | Notifications showed a grey square or bell, not the logo | The badge was a full-colour PNG; Android keeps only the alpha shape | A white-on-transparent badge plus a full-colour icon on every notification | Every web or Android notification |
 | 5 | Share sheet from the header opened off-screen | `backdrop-filter` on the header creates a containing block for `position: fixed` children | Render sheets with `createPortal(…, document.body)` | Any modal opened from a frosted or transformed parent |
 | 6 | Installed pages reloaded once on first visit (test noise) | `controllerchange` fires when the first service worker claims the page | Expected; tests wait for load after the first claim | Playwright tests of PWAs |
+| 8 | Returning users saw "Create your first profile" and a sign-up hero | The homepage is static HTML; it can't know about the family stored on the phone | A tiny `<head>` script sets `data-family` from `localStorage` before paint; CSS swaps `.for-new` / `.for-returning`; a client flag component keeps it right after sync | Any static page with logged-in or returning-user variants |
+| 9 | Build failed: "You're importing a component that imports react-dom/server" | Used `renderToStaticMarkup` to turn icons into SVG for preview images | A 20-line element-to-SVG serialiser (`svgMarkup`) | Server-rendered images that reuse React SVG components |
+| 10 | Preview titles looked thin and broke "12-" / "day" across lines | The image renderer's built-in font has one weight; it breaks at hyphens | Bundle Inter 400/600/800; replace hyphens between letters with U+2011 | Every `next/og` image |
+| 11 | A "Verified" chip stretched and squeezed the email onto two lines | A `flex: 1` rule on `> span` also matched the chip | `> span:not(.verify-pill)` | Generic child selectors in flex rows |
+| 12 | Header overflowed on 320 px phones after adding a button | Five controls plus the word mark | Below 380 px: smaller gaps and 34 px buttons; below 350 px the Install button shows only its icon | Every header that grows |
 | 7 | Hindi keys hard to parse with regex | Mixed quoted and unquoted keys | Import dictionaries with Node's TS support (`--experimental-strip-types`) for tooling | i18n tooling |
 
 ## 14. Cost profile (at small scale)

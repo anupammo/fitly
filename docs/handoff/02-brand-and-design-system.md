@@ -79,15 +79,41 @@ All colours are CSS variables on `:root`, redefined for dark mode with `prefers-
   - Chips: 0.72–0.8rem.
 - **Indic scripts:** `:lang(hi) body { line-height: 1.6 }`. Keep the same for Bengali, Tamil and others. Never set a fixed height on text containers, because Hindi and Bengali run 10–25% longer.
 - **Numbers** are big and bold on rings, cards and badges (800 weight), because numbers carry the progress.
+- **Images (previews and share cards):** **Inter** 400 / 600 / 800, bundled in `assets/fonts` (SIL Open Font License) and loaded only by the image renderer, so the app itself still downloads no web fonts.
+- **Units next to counts:** show the real-world unit beside any tap-count ("3 of 8 glasses · 750 ml / 2 L"), never the count alone.
 
 ## 4. Iconography
 
-- **Icon3D** (`components/Icon3D.tsx`): 32 glossy vector icons (water, steps, flame, moon, apple, dumbbell, heart, leaf, pill, sun, eye, trophy, medal, star, coin, shield, crown, scale, family, bell, sparkle, yoga, salt, nosugar, drop, gauge, play, bowl, baby, calendar, target, medalplain).
+- **Icon3D** (`components/Icon3D.tsx`): 42 glossy vector icons. Health: water, steps, flame, moon, apple, dumbbell, heart, leaf, pill, sun, eye, scale, yoga, salt, nosugar, drop, gauge, play, bowl, baby. Rewards: trophy, medal, medalplain, star, coin, shield, crown, sparkle, target, calendar, bell, family. **Account and settings (new, domain-neutral):** globe (language), phone (mobile), chat (WhatsApp), mail (email), pin (location), lock (privacy), share, user (profile), gear (settings), download (data export).
+  - Each is also served as a plain SVG file at `/i3d/<name>` (static, cached for a year), so canvases, previews and other apps can use it. `ICON_NAMES` lists them all.
   - Each is a gradient body, a soft shadow and a top highlight, about 1 KB, and sharp at any size.
   - For a new field, add 10–20 icons in the same recipe (two-stop gradient + white detail stroke).
   - Domain-neutral icons to keep: trophy, medal, star, coin, shield, crown, bell, sparkle, calendar, target, flame, family.
 - **Line icons** (tab bar, header share, buttons): 24px grid, 1.8–2px stroke, round caps and joins, `currentColor`.
 - **Share target icons** (`LinkShare.tsx` → `TargetIcon`): a brand-coloured circle with a white glyph for WhatsApp, Telegram, Facebook, X, LinkedIn, Email, SMS and Copy.
+- **Social profile marks** (`SettingsApp.tsx` → `SocialGlyph`): Instagram, Facebook, X, YouTube and LinkedIn in their own colours, only next to the field for that network.
+- **Rule: an icon with every section and field.** Settings sections, contact fields, location rows, shortcut chips and list links each start with an Icon3D, so people find things by picture before reading (most users skim, many read Hindi or Bengali more slowly than icons).
+
+## 4a. Social preview and share-card design system
+
+Every link and image that leaves the app uses one design (`lib/og.tsx`, `lib/share.ts`), so a feed full of Fitly links looks professional and still varied.
+
+**Link previews (1200×630, `ogImage(card)`):**
+- Background: deep brand gradient `#04140f → #082a22 → #0b3442`, two soft radial glows (accent colour top right, brand green bottom left), and an 8 px accent bar along the top.
+- Top left: logo, word mark, and a **chip** in the accent gradient naming the kind of page (FREE CALCULATOR, RICE · VEG, HEALTH STREAK).
+- Left column: big title (Inter 800, 54–76 px by length; hyphenated words never break), subtitle (28 px, clipped at a word), up to four **fact pills** ("4 g protein").
+- Right: a **glass tile** (white 14% → 4% gradient, 1 px border, 44 px radius, deep shadow) with the 3D icon and the key number in the accent colour ("195 · kcal per katori", "12 · days in a row", "1 min · read").
+- Footer: site address in the accent colour · "Free · No sign-up · English, Hindi, Bengali".
+- **Accent per page type:** app and home green, tools blue, food orange, blog purple, rewards and levels gold, about rose; achievements by kind (streak orange, level gold, perfect day green, weekly blue, badge gold).
+- Latin only (the bundled font). Text in other scripts is dropped from images rather than shown as boxes; keep previews in English and the page itself translated.
+
+**Achievement share card (1080×1350, 4:5, drawn on the phone):**
+- Same background, glows and accent bar; logo and word mark top left, kind chip top right.
+- Glass card with the 3D icon (from `/i3d/<name>`), the number in an accent gradient (190 px), its unit ("days in a row"), the title (62 px, up to 3 lines) and subtitle.
+- Footer: the person's first name, the date in their language, the tagline, the site address, and a **QR code** on a white rounded tile with "Scan to join free".
+- 4:5 fits Instagram feed, WhatsApp Status and Facebook without cropping the content. The preview in the share sheet uses the same aspect.
+
+**For a new app:** change the gradient stops, the accent map and the chips; keep the layout, sizes and rules.
 
 ## 5. Components
 

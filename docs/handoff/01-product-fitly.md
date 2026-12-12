@@ -36,13 +36,14 @@ These rules hold across Fitly and its sister apps.
 
 | Route | Purpose | Main files |
 |---|---|---|
-| `/` | Homepage: hero, features, "Healthier together" share section with QR, tools, foods, blog | `app/page.tsx`, `components/app/LinkShare.tsx` |
+| `/` | Homepage. **New visitors:** hero, features, "Create your first profile", "Healthier together" share section with QR, tools, foods, blog. **Returning families:** greeting with streak, "Continue today's plan", and a live **Your family today** card (see §4). All text follows the language switch. | `app/page.tsx`, `components/app/HomeHello.tsx`, `LinkShare.tsx` |
 | `/tools`, `/tools/[slug]` | 16 calculators: BMI, calorie, BMR, ideal weight, body fat, waist-to-hip, water, protein, macro, calories burned, steps-to-km, heart-rate zones, period, pregnancy due date, pregnancy weight gain, sleep | `lib/tools.ts`, `lib/toolDefs.ts`, `lib/calculators.ts`, `components/ToolRunner.tsx` |
 | `/calories`, `/calories/[slug]` | Calories and macros in 77+ Indian foods, searchable in English and Hindi | `data/foods.ts`, `components/FoodSearch.tsx` |
 | `/blog`, `/blog/[slug]` | Markdown articles in `content/blog`; unreviewed posts are `noindex` | `lib/blog.ts` |
 | `/about`, `/install` | Disclaimer and install help (per browser and phone) | `components/InstallHelp.tsx` |
 | `/s` | Landing page for a shared achievement, with a rich preview image | `app/s/*` |
-| `/og.png`, `/s/og` | Link-preview images (default, and per achievement) | `app/og.png/route.tsx`, `app/s/og/route.tsx` |
+| `/og.png`, `/og/[kind]/[slug]`, `/s/og` | Link-preview images: default, one per page / tool / food / blog post (static), and per achievement | `lib/og.tsx`, `lib/ogCards.ts`, `app/og/[kind]/[slug]/route.tsx`, `app/s/og/route.tsx` |
+| `/i3d/[name]` | Each 3D icon as a static SVG file (used by share cards; reusable by other apps) | `app/i3d/[name]/route.tsx`, `components/Icon3D.tsx` |
 
 ### App pages (personal, not indexed)
 
@@ -57,11 +58,12 @@ These rules hold across Fitly and its sister apps.
 | `/tracker` | Food, water, steps, sleep and mood log for any date | `components/Tracker.tsx`, `lib/tracker.ts` |
 | `/account` | Google sign-in, backup status, invite to the family, people who share it, sign out, delete cloud copy | `AccountApp.tsx`, `lib/sync.ts` |
 | `/join` | Join a family from a link or backup code (offline family link) | `JoinApp.tsx` |
+| `/settings` | Profile, language (saved to the account), email status, mobile and WhatsApp numbers with code verification, family home and per-member location (state, district, block, town, PIN), social profiles, notifications, data download and removal | `SettingsApp.tsx`, `LocationForm.tsx`, `lib/settings.ts`, `lib/location.ts`, `app/api/settings/*` |
 | `/offline` | Fallback page when there is no network | — |
 
 ### Present on every page
 
-- **Header:** logo, main nav, **Share** button (shares the page you're on; personal pages share an app invite instead), language switch (EN / हि / বা), and an **Install** button until the app is installed.
+- **Header:** logo, main nav, **Share** button (shares the page you're on; personal pages share an app invite instead), **Settings** (gear), language switch (EN / हि / বা), and an **Install** button until the app is installed (icon-only below 350 px wide so the header stays on one line).
 - **Tab bar (mobile):** Today, Family, Rewards, Tools, Learn.
 - **Global agents (no UI):**
   - `SyncAgent`: cloud sync.
@@ -131,11 +133,29 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - ✅ **Offline family link and backup code** for people who don't sign in.
 - ✅ Sync runs when the app opens, about 3 seconds after each change, when it comes back to the screen, and when the phone comes back online.
 
+### Homepage for returning families (`components/app/HomeHello.tsx`)
+- ✅ A `<head>` script sets `<html data-family>` before first paint when this phone has a family, so CSS hides new-visitor blocks (`.for-new`) and shows returning blocks (`.for-returning`) with no flash. `FamilyFlag` keeps it right after a sync.
+- ✅ Greeting pill ("Good evening, Anupam · 🔥 4-day streak"), a hero button that adapts ("Start today's checklist" / "Continue today's plan" / "All done today"), and the marketing paragraph, phone mock-up and feature grid are hidden.
+- ✅ **Your family today** card: family progress ring, "{a} of {b} habits done", family streak, one row per member (avatar, progress bar, count, personal streak, tap to open), checklist and weekly-report buttons, up to two **next steps** (back up, add a member, invite to the account, next badge with % progress) and icon shortcuts (Reminders, Rewards, Tracker, Check-in, Settings).
+
+### Settings, verification and profiling (`/settings`)
+- ✅ **Language** saved to the account; a new phone with no choice takes it at sign-in (`applySavedLang` in `lib/sync.ts`).
+- ✅ **Email** shown with its verified state (Google sign-in verifies it).
+- ✅ **Mobile and WhatsApp:** country code picker (14 codes), any typing format normalised to E.164 (`normalizePhone`; Indian mobiles must be 10 digits starting 6–9), masked on screen (`+91 ••••• •3210`). "WhatsApp is on this number" or a separate WhatsApp number. Changing a number clears its verification.
+- ✅ **Code verification** through Twilio Verify (SMS and WhatsApp channels); Fitly never stores codes. One code a minute, six a day per person. Off until the three Twilio variables are set; numbers are saved meanwhile and the page says so. A WhatsApp code also verifies the mobile number when they are the same; an SMS code does not verify WhatsApp.
+- ✅ **Location for profiling:** country, state, district, block/tehsil/taluk, city/town/village and PIN code. Typing a PIN fills state, district and block from India Post data (`api.postalpincode.in`, called from the phone) and offers the post-office areas as chips; "Use my location" fills the same fields (BigDataCloud, admin levels 5 and 6). Only area names are saved, never coordinates or street address.
+- ✅ **Per-member location:** anyone can "live elsewhere" (grandparents in the village, a child at college), stored on the member.
+- ✅ **Social profiles:** Instagram, Facebook, X, YouTube, LinkedIn. Links or @names are cleaned to a handle (`cleanHandle`); links to other sites are refused.
+- ✅ **Privacy:** contact details and social profiles live in a private `user_settings` row, never in the shared family data. Download all my data (JSON). Remove my contact details.
+
+### Units
+- ✅ Water is tapped in glasses and shown with millilitres or litres everywhere (`lib/water.ts`, 250 ml glass): checklist, rings legend, member targets, check-in, weekly report, tracker, toasts.
+
 ### Sharing and growth (`lib/share.ts`, `components/app/ShareSheet.tsx`, `LinkShare.tsx`)
-- ✅ **Achievement cards:** a 1080×1080 branded image (streak, level, perfect day, badge, weekly report), shared with the image file to Status or Instagram, or to WhatsApp, Facebook, X, copy link or save image.
+- ✅ **Achievement cards:** a 1080×1350 (4:5) branded image for streak, level, perfect day, badge and weekly report: chip, 3D icon, gradient number with its unit, title, subtitle, the person's name, date, and a QR code to join. Shared as an image file to Status or Instagram, or to WhatsApp, Facebook, X, copy link or save image.
 - ✅ **Link share sheet:** the phone's own share menu first, then WhatsApp, Telegram, Facebook, X, LinkedIn, Email, SMS, Copy link (shows "Copied!"), and a QR code with the logo.
 - ✅ **UTM tags** on every shared link: `utm_source=share`, `utm_medium=<channel>`, and `utm_campaign` set to invite, home, page or achievement.
-- ✅ **Rich previews:** `/og.png` by default, `/s/og` per achievement, and `twitter:card=summary_large_image`.
+- ✅ **Rich previews:** every public page has its own preview image and Open Graph / X card tags (`shareMeta`): one design, an accent colour per page type (tools blue, food orange, blog purple, app green, rewards gold), the key number in a glass tile ("195 kcal per katori", "12 days in a row"). Static images are built at deploy for every tool, food, blog post and app page.
 - ✅ "Inspiration" badge and +10 XP for sharing.
 
 ### PWA and offline (`app/manifest.ts`, `app/sw.js/route.ts`, `components/PwaManager.tsx`, `lib/pwaInstall.ts`)
@@ -162,7 +182,8 @@ FamilyState {
   habits: { [date]: { [memberId]: Habit } }               // check-in answers with timestamp `at`
   reminders: Reminder[]              // id, time "HH:MM", label, url, on, auto?, tier?, memberId?
   nudges?: true; nudgeLevel?: "light" | "balanced" | "coach"
-  region?: { country, state?, city? }
+  region?: { country, state?, district?, block?, city?, pin? }   // family home
+  // members[i].region? — same shape, for someone who lives away from home
   shares?: number                    // for the Inspiration badge
   removed: string[]                  // deleted member ids (so a merge doesn't bring them back)
   savedAt: string                    // last local save
@@ -184,6 +205,7 @@ FamilyState {
 | `family_data` | `user_id text PK`, `data jsonb`, `created_at`, `updated_at timestamptz` | The family's cloud copy, keyed by the owner's user id |
 | `family_access` | `user_id text PK`, `family_id text`, `joined_at` | Someone who joined another person's family |
 | `family_invites` | `code text PK`, `family_id`, `created_by`, `created_at`, `expires_at` | Invite links |
+| `user_settings` | `user_id text PK`, `lang`, `phone`, `phone_verified_at`, `whatsapp`, `whatsapp_verified_at`, `socials jsonb`, `prefs jsonb` (`whatsappSame`, `whatsappTips`), `otp_sent_at`, `otp_day`, `otp_count`, `created_at`, `updated_at` | One person's private settings. Never shared with the family. |
 | `push_subs` | `endpoint text PK`, `p256dh`, `auth`, `slots text[]`, `schedule jsonb`, `last_sent text`, `created_at`, `updated_at` | One row per device that allowed notifications |
 | `neon_auth.*` | users, sessions, accounts and so on | Managed by Neon Auth; don't write to these |
 
@@ -201,6 +223,10 @@ Writes to `family_data` use an optimistic check on `updated_at`, read back as te
 | `POST /api/family/join` | signed in | Join with `{code}`; your own cloud copy is merged in |
 | `GET /api/family` | signed in | People who share this family |
 | `DELETE /api/family` | signed in | `{userId}`: the owner removes someone, or you leave |
+| `GET /api/settings` | signed in | Your settings (name, email + verified, language, numbers + verified, social handles, `verifyAvailable`) |
+| `PUT /api/settings` | signed in | Change language, numbers, WhatsApp preference or social handles; validated on the server |
+| `DELETE /api/settings` | signed in | Forget numbers and social profiles |
+| `POST /api/settings/verify` | signed in | `{action: "start"|"check", channel: "sms"|"whatsapp", code?}`; rate limited; 503 until Twilio is configured |
 | `POST /api/push/subscribe` | anyone | Save the push subscription with its schedule (times converted to UTC slots) |
 | `POST /api/push/tick` | scheduler (needs `PUSH_TICK_SECRET`) | Send reminders due in the current 15-minute slot |
 
@@ -216,6 +242,7 @@ Set these on Vercel. Never commit their values.
 | `NEXT_PUBLIC_SITE_URL` | Full site address, used in links, previews and the sitemap |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push keys |
 | `PUSH_TICK_SECRET` | Protects `/api/push/tick` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID` | Mobile and WhatsApp code verification (optional; the feature shows "being set up" without them) |
 
 Neon Auth trusted origin: the production domain. The Google provider currently uses Neon's shared keys; switch to Fitly's own Google OAuth keys before a wide launch.
 

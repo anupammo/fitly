@@ -49,6 +49,11 @@ compliance: ["Education only, not investment advice", "No bank passwords or OTPs
 | `lib/push.ts`, `lib/pushClient.ts`, `lib/webpush.ts`, `api/push/*` | ✅ | | |
 | `app/sw.js/route.ts`, `components/PwaManager.tsx`, `lib/pwaInstall.ts`, `HeaderInstall.tsx`, `InstallHelp.tsx` | ✅ | precache page list | |
 | `lib/share.ts`, `ShareSheet.tsx`, `LinkShare.tsx`, `app/s/*`, `app/og.png` | ✅ | share kinds, texts | |
+| `lib/og.tsx`, `app/og/[kind]/[slug]`, `app/i3d/[name]`, `assets/fonts` | ✅ template, fonts | accent map, chips, footer line | ✅ `lib/ogCards.ts` (what each page's card says) |
+| `lib/shareLook.ts` | | ✅ achievement kinds, icons, colours | |
+| `SettingsApp.tsx`, `LocationForm.tsx`, `lib/settings.ts`, `lib/location.ts`, `lib/verifyPhone.ts`, `lib/settingsServer.ts`, `lib/userSettings.ts`, `api/settings/*` | ✅ | dial codes, social networks | |
+| `HomeHello.tsx` (returning-user home) + the `data-family` head script | ✅ pattern | ✅ card contents, next steps | |
+| `lib/water.ts` (count → real unit) | ✅ pattern | ✅ unit (litres, km, ₹, minutes…) | |
 | `lib/brand.ts`, `lib/site.ts`, `app/manifest.ts`, `public/icons/*` | | ✅ new brand | |
 | `app/globals.css` | ✅ components | ✅ tokens only | |
 | `components/Icon3D.tsx`, `Mascot.tsx` | ✅ recipe | | ✅ new icons, mascot |
@@ -73,11 +78,15 @@ CREATE TABLE group_access (user_id text PRIMARY KEY, family_id text NOT NULL, jo
 CREATE TABLE group_invites(code text PRIMARY KEY, family_id text NOT NULL, created_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL);
 CREATE TABLE push_subs    (endpoint text PRIMARY KEY, p256dh text NOT NULL, auth text NOT NULL, slots text[] NOT NULL DEFAULT '{}', schedule jsonb NOT NULL DEFAULT '[]', last_sent text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX push_subs_slots ON push_subs USING gin (slots);
+CREATE TABLE user_settings(user_id text PRIMARY KEY, lang text, phone text, phone_verified_at timestamptz, whatsapp text, whatsapp_verified_at timestamptz,
+  socials jsonb NOT NULL DEFAULT '{}', prefs jsonb NOT NULL DEFAULT '{}', otp_sent_at timestamptz, otp_day date, otp_count int NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 ```
 
 3. Generate VAPID keys (`npx web-push generate-vapid-keys`) and a random `PUSH_TICK_SECRET`.
 4. Create a **Vercel** project from the repository and set the environment variables listed in 01 §7.
-5. Create a **scheduled function** (Neon) or a cron job that calls `POST https://<domain>/api/push/tick` with `Authorization: Bearer <PUSH_TICK_SECRET>` every 15 minutes.
+5. Optional: a **Twilio** account with a Verify Service (SMS + WhatsApp channels) for number verification; set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID`.
+6. Create a **scheduled function** (Neon) or a cron job that calls `POST https://<domain>/api/push/tick` with `Authorization: Bearer <PUSH_TICK_SECRET>` every 15 minutes.
 
 ## Step 4: Build the domain (days 3–10)
 

@@ -21,6 +21,7 @@ Each file stands on its own, so you can share one without the others.
 | 9 | [09-finance-app-blueprint.md](09-finance-app-blueprint.md) | building the finance app | "Paisly": awareness course, investment and growth tools (education, not advice), goal and retirement planning, calculators with formulas, compliance, phases |
 | 10 | [10-motor-vehicle-app-blueprint.md](10-motor-vehicle-app-blueprint.md) | building the motor vehicle app | "Drivly": papers and compliance, maintenance, running cost and mileage, safety and trips, calculators (IDV, EV vs petrol, road tax), weekly streak, phases |
 | 11 | [11-astrology-app-blueprint.md](11-astrology-app-blueprint.md) | building the astrology app | "Tarly": daily guidance, Panchang by city, japa and rituals, kundli and gun milan, calculation engine and licensing, no-fear content rules, regional calendars, phases |
+| 12 | [12-account-profile-and-sharing-kit.md](12-account-profile-and-sharing-kit.md) | reusing settings, verification, location, previews or share cards | returning-user home, settings and language, Twilio phone/WhatsApp verification, PIN and GPS location, social handles, link-preview template, 4:5 achievement card, icons as files, real units |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph

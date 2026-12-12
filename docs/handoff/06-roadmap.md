@@ -24,6 +24,15 @@
 | M3 | **ABHA / ABDM connected records**, FHIR import and export, reading lab reports by OCR | Pull records from hospitals and labs automatically | L (4–8 wks) | |
 | M4 | **Plain-language lab explanations and a doctor summary** (AI, grounded, not advice) | Understand reports; better consultations | M–L | 🌐 |
 
+## Next, from the Settings release
+
+- **Turn on number verification:** Twilio account and keys (01 §7). Then use verified WhatsApp numbers for opt-in WhatsApp reminders and the weekly report (WhatsApp Business templates, opt-in recorded in `prefs.whatsappTips`).
+- **Use the location profile:** district-level weather and heat alerts, local festival dates by state, nearby PHC/hospital list on the emergency card (medical records, 08), and anonymous district dashboards for partners (aggregate only, minimum group size 50).
+- **Profile completeness meter** on Settings (photo, language, verified number, location, each member) with XP for each step.
+- **More sign-in choices:** Apple and Microsoft through Neon Auth; phone-number sign-in once SMS is live.
+- **Preview images in Hindi and Bengali:** bundle Noto Sans Devanagari and Bengali for `next/og` and pick the image by `?lang=`.
+- **Story-size card (9:16)** as a second achievement format for WhatsApp Status and Instagram Stories.
+
 ## Next (1–3 months): retention and growth
 
 | # | Item | Why | Effort | 🌐 |
@@ -88,3 +97,8 @@
 - Hindi and Bengali; regional tips by state and festival
 - Achievement cards, link sharing everywhere, QR codes, UTM tags, rich previews
 - Brand on every notification, toast, card and preview
+- Returning-family homepage: greeting, continue button, live "Your family today" card with next steps; homepage translated
+- Settings: language saved to the account, verified email, mobile and WhatsApp (code verification ready, needs Twilio keys), detailed location with PIN lookup and per-member places, social profiles, data download and removal
+- 10 new account icons; an icon on every settings section and field
+- Water in ml and litres beside glasses
+- One professional preview design for every page (static per tool, food, blog post and app page) and a 4:5 achievement card with QR code

@@ -2,7 +2,7 @@
   "$comment": "Machine-readable feature catalog for Fitly and its sister apps. status: live | partial | planned. neutral: true = works in any field after renaming. module: where it lives in the Fitly repo.",
   "app": "Fitly",
   "url": "https://fitly-virid-phi.vercel.app",
-  "updated": "2026-12",
+  "updated": "2026-12-12",
   "features": [
     {
       "id": "profiles",
@@ -452,6 +452,105 @@
       "status": "planned",
       "neutral": false,
       "spec": "docs/handoff/08-medical-records-spec.md#10"
+    },
+    {
+      "id": "returning-home",
+      "area": "app",
+      "name": "Returning-family homepage with greeting, continue button and today card",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/HomeHello.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "settings",
+      "area": "account",
+      "name": "Settings page: profile, language, contact, location, social, privacy",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/SettingsApp.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "lang-sync",
+      "area": "account",
+      "name": "Language saved to the account and applied on every phone",
+      "status": "done",
+      "neutral": true,
+      "module": "src/app/api/settings/route.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "phone-verify",
+      "area": "account",
+      "name": "Mobile and WhatsApp verification by code (Twilio Verify) with SQL rate limit",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/verifyPhone.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "location-profile",
+      "area": "account",
+      "name": "Detailed location: PIN lookup, GPS, district and block, per member",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/LocationForm.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "social-profiles",
+      "area": "account",
+      "name": "Social profile handles with brand marks",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/settings.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "data-export",
+      "area": "account",
+      "name": "Download all data as JSON and remove contact details",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/SettingsApp.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "og-previews",
+      "area": "sharing",
+      "name": "Per-page static link previews from one template",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/og.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "achievement-card-v2",
+      "area": "sharing",
+      "name": "4:5 achievement share card with icon, gradient number and QR",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/share.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "icons-ext",
+      "area": "design",
+      "name": "Account icons and icons served as SVG files at /i3d",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/Icon3D.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "water-units",
+      "area": "health",
+      "name": "Water shown in ml and litres beside glasses",
+      "status": "done",
+      "neutral": false,
+      "module": "src/lib/water.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
     }
   ]
 }
