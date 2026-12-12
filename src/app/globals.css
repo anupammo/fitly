@@ -635,6 +635,11 @@ button.quick, label.quick { font: inherit; text-align: left; cursor: pointer; wi
 .share-preview { aspect-ratio: 4 / 5; width: min(100%, 260px); box-shadow: 0 12px 30px rgb(0 0 0 / 0.25); margin: 0 auto; border-radius: 16px; overflow: hidden; background: var(--brand-soft); }
 .share-preview img { width: 100%; height: 100%; display: block; }
 .share-preview .skeleton { height: 100%; }
+.share-preview.story { aspect-ratio: 9 / 16; width: min(100%, 190px); }
+.share-format { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-format button { display: grid; gap: 2px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; text-align: center; }
+.share-format button small { color: var(--muted); font-size: 0.75rem; }
+.share-format button[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
 .share-main { width: 100%; }
 .share-targets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .share-targets button { display: grid; justify-items: center; gap: 4px; padding: 10px 2px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }

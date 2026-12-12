@@ -1045,4 +1045,10 @@ export const HI: Record<string, string> = {
   "Every step done. You earned the All set badge.": "हर कदम पूरा। आपने 'सब तैयार' बैज जीता।",
   "All set": "सब तैयार",
   "Finish setting up your family": "अपने परिवार का सेटअप पूरा करें",
+  "Card size": "कार्ड का आकार",
+  "Post": "पोस्ट",
+  "4:5 · feed and chats": "4:5 · फ़ीड और चैट",
+  "Status": "स्टेटस",
+  "9:16 · Status and Stories": "9:16 · स्टेटस और स्टोरी",
+  "Share to Status and Stories": "स्टेटस और स्टोरी पर शेयर करें",
 };

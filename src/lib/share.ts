@@ -76,10 +76,19 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 const FONT = `"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif`;
 const font = (w: number, px: number) => `${w} ${px}px ${FONT}`;
 
-/** Draw the 1080×1350 (4:5) card: fits Instagram feed, WhatsApp Status and Facebook without cropping the content. */
-export async function shareImage(spec: ShareSpec, footer: string): Promise<Blob | null> {
+export type ShareFormat = "post" | "story";
+
+/**
+ * Draw the card. "post" is 1080×1350 (4:5) for Instagram feed, Facebook and WhatsApp chats;
+ * "story" is 1080×1920 (9:16) for WhatsApp Status and Instagram or Facebook Stories, with the
+ * same layout moved clear of the top and bottom bars those apps draw over a story.
+ */
+export async function shareImage(spec: ShareSpec, footer: string, format: ShareFormat = "post"): Promise<Blob | null> {
+  const story = format === "story";
   const W = 1080;
-  const H = 1350;
+  const H = story ? 1920 : 1350;
+  const top = story ? 200 : 0; // clear of the profile row and progress bar
+  const bottom = story ? 220 : 0; // clear of the reply box
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -116,31 +125,31 @@ export async function shareImage(spec: ShareSpec, footer: string): Promise<Blob 
   // Header: logo + word mark, and the kind of achievement as a chip.
   let x = pad;
   if (logo) {
-    ctx.drawImage(logo, x, 64, 76, 76);
+    ctx.drawImage(logo, x, top + 64, 76, 76);
     x += 96;
   }
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.font = font(800, 58);
   ctx.fillStyle = "#fff";
-  ctx.fillText("Fit", x, 122);
+  ctx.fillText("Fit", x, top + 122);
   ctx.fillStyle = "#ffd166";
-  ctx.fillText("ly", x + ctx.measureText("Fit").width, 122);
+  ctx.fillText("ly", x + ctx.measureText("Fit").width, top + 122);
   const chip = t(look.chip).toUpperCase();
   ctx.font = font(700, 26);
   const cw = ctx.measureText(chip).width + 48;
-  roundRect(ctx, W - pad - cw, 78, cw, 50, 25);
+  roundRect(ctx, W - pad - cw, top + 78, cw, 50, 25);
   ctx.fillStyle = accent;
   ctx.fill();
   ctx.fillStyle = "#1c1206";
   ctx.textAlign = "center";
-  ctx.fillText(chip, W - pad - cw / 2, 112);
+  ctx.fillText(chip, W - pad - cw / 2, top + 112);
 
   // Glass card with the icon, the number and the words.
   const cx = pad;
-  const cy = 190;
+  const cy = top + 190;
   const cwid = W - pad * 2;
-  const ch = 800;
+  const ch = story ? 980 : 800;
   roundRect(ctx, cx, cy, cwid, ch, 56);
   const glass = ctx.createLinearGradient(0, cy, 0, cy + ch);
   glass.addColorStop(0, "rgba(255,255,255,0.13)");
@@ -196,7 +205,7 @@ export async function shareImage(spec: ShareSpec, footer: string): Promise<Blob 
 
   // Footer: who, when, and a QR code friends can scan to start.
   const qrSize = 210;
-  const qy = H - pad - qrSize - 20;
+  const qy = H - pad - qrSize - 20 - bottom;
   const link = shareLink(spec);
   try {
     const QR = await import("qrcode");
@@ -312,12 +321,12 @@ export async function shareLinkTo(target: LinkTarget, share: LinkShare, campaign
 }
 
 /** Hand the achievement to another app. Returns false if nothing happened (cancelled or failed). */
-export async function shareTo(target: ShareTarget, spec: ShareSpec, text: string, footer: string): Promise<boolean> {
+export async function shareTo(target: ShareTarget, spec: ShareSpec, text: string, footer: string, format: ShareFormat = "post"): Promise<boolean> {
   const url = tagLink(shareLink(spec), target === "system" ? "native" : target, "achievement");
   const msg = `${text} ${url}`;
   try {
     if (target === "system") {
-      const blob = await shareImage(spec, footer);
+      const blob = await shareImage(spec, footer, format);
       const file = blob ? new File([blob], "fitly.png", { type: "image/png" }) : null;
       if (file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: msg });
@@ -338,7 +347,7 @@ export async function shareTo(target: ShareTarget, spec: ShareSpec, text: string
       return true;
     }
     if (target === "download") {
-      const blob = await shareImage(spec, footer);
+      const blob = await shareImage(spec, footer, format);
       if (!blob) return false;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);

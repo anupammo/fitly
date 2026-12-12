@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { t as tr, useLang } from "@/lib/i18n";
-import { countShare, shareImage, shareTo, type ShareSpec, type ShareTarget } from "@/lib/share";
+import { countShare, shareImage, shareTo, type ShareFormat, type ShareSpec, type ShareTarget } from "@/lib/share";
 import { fx } from "@/lib/useFamily";
 import { TargetIcon } from "./LinkShare";
 
@@ -41,10 +41,12 @@ export function ShareButton({ spec, text, label, className = "btn btn-ghost btn-
 export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; text: string; onClose: () => void }) {
   useLang();
   const [preview, setPreview] = useState<string | null>(null);
+  const [format, setFormat] = useState<ShareFormat>("post");
   const footer = tr("Free health app for Indian families");
   useEffect(() => {
     let url: string | null = null;
-    void shareImage(spec, footer).then((b) => {
+    setPreview(null);
+    void shareImage(spec, footer, format).then((b) => {
       if (b) setPreview((url = URL.createObjectURL(b)));
     });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -53,10 +55,10 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
       window.removeEventListener("keydown", onKey);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [spec, footer, onClose]);
+  }, [spec, footer, onClose, format]);
 
   const go = async (target: ShareTarget) => {
-    const ok = await shareTo(target, spec, text, footer);
+    const ok = await shareTo(target, spec, text, footer, format);
     if (!ok) return;
     countShare();
     if (target === "copy") fx({ kind: "toast", text: tr("Link copied. Paste it anywhere to share.") });
@@ -70,9 +72,22 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
         <div className="sheet-grip" aria-hidden />
         <h2>{tr("Share your achievement")}</h2>
         <p className="muted small">{tr("Inspire friends and family. Your health details are never shared, only this card.")}</p>
-        <div className="share-preview">{preview ? <img src={preview} alt={spec.title} /> : <div className="skeleton" />}</div>
+        <div className="share-format" role="radiogroup" aria-label={tr("Card size")}>
+          {(
+            [
+              ["post", "Post", "4:5 · feed and chats"],
+              ["story", "Status", "9:16 · Status and Stories"],
+            ] as [ShareFormat, string, string][]
+          ).map(([id, label, hint]) => (
+            <button key={id} type="button" role="radio" aria-checked={format === id} onClick={() => setFormat(id)}>
+              <b>{tr(label)}</b>
+              <small>{tr(hint)}</small>
+            </button>
+          ))}
+        </div>
+        <div className={`share-preview${format === "story" ? " story" : ""}`}>{preview ? <img src={preview} alt={spec.title} /> : <div className="skeleton" />}</div>
         <button type="button" className="btn btn-lg share-main" onClick={() => go("system")}>
-          {tr("Share to Status, Instagram and more")}
+          {tr(format === "story" ? "Share to Status and Stories" : "Share to Status, Instagram and more")}
         </button>
         <div className="share-targets">
           {TARGETS.map((x) => (

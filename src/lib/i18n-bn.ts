@@ -1010,4 +1010,10 @@ export const BN: Record<string, string> = {
   "Every step done. You earned the All set badge.": "সব ধাপ শেষ। আপনি 'সব তৈরি' ব্যাজ পেয়েছেন।",
   "All set": "সব তৈরি",
   "Finish setting up your family": "আপনার পরিবারের সেটআপ শেষ করুন",
+  "Card size": "কার্ডের মাপ",
+  "Post": "পোস্ট",
+  "4:5 · feed and chats": "4:5 · ফিড আর চ্যাট",
+  "Status": "স্ট্যাটাস",
+  "9:16 · Status and Stories": "9:16 · স্ট্যাটাস আর স্টোরি",
+  "Share to Status and Stories": "স্ট্যাটাস আর স্টোরিতে শেয়ার করুন",
 };
