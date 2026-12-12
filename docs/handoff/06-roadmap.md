@@ -2,6 +2,47 @@
 
 > This is a ranked plan for Fitly. Items marked 🌐 are platform features: build them once and every sister app gets them. Effort: S ≤ 2 days, M ≤ 1 week, L > 1 week.
 
+## Competitive plan: upcoming checklist
+
+Phases, blueprints and system design for each item are in **13**. Tick items here as they ship and move them to Done. Owner and dates are filled in at planning.
+
+**P1 · Weeks 1–6 · Close the logging gap**
+- [ ] Photo meal log with portion confirm (13 §3.1) — M
+- [ ] Voice log in Hindi and Bengali (13 §3.2) — M
+- [ ] Twilio keys added in Vercel; mobile and WhatsApp verification tested live (12 §3) — S
+- [ ] WhatsApp morning plan and weekly report, opt-in (13 §3.3) — M
+- [ ] Profile completeness meter + "All set" badge (13 §3.4) — S
+- [ ] 9:16 story card for Status and Stories (13 §3.5) — S
+- [ ] AI gateway `lib/ai.ts` with caps and cost log (13 §4) — S
+- [ ] Analytics events for every metric in 13 §2 (also #2 below) — S
+
+**P2 · Weeks 6–14 · Family moat**
+- [ ] Caregiver mode with alerts across cities (13 §3.6) — L
+- [ ] Family and cross-family challenges (13 §3.7; was #9) — M
+- [ ] Kids' growth percentiles and vaccine reminders (13 §3.8) — M
+- [ ] One family shopping list from meal plans (13 §3.9) — M
+- [ ] Play Store app (TWA) + Health Connect step and sleep sync (13 §3.14; was #17, #18) — L
+- [ ] Notify bus and rules engine (13 §4) — M
+
+**P3 · Months 4–6 · Health depth**
+- [ ] Medical records phase 1 + lab-report reading (08, 13 §3.11; was M1) — L
+- [ ] Emergency card and doctor share PDF (13 §3.12) — M
+- [ ] Pregnancy and new-mother track, clinician reviewed (13 §3.10) — M
+- [ ] Condition programs: diabetes, BP, PCOS, thyroid, fatty liver (13 §3.13) — L
+- [ ] Consent ledger (13 §4) — S
+
+**P4 · Months 6–9 · Coach and context**
+- [ ] AI coach in Hindi and Bengali with eval set (13 §3.15; was #19) — L
+- [ ] Festival and weather / AQI nudges by district (13 §3.16; was #13) — M
+- [ ] Tamil, Telugu, Marathi, Gujarati, Kannada (13 §3.17; was #15) — M each
+- [ ] Lite mode and SMS fallback (13 §3.18) — M
+
+**P5 · Months 9–12 · Scale and revenue**
+- [ ] Wearables through Health Connect: Mi, Noise, boAt (13 §3.14; was #21) — M
+- [ ] Partner dashboards with k-anonymity (13 §3.19) — L
+- [ ] Fitly Plus per family with UPI autopay; entitlements (13 §3.20; was #22) — L
+- [ ] Lab-test and pharmacy partners, clearly labelled (13 §3.20) — M
+
 ## Now (next 4–6 weeks): trust, polish, measurement
 
 | # | Item | Why | Effort | 🌐 |

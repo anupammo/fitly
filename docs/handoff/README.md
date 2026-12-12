@@ -22,6 +22,7 @@ Each file stands on its own, so you can share one without the others.
 | 10 | [10-motor-vehicle-app-blueprint.md](10-motor-vehicle-app-blueprint.md) | building the motor vehicle app | "Drivly": papers and compliance, maintenance, running cost and mileage, safety and trips, calculators (IDV, EV vs petrol, road tax), weekly streak, phases |
 | 11 | [11-astrology-app-blueprint.md](11-astrology-app-blueprint.md) | building the astrology app | "Tarly": daily guidance, Panchang by city, japa and rituals, kundli and gun milan, calculation engine and licensing, no-fear content rules, regional calendars, phases |
 | 12 | [12-account-profile-and-sharing-kit.md](12-account-profile-and-sharing-kit.md) | reusing settings, verification, location, previews or share cards | returning-user home, settings and language, Twilio phone/WhatsApp verification, PIN and GPS location, social handles, link-preview template, 4:5 achievement card, icons as files, real units |
+| 13 | [13-competitive-plan-and-feature-blueprints.md](13-competitive-plan-and-feature-blueprints.md) | planning the next year, or scoping a client project | market position and moats, 5-phase plan with exit metrics, system design for 20 features (story, data, API, services, privacy, metrics, done-when), shared building blocks, quality gates, client discovery, mapping matrix and estimates |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph
@@ -55,7 +56,8 @@ Every app in this family has the same core. A person (or a household) has a prof
 1. Read **03** (engagement) and **05** (your field) to decide the profile, actions, badges and reminder schedule.
 2. Give **02** (brand) to the designer to pick a name, colour, logo and voice using the re-skin steps.
 3. Give **04** (platform) and **07** (starter) to the engineer, or paste the prompt in 07 into an AI coding agent.
-4. Use **06** to plan improvements after launch.
+4. Use **06** to plan improvements after launch, and **13** for the design of each upcoming feature.
+5. For a **client project**: run the discovery questions and mapping matrix in 13 §6, pick features from `feature-catalog.json`, and use 13 §5 as the acceptance checklist.
 
 ## Keeping this pack current
 

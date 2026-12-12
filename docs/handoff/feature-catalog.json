@@ -289,7 +289,9 @@
       "area": "growth",
       "name": "Group and family challenges",
       "status": "planned",
-      "neutral": true
+      "neutral": true,
+      "phase": "P2",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.7"
     },
     {
       "id": "referrals",
@@ -349,7 +351,9 @@
       "area": "platform",
       "name": "AI coach chat grounded in profile and content",
       "status": "planned",
-      "neutral": true
+      "neutral": true,
+      "phase": "P4",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.15"
     },
     {
       "id": "calculators",
@@ -388,14 +392,18 @@
       "area": "ux",
       "name": "Simplified large-text mode with voice reminders",
       "status": "planned",
-      "neutral": true
+      "neutral": true,
+      "phase": "P4",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.18"
     },
     {
       "id": "step-sync",
       "area": "content",
       "name": "Steps from Health Connect / Apple Health",
       "status": "planned",
-      "neutral": false
+      "neutral": false,
+      "phase": "P2",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.14"
     },
     {
       "id": "medical-records",
@@ -403,7 +411,8 @@
       "name": "Family medical records: allergies, conditions, medicines, vaccines, vitals, visits, family history",
       "status": "planned",
       "neutral": false,
-      "spec": "docs/handoff/08-medical-records-spec.md#4"
+      "spec": "docs/handoff/08-medical-records-spec.md#4",
+      "phase": "P3"
     },
     {
       "id": "vaccine-schedule",
@@ -419,7 +428,8 @@
       "name": "Emergency or quick card (lock screen, wallet, QR) with chosen fields",
       "status": "planned",
       "neutral": true,
-      "spec": "docs/handoff/08-medical-records-spec.md#6"
+      "spec": "docs/handoff/08-medical-records-spec.md#6",
+      "phase": "P3"
     },
     {
       "id": "print-summary",
@@ -551,6 +561,204 @@
       "neutral": false,
       "module": "src/lib/water.ts",
       "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "photo-meal-log",
+      "area": "health",
+      "name": "Photo meal log with portion confirm",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.1"
+    },
+    {
+      "id": "voice-log",
+      "area": "health",
+      "name": "Voice logging in Indian languages",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.2"
+    },
+    {
+      "id": "whatsapp-channel",
+      "area": "notifications",
+      "name": "WhatsApp reminders and weekly report (opt-in)",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.3"
+    },
+    {
+      "id": "profile-meter",
+      "area": "account",
+      "name": "Profile completeness meter with XP",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.4"
+    },
+    {
+      "id": "story-card",
+      "area": "sharing",
+      "name": "9:16 story-size achievement card",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.5"
+    },
+    {
+      "id": "caregiver",
+      "area": "records",
+      "name": "Caregiver mode with alerts across cities",
+      "status": "planned",
+      "phase": "P2",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.6"
+    },
+    {
+      "id": "kids-growth",
+      "area": "health",
+      "name": "Kids' growth percentiles and vaccine reminders",
+      "status": "planned",
+      "phase": "P2",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.8"
+    },
+    {
+      "id": "shopping-list",
+      "area": "health",
+      "name": "One family shopping list from meal plans",
+      "status": "planned",
+      "phase": "P2",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.9"
+    },
+    {
+      "id": "pregnancy",
+      "area": "health",
+      "name": "Pregnancy and new-mother track",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.10"
+    },
+    {
+      "id": "lab-ocr",
+      "area": "records",
+      "name": "Lab-report reading with user confirm",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.11"
+    },
+    {
+      "id": "doctor-share",
+      "area": "records",
+      "name": "Doctor share PDF and expiring link",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.12"
+    },
+    {
+      "id": "condition-programs",
+      "area": "health",
+      "name": "Condition programs (diabetes, BP, PCOS, thyroid, fatty liver)",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.13"
+    },
+    {
+      "id": "context-nudges",
+      "area": "engagement",
+      "name": "Festival, weather and AQI nudges by district",
+      "status": "planned",
+      "phase": "P4",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.16"
+    },
+    {
+      "id": "more-languages",
+      "area": "language",
+      "name": "Tamil, Telugu, Marathi, Gujarati, Kannada",
+      "status": "planned",
+      "phase": "P4",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.17"
+    },
+    {
+      "id": "lite-mode",
+      "area": "platform",
+      "name": "Lite mode and SMS fallback",
+      "status": "planned",
+      "phase": "P4",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.18"
+    },
+    {
+      "id": "wearables",
+      "area": "content",
+      "name": "Wearables through Health Connect",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.14"
+    },
+    {
+      "id": "partner-dashboards",
+      "area": "growth",
+      "name": "Partner dashboards with k-anonymity",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.19"
+    },
+    {
+      "id": "family-plus",
+      "area": "platform",
+      "name": "Paid plan per family with UPI autopay and entitlements",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.20"
+    },
+    {
+      "id": "partner-commerce",
+      "area": "growth",
+      "name": "Lab-test and pharmacy partners",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.20"
+    },
+    {
+      "id": "ai-gateway",
+      "area": "platform",
+      "name": "AI gateway: prompts, schemas, caps, cost log",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
+    },
+    {
+      "id": "notify-bus",
+      "area": "notifications",
+      "name": "Notify bus and rules engine",
+      "status": "planned",
+      "phase": "P2",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
+    },
+    {
+      "id": "consent-ledger",
+      "area": "platform",
+      "name": "Consent ledger",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
     }
   ]
 }
