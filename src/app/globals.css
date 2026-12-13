@@ -847,3 +847,22 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .voice-qty { display: inline-flex; align-items: center; gap: 8px; }
 .voice-qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .voice-qty b { min-width: 2ch; text-align: center; }
+.shopping { display: grid; gap: 14px; }
+.shop-add { display: flex; gap: 8px; align-items: center; padding: 10px; }
+.shop-add input { flex: 1; min-width: 0; }
+.shop-add .shop-qty { flex: 0 0 80px; }
+.shop-cat h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 6px 0 8px; }
+.shop-cat ul, .shop-ideas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.shop-cat li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.shop-cat label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+.shop-cat label > span { display: block; min-width: 0; }
+.shop-cat label small, .shop-ideas li small { display: block; }
+.shop-cat input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--brand); flex-shrink: 0; }
+.shop-done li b { text-decoration: line-through; color: var(--muted); }
+.shop-done ul { margin-bottom: 8px; }
+.shop-del { border: 0; background: none; color: var(--muted); font-size: 1.4rem; line-height: 1; padding: 4px 8px; cursor: pointer; }
+.shop-send { width: 100%; }
+.shop-ideas h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin: 0; }
+.shop-ideas li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.shop-ideas li > span { display: grid; min-width: 0; }
+.shop-ideas > .btn { margin-top: 10px; }

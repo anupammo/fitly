@@ -368,6 +368,13 @@ export default function TodayApp() {
             <small>{tr("Calories and protein")}</small>
           </span>
         </Link>
+        <Link href="/shopping" className="quick">
+          <Icon3D name="cart" size={36} />
+          <span>
+            <b>{tr("Shopping list")}</b>
+            <small>{tr("Shared with the family")}</small>
+          </span>
+        </Link>
         <Link href="/report" className="quick">
           <Icon3D name="calendar" size={36} />
           <span>

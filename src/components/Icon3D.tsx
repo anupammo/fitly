@@ -388,6 +388,32 @@ const DEFS: Record<IconName, Def> = {
     body: (f) => <rect fill={f} x="8" y="8" width="48" height="48" rx="14" />,
     detail: <path d="M32 18v22M22 31l10 10 10-10M20 46h24" stroke={W} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
   },
+  cart: {
+    c: ["#86efac", "#15803d"],
+    body: (f) => <path fill={f} d="M6 12h8l6 30h32l6-22H18l-1.5-8Z" />,
+    detail: (
+      <g fill={W}>
+        <circle cx="24" cy="52" r="5" />
+        <circle cx="46" cy="52" r="5" />
+        <path d="M23 27h28M25 34h22" stroke={W} strokeWidth="3.5" strokeLinecap="round" opacity=".9" />
+      </g>
+    ),
+  },
+  rocket: {
+    c: ["#fda4af", "#e11d48"],
+    body: (f) => <path fill={f} d="M32 4c10 7 15 18 13 32l7 9-3 9-9-5H24l-9 5-3-9 7-9C17 22 22 11 32 4Z" />,
+    detail: (
+      <g>
+        <circle cx="32" cy="24" r="6" fill={W} opacity=".95" />
+        <path d="M27 52l5 9 5-9Z" fill="#fbbf24" />
+      </g>
+    ),
+  },
+  ruler: {
+    c: ["#fde68a", "#d97706"],
+    body: (f) => <rect fill={f} x="22" y="4" width="20" height="56" rx="5" />,
+    detail: <path d="M42 12h-8M42 20h-5M42 28h-8M42 36h-5M42 44h-8M42 52h-5" stroke={W} strokeWidth="3" strokeLinecap="round" />,
+  },
 };
 
 /** Every icon name, for the static SVG files at /i3d/<name>. */

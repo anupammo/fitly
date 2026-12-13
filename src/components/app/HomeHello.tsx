@@ -160,6 +160,7 @@ export function FamilyToday() {
         <Link href="/rewards"><Icon3D name="trophy" size={22} /> {t("Rewards")}</Link>
         <Link href="/tracker"><Icon3D name="water" size={22} /> {t("Food and water tracker")}</Link>
         <Link href="/checkin"><Icon3D name="calendar" size={22} /> {t("Check-in")}</Link>
+        <Link href="/shopping"><Icon3D name="cart" size={22} /> {t("Shopping list")}</Link>
         <Link href="/settings"><Icon3D name="gear" size={22} /> {t("Settings")}</Link>
       </nav>
     </section>

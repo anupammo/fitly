@@ -2,6 +2,7 @@
 // Pure functions only (no React, no storage) so every rule is unit-tested.
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
 import * as c from "./calculators";
+import { mergeShopping, type ShopItem } from "./shopping";
 
 // ---------- Types ----------
 
@@ -9,7 +10,8 @@ export type IconName =
   | "water" | "steps" | "flame" | "moon" | "apple" | "dumbbell" | "heart" | "leaf" | "pill" | "sun" | "eye"
   | "trophy" | "medal" | "medalplain" | "star" | "coin" | "shield" | "crown" | "scale" | "family" | "bell" | "sparkle"
   | "yoga" | "salt" | "nosugar" | "drop" | "gauge" | "play" | "bowl" | "baby" | "calendar" | "target"
-  | "globe" | "phone" | "pin" | "lock" | "share" | "mail" | "user" | "chat" | "gear" | "download";
+  | "globe" | "phone" | "pin" | "lock" | "share" | "mail" | "user" | "chat" | "gear" | "download"
+  | "cart" | "rocket" | "ruler";
 
 export type Relation =
   | "self" | "spouse" | "father" | "mother" | "son" | "daughter" | "grandfather" | "grandmother" | "brother" | "sister" | "other";
@@ -169,6 +171,8 @@ export type FamilyState = {
   shares?: number;
   /** Setup steps finished at least once (see lib/setup.ts). */
   setup?: string[];
+  /** The family's shared shopping list (see lib/shopping.ts). */
+  shopping?: ShopItem[];
 };
 
 /** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
@@ -1150,6 +1154,7 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     region: win.region ?? lose.region,
     shares: Math.max(win.shares ?? 0, lose.shares ?? 0) || undefined,
     setup: union(win.setup, lose.setup),
+    shopping: mergeShopping(win.shopping, lose.shopping),
   };
 }
 
