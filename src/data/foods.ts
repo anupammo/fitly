@@ -163,6 +163,32 @@ const rows: Row[] = [
   ["roasted-chana", "Roasted Chana", "भुने चने", "Protein", "1 handful", 30, 110, 6, 18, 2, 5, "veg"],
   ["soya-chunks", "Soya Chunks Curry", "सोया चंक्स", "Protein", "1 katori", 150, 140, 15.6, 12, 3, 4, "veg"],
   ["rasam", "Rasam", "रसम", "Dal & Curry", "1 katori", 150, 60, 2, 9, 2, 1.5, "veg"],
+  // Fish, meat and seafood
+  ["rohu-jhol", "Rohu Fish Curry (Macher Jhol)", "रोहू मछली करी", "Fish & Meat", "1 piece with gravy", 150, 190, 20, 5, 10, 1, "nonveg"],
+  ["hilsa", "Hilsa (Ilish) Bhapa", "हिलसा मछली", "Fish & Meat", "1 piece", 100, 280, 20, 3, 21, 0.5, "nonveg"],
+  ["pomfret-fry", "Pomfret Fry", "पॉम्फ्रेट फ्राई", "Fish & Meat", "1 piece", 100, 220, 19, 6, 13, 0, "nonveg"],
+  ["fish-fry", "Fish Fry", "मछली फ्राई", "Fish & Meat", "1 piece", 80, 180, 16, 5, 11, 0.3, "nonveg"],
+  ["small-fish", "Small Fish Curry (Mola, Puti)", "छोटी मछली करी", "Fish & Meat", "1 katori", 100, 150, 16, 4, 8, 0.5, "nonveg"],
+  ["prawn-curry", "Prawn Curry", "झींगा करी", "Fish & Meat", "1 katori", 150, 210, 22, 6, 11, 1, "nonveg"],
+  ["tandoori-chicken", "Tandoori Chicken", "तंदूरी चिकन", "Fish & Meat", "2 pieces", 150, 260, 34, 4, 12, 0.5, "nonveg"],
+  ["chicken-stew", "Chicken Stew with Vegetables", "चिकन स्टू", "Fish & Meat", "1 bowl", 250, 230, 22, 12, 10, 3, "nonveg"],
+  ["keema", "Mutton Keema", "मटन कीमा", "Fish & Meat", "1 katori", 150, 320, 24, 6, 22, 2, "nonveg"],
+  ["egg-bhurji", "Egg Bhurji", "अंडा भुर्जी", "Fish & Meat", "2 eggs", 120, 200, 13, 4, 15, 1, "egg"],
+
+  // Nuts and seeds
+  ["walnuts", "Walnuts", "अखरोट", "Nuts & Seeds", "5 halves", 15, 98, 2.3, 2, 9.8, 1, "veg"],
+  ["cashews", "Cashews", "काजू", "Nuts & Seeds", "10 pieces", 15, 83, 2.7, 4.5, 6.6, 0.5, "veg"],
+  ["raisins", "Raisins (Kishmish)", "किशमिश", "Nuts & Seeds", "1 tbsp", 15, 45, 0.5, 12, 0, 0.6, "veg"],
+  ["flax-seeds", "Flax Seeds (Alsi)", "अलसी", "Nuts & Seeds", "1 tbsp", 10, 53, 1.8, 3, 4.2, 2.7, "veg"],
+  ["til-seeds", "Sesame Seeds (Til)", "तिल", "Nuts & Seeds", "1 tbsp", 10, 57, 1.8, 2.3, 5, 1.2, "veg"],
+
+  // More local vegetables, breakfasts and drinks
+  ["drumstick-sabzi", "Drumstick (Sajna) Sabzi", "सहजन की सब्ज़ी", "Vegetables & Salad", "1 katori", 150, 110, 5, 10, 6, 4, "veg"],
+  ["lal-shak", "Red Amaranth (Lal Saag)", "लाल साग", "Vegetables & Salad", "1 katori", 100, 70, 3, 6, 4, 3, "veg"],
+  ["methi-sabzi", "Methi Sabzi", "मेथी की सब्ज़ी", "Vegetables & Salad", "1 katori", 100, 90, 4, 8, 5, 4, "veg"],
+  ["pesarattu", "Pesarattu (Moong Dosa)", "पेसरट्टू", "Breakfast", "1 piece", 100, 150, 8, 20, 4, 3, "veg"],
+  ["mosambi-juice", "Fresh Mosambi Juice", "मौसमी का जूस", "Drinks", "1 glass", 250, 110, 1.5, 25, 0.5, 0.5, "veg"],
+  ["milk-coffee", "Coffee with Milk", "दूध वाली कॉफ़ी", "Drinks", "1 cup", 150, 70, 3, 8, 3, 0, "veg"],
   ["mishti-doi", "Mishti Doi", "मिष्टी दोई", "Sweets", "1 katori", 100, 150, 4, 22, 4.5, 0, "veg"],
 ];
 

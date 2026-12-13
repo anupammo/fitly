@@ -1,6 +1,7 @@
 // Family profiles, health scope, daily checklist, rewards and milestones.
 // Pure functions only (no React, no storage) so every rule is unit-tested.
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
+import type { DayProfile } from "./meals";
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
 import { mergeGrowth, type GrowthEntry } from "./growth";
@@ -96,6 +97,8 @@ export type Member = {
   linkedAt?: string;
   /** Full date of birth (YYYY-MM-DD), asked for children so growth percentiles are accurate. */
   birthDate?: string;
+  /** Meal times, workout, rest and breaks, sport days and usual foods (see lib/meals.ts). */
+  day?: DayProfile;
 };
 
 /** Only Google's own picture links are kept, since the family copy is shared between phones. */
@@ -286,7 +289,18 @@ export function retimeReminders(reminders: Reminder[], m: Member): Reminder[] {
   const added = fresh.filter((x) => !have.has(x.id));
   // Wind-down 30 minutes before the bedtime target.
   const bed = bedTarget(m, targets(m, m.createdAt));
-  return [...kept, ...added].map((x) => (x.id === "r-sleep" && x.auto !== false ? { ...x, time: hhmmOf(toMin(bed) - 30) } : x));
+  // Breakfast and the evening walk follow the meal and workout times from the daily routine.
+  const breakfast = m.day?.meals?.breakfast;
+  const workout = m.day?.workoutAt;
+  return [...kept, ...added].map((x) =>
+    x.id === "r-sleep" && x.auto !== false
+      ? { ...x, time: hhmmOf(toMin(bed) - 30) }
+      : x.id === "r-breakfast" && breakfast && validTime(breakfast)
+        ? { ...x, time: breakfast }
+        : x.id === "r-walk" && workout && validTime(workout)
+          ? { ...x, time: workout }
+          : x,
+  );
 }
 
 /** The main user on this family: the "Me" profile, else the first one. */

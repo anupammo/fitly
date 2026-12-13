@@ -4,8 +4,10 @@
 import { FOODS, type Food } from "@/data/foods";
 import type { Micros } from "@/data/micros";
 import { stageOf, ageOf, isPregnant, type Member, type Sport } from "./family";
+import { eatsOk, type MealSlot } from "./meals";
 
-export type FoodEntry = { id: string; slug: string; task: string; at: string; gone?: boolean };
+/** One thing eaten or drunk. `task` is the checklist task it was picked for ("" from the meal log); `qty` is servings. */
+export type FoodEntry = { id: string; slug: string; task: string; at: string; gone?: boolean; slot?: MealSlot; qty?: number };
 export type MoveKind = Sport | "play" | "skipping" | "stretching";
 export type MoveEntry = { id: string; sport: MoveKind; minutes: number; at: string; gone?: boolean };
 export type DiaryDay = { food?: FoodEntry[]; moves?: MoveEntry[] };
@@ -41,7 +43,7 @@ export const SUGARY = ["soft-drink", "sugarcane-juice", "sweet-lassi", "orange-j
 export const SWAPS = ["nimbu-pani", "chaas", "coconut-water", "guava", "orange", "roasted-chana", "roasted-makhana", "curd"];
 const HIGH_SUGAR_FRUIT = new Set(["mango", "grapes", "chikoo", "dates", "litchi", "banana", "sweet-potato", "orange-juice", "sugarcane-juice", "sweet-corn"]);
 
-const dietOk = (m: Member, f: Food) => f.diet === "veg" || (f.diet === "egg" ? m.diet !== "veg" : m.diet === "nonveg");
+const dietOk = (m: Member, f: Food) => eatsOk(m, f);
 
 /** The foods offered on a checklist task, best first for this person. */
 export function choicesFor(task: string, m: Member, todayIso: string, ctx: { activeMin?: number } = {}): Choice[] {
@@ -147,10 +149,11 @@ export function dayNutrients(entries: FoodEntry[] | undefined, m: Member, todayI
   for (const e of live(entries)) {
     const f = FOODS.find((x) => x.slug === e.slug);
     if (!f) continue;
-    kcal += f.kcal;
-    protein += f.protein;
-    sum.fiber += f.fiber;
-    if (f.micros) for (const k of Object.keys(f.micros) as (keyof Micros)[]) sum[k] += f.micros[k];
+    const q = e.qty ?? 1;
+    kcal += f.kcal * q;
+    protein += f.protein * q;
+    sum.fiber += f.fiber * q;
+    if (f.micros) for (const k of Object.keys(f.micros) as (keyof Micros)[]) sum[k] += f.micros[k] * q;
   }
   return { sum, need, kcal: Math.round(kcal), protein: Math.round(protein), lowest: NUTRIENTS.filter((n) => n.key !== "fiber").sort((a, b) => sum[a.key] / need[a.key] - sum[b.key] / need[b.key])[0] };
 }
@@ -203,9 +206,20 @@ export const liveEntries = live;
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
-export function addFood(d: Diary | undefined, date: string, memberId: string, slug: string, task: string, now = new Date().toISOString()): Diary {
+export function addFood(
+  d: Diary | undefined, date: string, memberId: string, slug: string, task: string, now = new Date().toISOString(), extra: { slot?: MealSlot; qty?: number } = {},
+): Diary {
   const day = d?.[date]?.[memberId] ?? {};
-  return { ...d, [date]: { ...d?.[date], [memberId]: { ...day, food: [...(day.food ?? []), { id: newId(), slug, task, at: now }] } } };
+  const e: FoodEntry = { id: newId(), slug, task, at: now, ...(extra.slot ? { slot: extra.slot } : {}), ...(extra.qty && extra.qty !== 1 ? { qty: Math.min(5, Math.max(0.5, extra.qty)) } : {}) };
+  return { ...d, [date]: { ...d?.[date], [memberId]: { ...day, food: [...(day.food ?? []), e] } } };
+}
+
+/** Change how many servings an entry was. */
+export function setQty(d: Diary | undefined, date: string, memberId: string, id: string, qty: number, now = new Date().toISOString()): Diary {
+  const day = d?.[date]?.[memberId];
+  if (!day) return d ?? {};
+  const q = Math.min(5, Math.max(0.5, Math.round(qty * 2) / 2));
+  return { ...d, [date]: { ...d?.[date], [memberId]: { ...day, food: day.food?.map((x) => (x.id === id ? { ...x, qty: q, at: now } : x)) } } };
 }
 
 export function addMove(d: Diary | undefined, date: string, memberId: string, sport: MoveKind, minutes: number, now = new Date().toISOString()): Diary {

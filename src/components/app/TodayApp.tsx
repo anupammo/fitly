@@ -21,6 +21,7 @@ import EngageCards from "./EngageCards";
 import { ShareButton } from "./ShareSheet";
 import WhoAmICard from "./WhoAmICard";
 import TaskSheet from "./TaskSheet";
+import MealLog from "./MealLog";
 
 /** What tapping a checklist card offers. */
 const TASK_MORE: Record<string, string> = {
@@ -129,6 +130,14 @@ export default function TodayApp() {
   const checkins = hab ? [hab.bed, (p.values.water ?? 0) > 0 || undefined, hab.work, hab.minutes].filter((x) => x !== undefined).length : (p.values.water ?? 0) > 0 ? 1 : 0;
   const freezeUsed = stats.frozen.find((d) => d >= addDays(today, -6));
 
+  /** Food logged in the meal log also counts on the checklist (fruit and veg servings, protein). */
+  const bumpTask = (id: string, delta: number) => {
+    const task = p.tasks.find((x) => x.id === id);
+    if (!task) return;
+    const v = getFamily().logs[today]?.[active.id]?.[id] ?? 0;
+    const next = task.target === 1 ? (delta > 0 ? 1 : v) : Math.max(0, v + delta);
+    if (next !== v) setValue(task, next);
+  };
   const setValue = (task: Task, value: number) => {
     const before = getFamily();
     const lvlBefore = levelFor(familyStats(before, today).xp).level;
@@ -349,6 +358,8 @@ export default function TodayApp() {
           <TaskSheet member={active} task={p.tasks.find((t) => t.id === sheet)!} date={today} onSet={setValue} onClose={() => setSheet(null)} />
         )}
       </section>
+
+      <MealLog member={active} date={today} onTask={bumpTask} />
 
       {tip && (
         <section className="tip-card">

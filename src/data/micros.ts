@@ -100,6 +100,30 @@ const rows: Record<string, M> = {
   "brown-rice": [0, 0, 0.6, 15, 130, 6],
   muri: [0, 0, 1.5, 5, 30, 5],
   "mishti-doi": [1, 30, 0.1, 150, 200, 7],
+  // Fish, meat and seafood
+  "rohu-jhol": [2, 40, 1, 60, 400, 15],
+  hilsa: [0, 40, 1.5, 180, 350, 10],
+  "pomfret-fry": [0, 30, 0.8, 80, 350, 10],
+  "fish-fry": [0, 20, 0.8, 50, 300, 8],
+  "small-fish": [5, 700, 5, 800, 300, 15],
+  "prawn-curry": [3, 60, 2, 120, 300, 20],
+  "tandoori-chicken": [2, 30, 1.5, 30, 400, 10],
+  "chicken-stew": [15, 400, 1.5, 40, 550, 25],
+  keema: [5, 30, 3, 40, 400, 15],
+  "egg-bhurji": [5, 180, 1.8, 60, 180, 50],
+  // Nuts and seeds
+  walnuts: [0, 0, 0.4, 15, 66, 15],
+  cashews: [0, 0, 1, 6, 99, 4],
+  raisins: [0, 0, 0.3, 8, 110, 1],
+  "flax-seeds": [0, 0, 0.6, 26, 81, 9],
+  "til-seeds": [0, 0, 1.5, 98, 47, 10],
+  // Local vegetables, breakfasts and drinks
+  "drumstick-sabzi": [80, 300, 2, 200, 400, 40],
+  "lal-shak": [40, 300, 4, 250, 500, 80],
+  "methi-sabzi": [20, 250, 3, 150, 400, 60],
+  pesarattu: [5, 20, 2, 30, 300, 80],
+  "mosambi-juice": [50, 10, 0.4, 30, 400, 40],
+  "milk-coffee": [0, 30, 0.1, 100, 150, 5],
 };
 
 export const MICROS: Record<string, Micros> = Object.fromEntries(
@@ -120,5 +144,8 @@ export const BENGALI: Record<string, string> = {
   "nimbu-pani": "লেবু জল", "haldi-doodh": "হলুদ দুধ", "sattu-drink": "ছাতুর শরবত", "orange-juice": "কমলার রস", "sugarcane-juice": "আখের রস", "soft-drink": "কোল্ড ড্রিংক",
   "roasted-peanuts": "চিনাবাদাম", almonds: "আমন্ড", "roasted-chana": "ছোলা ভাজা", "soya-chunks": "সয়াবিন", "sprouts-salad": "অঙ্কুরিত মুগ", tofu: "টোফু",
   rasam: "রসম", sambar: "সম্বর", idli: "ইডলি", poha: "চিঁড়ে", upma: "উপমা", dalia: "দালিয়া", "ragi-porridge": "রাগি", "oats-milk": "ওটস", muri: "মুড়ি",
+  "rohu-jhol": "রুই মাছের ঝোল", hilsa: "ইলিশ ভাপা", "pomfret-fry": "পমফ্রেট ভাজা", "fish-fry": "মাছ ভাজা", "small-fish": "মৌরলা মাছের ঝাল", "prawn-curry": "চিংড়ির মালাইকারি",
+  "tandoori-chicken": "তন্দুরি চিকেন", "chicken-stew": "চিকেন স্টু", keema: "মাংসের কিমা", "egg-bhurji": "ডিমের ভুর্জি", walnuts: "আখরোট", cashews: "কাজু", raisins: "কিশমিশ",
+  "flax-seeds": "তিসি", "til-seeds": "তিল", "drumstick-sabzi": "সজনে ডাঁটা", "lal-shak": "লাল শাক", "methi-sabzi": "মেথি শাক", pesarattu: "পেসারাট্টু", "mosambi-juice": "মুসাম্বির রস", "milk-coffee": "দুধ কফি",
   "mishti-doi": "মিষ্টি দই", rasgulla: "রসগোল্লা", rajma: "রাজমা", chole: "ছোলার ডাল", "grilled-chicken-breast": "গ্রিলড চিকেন", "roasted-makhana": "মাখানা",
 };

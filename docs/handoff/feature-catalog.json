@@ -820,6 +820,58 @@
       "neutral": true,
       "module": "docs/handoff/14-launch-checklist.md",
       "spec": "docs/handoff/14-launch-checklist.md"
+    },
+    {
+      "id": "meal-log",
+      "area": "nutrition",
+      "name": "Meal log by slot with emoji, calories, macros, vitamins and minerals",
+      "status": "done",
+      "module": "src/components/app/MealLog.tsx",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "day-profile",
+      "area": "profile",
+      "name": "Daily routine and usual meals questionnaire (work, workout, rest, breaks, sport days, meal times, non-veg types)",
+      "status": "done",
+      "module": "src/components/app/DayProfileSheet.tsx",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "local-nutrition-gaps",
+      "area": "nutrition",
+      "name": "Local foods that fill the day's nutrition gaps",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/meals.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "account-link-per-profile",
+      "area": "account",
+      "name": "Link, unlink and relink Google accounts per profile; live Google photos",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/AccountLink.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "locked-backup",
+      "area": "account",
+      "name": "Encrypted .fitly backup locked to the family account or a passphrase",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/backup.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "social-quick-connect",
+      "area": "account",
+      "name": "Paste or share a social profile into Fitly",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/settings.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
     }
   ]
 }

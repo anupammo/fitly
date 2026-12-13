@@ -15,6 +15,7 @@ import { locale, t as tr, useLang } from "@/lib/i18n";
 import { formatHeight, useLengthUnit } from "@/lib/units";
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
+import { DayCard } from "./DayProfileSheet";
 import AccountLink from "./AccountLink";
 import { ProgressRing } from "./Rings";
 import MemberForm from "./MemberForm";
@@ -210,6 +211,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
       </header>
 
       <AccountLink m={m} />
+      <DayCard m={m} />
 
       <section className={`scope-card tone-${label.tone}`}>
         <ProgressRing value={a.score / 100} size={120} stroke={11} color={`var(--${label.tone})`}>

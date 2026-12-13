@@ -170,6 +170,16 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - ✅ **Cards link to details:** the rings legend opens the water and move sheets, the level bar opens Rewards, family board rows open each member's plan, unearned badges say where to earn them, weekly report cards open the plan.
 - ✅ **Google photos for joiners:** a person who joins a family is linked to the profile with their first name automatically, or asked "Which profile is you?" on Today and home. Links carry their own time (`linkedAt`), so an older copy of the family never wipes a newer link during sync.
 
+### Meals, routine and account fixes (Dec 2026)
+- ✅ **Meal log on Today** (`components/app/MealLog.tsx`, `lib/meals.ts`): breakfast, tiffin, lunch, evening snacks, dinner and drinks (tea, coffee, juice), each with its time, calories against its share of the day's budget, and every item with an emoji, serving size, calories and protein. Servings go up and down in halves. "Had my usual" logs a whole saved meal in one tap. The day shows calories left, protein against target, carbs, fat and fibre, and an optional bar chart of vitamins and minerals. "To complete today's nutrition" lists the gaps under 70% (protein first when short) with up to four foods each, local foods first. Fruit, vegetables and protein logged here also tick the checklist.
+- ✅ **Add food sheet:** search (English, Hindi, Bengali), category tabs with emoji, "Your usual" and "Popular near you" first. Tap a food for calories, protein, carbs, fat, fibre, vitamin C and A, iron, calcium, potassium and folate for the chosen servings.
+- ✅ **Daily routine and food questionnaire** (`components/app/DayProfileSheet.tsx`, opened from the meal log and the "Daily routine and food" card on each Family profile): wake and bed, work or study hours, workout time, rest or nap, short-break interval, game or sport days and time, meal times (skip any), diet with which non-veg foods they eat (egg, fish, prawns, chicken, mutton), and usual foods per meal with servings. Breakfast and walk reminders move to these times.
+- ✅ **Local suggestions** (`LOCAL` in `lib/meals.ts`): East (rohu, small fish, hilsa, lal shak, sajna, muri, sattu), North-east, South (idli, pesarattu, ragi, sambar, rasam, drumstick), West (poha, dhokla, thepla, methi, pomfret) and North (roti, rajma, chole, sarson saag, paneer, walnuts). Only foods the person eats are suggested.
+- ✅ **More food data:** rohu, hilsa, pomfret, fish fry, small fish, prawns, tandoori chicken, chicken stew, keema, egg bhurji, walnuts, cashews, raisins, flax and sesame seeds, sajna, lal shak, methi, pesarattu, mosambi juice, coffee with milk; emoji for every food (`data/emoji.ts`).
+- ✅ **Google account per profile** (`components/app/AccountLink.tsx` on each Family profile): shows who is linked, "This is me", Unlink, and for the owner, link any family account. Avatars use the linked person's live Google photo (`lib/people.ts`), never another person's.
+- ✅ **Backup file** (`lib/backup.ts`, `components/app/BackupCard.tsx`, Settings → Backup and restore): a `.fitly` file, gzipped and encrypted with AES-GCM. When signed in it is locked to the family's key (`GET /api/backup/key`, table `backup_keys`), so only Fitly with a family member signed in can open it; signed out it is locked with a passphrase (PBKDF2, 250,000 rounds). Restore merges into what is on the phone. "Download my data" stays as a readable copy for the person.
+- ✅ **Quick social connect:** "Paste profile link" reads the clipboard and recognises Instagram, Facebook, X, YouTube or LinkedIn; "Open" links go to each app's profile page; the installed app is a share target, so Share → Fitly from those apps fills the handle (`share_target` in the manifest, `detectSocial` in `lib/settings.ts`). True OAuth sign-in for these networks needs developer apps and review (a product decision).
+
 ### Units
 - ✅ Water is tapped in glasses and shown with millilitres or litres everywhere (`lib/water.ts`, 250 ml glass): checklist, rings legend, member targets, check-in, weekly report, tracker, toasts.
 
@@ -211,10 +221,12 @@ FamilyState {
   shopping?: ShopItem[]              // id, name, qty?, cat, done, at, gone? (newest edit wins; tombstones 30 days)
   challenges?: Challenge[]           // id, kind, start, days, at, stopped? (newest edit wins)
   growth?: { [memberId]: { date, cm?, kg? }[] }   // children's measurements (by date)
-  diary?: { [date]: { [memberId]: { food?: { id, slug, task, at, gone? }[], moves?: { id, sport, minutes, at, gone? }[] } } }
+  diary?: { [date]: { [memberId]: { food?: { id, slug, task, at, gone?, slot?, qty? }[], moves?: { id, sport, minutes, at, gone? }[] } } }
+                                     // slot: breakfast|tiffin|lunch|snacks|dinner|drinks; qty: servings 0.5–5
                                      // picks behind the ticks; union by id, newer entry wins; kept 45 days
   // members[i].account? / photo? / linkedAt? — linked Google account, picture, and when the link last changed (newest wins)
   // members[i].birthDate? for children
+  // members[i].day? — DayProfile: meals {slot: "HH:MM"}, workoutAt?, restAt?, breakEvery?, sportDays?, sportAt?, eats?, usual? {slot: {slug, qty}[]}, savedAt?
   removed: string[]                  // deleted member ids (so a merge doesn't bring them back)
   savedAt: string                    // last local save
   checkins: true
@@ -240,6 +252,7 @@ On this phone only (not synced): alert settings in `fitly:alerts:v1` (level, sou
 | `family_access` | `user_id text PK`, `family_id text`, `joined_at` | Someone who joined another person's family |
 | `family_invites` | `code text PK`, `family_id`, `created_by`, `created_at`, `expires_at` | Invite links |
 | `user_settings` | `user_id text PK`, `lang`, `phone`, `phone_verified_at`, `whatsapp`, `whatsapp_verified_at`, `socials jsonb`, `prefs jsonb` (`whatsappSame`, `whatsappTips`), `otp_sent_at`, `otp_day`, `otp_count`, `created_at`, `updated_at` | One person's private settings. Never shared with the family. |
+| `backup_keys` | `family_id text PK`, `key text`, `created_at` | A random 32-byte key per family that locks backup files (served only to signed-in members) |
 | `push_subs` | `endpoint text PK`, `p256dh`, `auth`, `slots text[]`, `schedule jsonb`, `last_sent text`, `created_at`, `updated_at` | One row per device that allowed notifications |
 | `neon_auth.*` | users, sessions, accounts and so on | Managed by Neon Auth; don't write to these |
 

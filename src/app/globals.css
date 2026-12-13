@@ -994,3 +994,64 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .social-quick .btn { justify-self: start; }
 .social-open { display: flex; flex-wrap: wrap; gap: 6px; }
 .social-open .chip-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; padding: 6px 10px; }
+/* Meal log and daily routine questionnaire */
+.meal-log .section-head { align-items: baseline; }
+.meal-sum { display: grid; gap: 8px; padding: 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 10px; }
+.meal-kcal { display: grid; gap: 4px; }
+.meal-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.meal-macros div { display: grid; gap: 1px; text-align: center; padding: 6px 2px; border-radius: 12px; background: var(--bg); min-width: 0; }
+.meal-macros dt { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meal-macros dd { margin: 0; font-weight: 800; font-size: 0.85rem; }
+.meal-setup { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--text); padding: 12px 14px; margin-bottom: 10px; border-radius: 18px; border: 1px dashed var(--brand); background: color-mix(in srgb, var(--brand) 7%, var(--bg)); cursor: pointer; }
+.meal-setup > span:first-child { font-size: 1.8rem; }
+.meal-setup small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.meal-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.meal-slot { padding: 10px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); display: grid; gap: 8px; }
+.meal-slot.is-now { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 20%, transparent); }
+.meal-slot-head { display: flex; align-items: center; gap: 8px; }
+.meal-slot-emoji { font-size: 1.4rem; }
+.meal-slot-kcal { margin-left: auto; font-weight: 750; font-size: 0.85rem; white-space: nowrap; }
+.meal-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.meal-items li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px dashed var(--border); }
+.meal-emoji { font-size: 1.35rem; width: 1.8rem; text-align: center; }
+.meal-name { min-width: 0; font-size: 0.9rem; font-weight: 650; }
+.meal-name small { font-weight: 500; }
+.mini-step { display: inline-flex; align-items: center; gap: 4px; }
+.mini-step button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+.mini-step b { min-width: 2ch; text-align: center; }
+.meal-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.meal-gaps { margin-top: 10px; padding: 12px; border-radius: 18px; background: color-mix(in srgb, #f59e0b 9%, var(--bg)); display: grid; gap: 8px; }
+.meal-gaps ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.meal-gaps li { display: grid; gap: 4px; }
+.food-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.food-chips button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.meal-more { margin-top: 8px; }
+.meal-foot { margin: 8px 0 0; }
+.cat-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.cat-row button { flex: none; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.cat-row button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.food-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.food-list li { border-radius: 14px; }
+.food-list li.is-open { background: var(--bg); }
+.food-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; padding: 8px 4px; cursor: pointer; }
+.food-added { color: var(--brand); font-weight: 800; }
+.food-detail { display: grid; gap: 8px; padding: 0 8px 10px; }
+.food-qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.food-qty .btn { margin-left: auto; }
+.day-search { width: 100%; }
+.day-emoji { font-size: 2.2rem; }
+.day-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.day-steps i { height: 4px; border-radius: 4px; background: var(--border); }
+.day-steps i.on { background: var(--brand); }
+.day-form { display: grid; gap: 4px; }
+.day-form input[type="time"], .day-form select { width: 100%; }
+.day-meals { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.day-meals li { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); }
+.day-meals li.is-off { opacity: 0.55; }
+.day-meals label { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.day-form .radio-cards label { grid-template-columns: auto auto 1fr; }
+.day-form .radio-cards label input { grid-row: auto; }
+.day-slot-tabs { gap: 6px; }
+.day-slot-tabs button { padding: 6px 10px; font-size: 0.82rem; }
+.day-nav { display: flex; gap: 8px; justify-content: flex-end; position: sticky; bottom: 0; padding-top: 8px; background: var(--surface); }
+.day-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.9rem; }
