@@ -10,7 +10,7 @@ export default function FoodSearch() {
   const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
     return FOODS.filter(
-      (f) => (diet === "all" || f.diet === "veg") && (!s || f.name.toLowerCase().includes(s) || f.hindi.includes(s) || f.slug.includes(s)),
+      (f) => (diet === "all" || f.diet === "veg") && (!s || f.name.toLowerCase().includes(s) || f.hindi.includes(s) || Boolean(f.bengali?.includes(s)) || f.slug.includes(s)),
     );
   }, [q, diet]);
 

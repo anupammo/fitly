@@ -19,3 +19,16 @@ describe("food database", () => {
     expect(per100g(roti).kcal).toBe(280);
   });
 });
+
+describe("micronutrients and Bengali names", () => {
+  it("only names foods that exist", async () => {
+    const { MICROS, BENGALI } = await import("./micros");
+    const slugs = new Set(FOODS.map((f) => f.slug));
+    expect(Object.keys(MICROS).filter((s) => !slugs.has(s))).toEqual([]);
+    expect(Object.keys(BENGALI).filter((s) => !slugs.has(s))).toEqual([]);
+  });
+  it("covers every fruit, vegetable and drink", () => {
+    const miss = FOODS.filter((f) => ["Fruits", "Vegetables & Salad", "Drinks"].includes(f.category) && !f.micros).map((f) => f.slug);
+    expect(miss).toEqual([]);
+  });
+});

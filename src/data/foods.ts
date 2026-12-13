@@ -1,4 +1,6 @@
 // Indian food nutrition seed data, per typical home serving.
+import { BENGALI, MICROS, type Micros } from "./micros";
+
 // STATUS: approximate values compiled for the MVP. Every row must be verified by the
 // dietitian panel against IFCT 2017 (NIN) before `verified` is set to true.
 
@@ -18,6 +20,10 @@ export type Food = {
   fiber: number;
   diet: Diet;
   verified: boolean;
+  /** Bengali name, when known. */
+  bengali?: string;
+  /** Approximate vitamins and minerals per serving, when known. */
+  micros?: Micros;
 };
 
 type Row = [string, string, string, string, string, number, number, number, number, number, number, Diet];
@@ -109,11 +115,62 @@ const rows: Row[] = [
   ["filter-coffee", "Filter Coffee (milk, sugar)", "फ़िल्टर कॉफ़ी", "Drinks", "1 cup", 150, 95, 3, 13, 3.5, 0, "veg"],
   ["coconut-water", "Coconut Water", "नारियल पानी", "Drinks", "1 glass", 250, 48, 1.8, 9, 0.5, 2.6, "veg"],
   ["sugarcane-juice", "Sugarcane Juice", "गन्ने का रस", "Drinks", "1 glass", 250, 180, 0.5, 45, 0.2, 0, "veg"],
+
+  ["cucumber", "Cucumber", "खीरा", "Vegetables & Salad", "1 cup sliced", 120, 20, 0.8, 4.4, 0.1, 0.6, "veg"],
+  ["onion", "Onion", "प्याज़", "Vegetables & Salad", "1 medium", 110, 44, 1.2, 10.3, 0.1, 1.9, "veg"],
+  ["tomato", "Tomato", "टमाटर", "Vegetables & Salad", "1 medium", 120, 22, 1.1, 4.7, 0.2, 1.4, "veg"],
+  ["carrot", "Carrot", "गाजर", "Vegetables & Salad", "1 medium", 70, 29, 0.7, 6.7, 0.2, 2, "veg"],
+  ["beetroot", "Beetroot", "चुकंदर", "Vegetables & Salad", "half cup", 80, 35, 1.3, 7.6, 0.1, 2.2, "veg"],
+  ["radish", "Radish (Mooli)", "मूली", "Vegetables & Salad", "1 cup sliced", 100, 16, 0.7, 3.4, 0.1, 1.6, "veg"],
+  ["cabbage", "Cabbage", "पत्ता गोभी", "Vegetables & Salad", "1 cup shredded", 90, 22, 1.1, 5.2, 0.1, 2.3, "veg"],
+  ["kachumber", "Kachumber Salad", "कचूमर सलाद", "Vegetables & Salad", "1 bowl", 150, 38, 1.4, 7.5, 0.3, 2, "veg"],
+  ["sweet-corn", "Sweet Corn (Bhutta)", "भुट्टा", "Vegetables & Salad", "1 cob", 100, 96, 3.4, 21, 1.5, 2.4, "veg"],
+  ["sweet-potato", "Boiled Sweet Potato", "शकरकंद", "Vegetables & Salad", "1 medium", 130, 112, 2, 26, 0.1, 3.9, "veg"],
+  ["palak-sabzi", "Palak (Spinach) Sabzi", "पालक की सब्ज़ी", "Vegetables & Salad", "1 katori", 150, 90, 4, 8, 5, 3.5, "veg"],
+  ["lauki-sabzi", "Lauki (Bottle Gourd) Sabzi", "लौकी की सब्ज़ी", "Vegetables & Salad", "1 katori", 150, 80, 1.5, 8, 5, 2.5, "veg"],
+  ["karela-sabzi", "Karela (Bitter Gourd) Sabzi", "करेला", "Vegetables & Salad", "1 katori", 100, 90, 2, 8, 6, 3, "veg"],
+  ["baingan-bharta", "Baingan Bharta", "बैंगन भर्ता", "Vegetables & Salad", "1 katori", 150, 120, 2.5, 12, 7, 5, "veg"],
+  ["sarson-saag", "Sarson ka Saag", "सरसों का साग", "Vegetables & Salad", "1 katori", 150, 150, 4, 9, 11, 4, "veg"],
+  ["shukto", "Shukto (Bengali mixed veg)", "शुक्तो", "Vegetables & Salad", "1 katori", 150, 120, 3, 12, 7, 4, "veg"],
+  ["aloo-posto", "Aloo Posto", "आलू पोस्तो", "Vegetables & Salad", "1 katori", 150, 220, 4, 24, 12, 3, "veg"],
+
+  ["orange", "Orange", "संतरा", "Fruits", "1 medium", 130, 62, 1.2, 15.4, 0.2, 3.1, "veg"],
+  ["mosambi", "Sweet Lime (Mosambi)", "मौसंबी", "Fruits", "1 medium", 150, 65, 1, 15, 0.4, 2, "veg"],
+  ["pomegranate", "Pomegranate", "अनार", "Fruits", "half cup seeds", 87, 72, 1.5, 16, 1, 3.5, "veg"],
+  ["watermelon", "Watermelon", "तरबूज़", "Fruits", "1 cup", 150, 46, 0.9, 11.5, 0.2, 0.6, "veg"],
+  ["grapes", "Grapes", "अंगूर", "Fruits", "1 cup", 150, 104, 1.1, 27, 0.2, 1.4, "veg"],
+  ["pineapple", "Pineapple", "अनानास", "Fruits", "1 cup", 165, 82, 0.9, 21.6, 0.2, 2.3, "veg"],
+  ["amla", "Amla (Indian Gooseberry)", "आंवला", "Fruits", "2 pieces", 50, 22, 0.4, 5, 0.3, 2.2, "veg"],
+  ["chikoo", "Chikoo (Sapota)", "चीकू", "Fruits", "1 medium", 100, 83, 0.4, 20, 1.1, 5.3, "veg"],
+  ["jamun", "Jamun", "जामुन", "Fruits", "1 cup", 100, 62, 0.7, 15.6, 0.2, 0.6, "veg"],
+  ["pear", "Pear", "नाशपाती", "Fruits", "1 medium", 178, 101, 0.6, 27, 0.2, 5.5, "veg"],
+  ["litchi", "Litchi", "लीची", "Fruits", "10 pieces", 100, 66, 0.8, 16.5, 0.4, 1.3, "veg"],
+  ["dates", "Dates (Khajur)", "खजूर", "Fruits", "2 pieces", 16, 45, 0.4, 12, 0, 1.3, "veg"],
+
+  ["chai-no-sugar", "Chai without sugar", "बिना चीनी की चाय", "Drinks", "1 cup", 150, 35, 1.5, 3, 1.8, 0, "veg"],
+  ["green-tea", "Green Tea", "ग्रीन टी", "Drinks", "1 cup", 240, 1, 0, 0.2, 0, 0, "veg"],
+  ["black-coffee", "Black Coffee", "ब्लैक कॉफ़ी", "Drinks", "1 cup", 240, 2, 0.3, 0, 0.1, 0, "veg"],
+  ["nimbu-pani", "Nimbu Pani, no sugar", "नींबू पानी", "Drinks", "1 glass", 250, 10, 0.1, 2.5, 0, 0.1, "veg"],
+  ["haldi-doodh", "Haldi Doodh (turmeric milk)", "हल्दी दूध", "Drinks", "1 glass", 250, 150, 7.5, 13, 7.5, 0, "veg"],
+  ["sattu-drink", "Sattu Drink", "सत्तू शरबत", "Drinks", "1 glass", 250, 110, 6, 18, 1.5, 4, "veg"],
+  ["orange-juice", "Fresh Orange Juice", "संतरे का जूस", "Drinks", "1 glass", 250, 112, 1.7, 26, 0.5, 0.5, "veg"],
+  ["soft-drink", "Cola / Soft Drink", "कोल्ड ड्रिंक", "Drinks", "1 can (330 ml)", 330, 140, 0, 35, 0, 0, "veg"],
+
+  ["dalia", "Vegetable Dalia", "दलिया", "Breakfast", "1 bowl", 200, 180, 6, 32, 3, 5, "veg"],
+  ["ragi-porridge", "Ragi Porridge", "रागी दलिया", "Breakfast", "1 bowl", 200, 160, 4, 30, 2.5, 3, "veg"],
+  ["oats-milk", "Oats with Milk", "ओट्स", "Breakfast", "1 bowl", 200, 200, 8, 30, 5, 4, "veg"],
+  ["muri", "Muri (Puffed Rice)", "मुरमुरे", "Snacks", "1 bowl", 30, 120, 2, 26, 0.5, 0.5, "veg"],
+  ["roasted-chana", "Roasted Chana", "भुने चने", "Protein", "1 handful", 30, 110, 6, 18, 2, 5, "veg"],
+  ["soya-chunks", "Soya Chunks Curry", "सोया चंक्स", "Protein", "1 katori", 150, 140, 15.6, 12, 3, 4, "veg"],
+  ["rasam", "Rasam", "रसम", "Dal & Curry", "1 katori", 150, 60, 2, 9, 2, 1.5, "veg"],
+  ["mishti-doi", "Mishti Doi", "मिष्टी दोई", "Sweets", "1 katori", 100, 150, 4, 22, 4.5, 0, "veg"],
 ];
 
 export const FOODS: Food[] = rows.map(
   ([slug, name, hindi, category, serving, grams, kcal, protein, carbs, fat, fiber, diet]) => ({
     slug, name, hindi, category, serving, grams, kcal, protein, carbs, fat, fiber, diet, verified: false,
+    ...(BENGALI[slug] ? { bengali: BENGALI[slug] } : {}),
+    ...(MICROS[slug] ? { micros: MICROS[slug] } : {}),
   }),
 );
 

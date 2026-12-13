@@ -86,7 +86,7 @@ export default function Tracker() {
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return FOODS.filter((f) => f.name.toLowerCase().includes(q) || f.hindi.includes(q)).slice(0, 8);
+    return FOODS.filter((f) => f.name.toLowerCase().includes(q) || f.hindi.includes(q) || Boolean(f.bengali?.includes(q))).slice(0, 8);
   }, [query]);
 
   if (!state || !date) return <p className="muted">Loading your tracker…</p>;

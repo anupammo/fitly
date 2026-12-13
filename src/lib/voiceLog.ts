@@ -97,6 +97,7 @@ function aliases(): Alias[] {
     const inner = f.name.match(/\(([^)]+)\)/)?.[1];
     if (inner && !/,/.test(inner)) add(f.slug, inner);
     add(f.slug, f.hindi);
+    if (f.bengali) add(f.slug, f.bengali);
     add(f.slug, f.slug.replace(/-/g, " "));
   }
   for (const [slug, list] of Object.entries(EXTRA)) if (FOODS.some((f) => f.slug === slug)) for (const p of list) add(slug, p);
