@@ -4,7 +4,7 @@ import { cleanPrefs, DEFAULT_ALERTS, followUps, inQuiet, shows, warnings } from 
 import { pickNudge, NUDGE_TEXT, type Snap } from "./nudges";
 
 const d = "2026-12-13";
-const m = { ...blankMember("self", d, 0), id: "a", name: "Asha", birthYear: 1985, conditions: ["bp" as const] };
+const m = { ...blankMember("self", d, 0), id: "a", name: "Asha", birthYear: 1985, createdAt: "2026-12-01", conditions: ["bp" as const] };
 const at = (hh: number, mm = 0) => new Date(2026, 11, 13, hh, mm);
 const fam = (v: Record<string, number> = {}, y: Record<string, number> = {}) => ({ ...defaultFamily(), members: [m], logs: { [d]: { a: v }, "2026-12-12": { a: y } } });
 
@@ -52,5 +52,13 @@ describe("follow-up text", () => {
     expect(pickNudge("w-move", snap, at(19))).toMatch(/^⚠️/);
     expect(pickNudge("w-meds", { ...snap, meds: true }, at(11))).toMatch(/^✅/);
     expect(pickNudge("w-fruit", snap, at(20))).toContain("1 of 5");
+  });
+});
+
+describe("a brand-new profile", () => {
+  it("is not told it missed yesterday", () => {
+    const fresh = { ...m, createdAt: d };
+    const w = warnings({ ...fam({ water: 9 }), members: [fresh] }, fresh, at(21));
+    expect(w.some((x) => x.again)).toBe(false);
   });
 });
