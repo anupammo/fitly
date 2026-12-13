@@ -4,6 +4,8 @@ import Link from "next/link";
 import { waterProgress, waterVolume } from "@/lib/water";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FOODS } from "@/data/foods";
+import VoiceLog from "./VoiceLog";
+import type { VoiceResult } from "@/lib/voiceLog";
 import { ACTIVITY_LEVELS, addDays, type ActivityLevel, type Sex, type WeightGoal } from "@/lib/calculators";
 import {
   STORAGE_KEY,
@@ -107,6 +109,17 @@ export default function Tracker() {
     setQuery("");
   };
 
+  const addSpoken = (r: VoiceResult) => {
+    let foods = day.foods;
+    for (const f of r.foods) {
+      const existing = foods.find((x) => x.slug === f.slug);
+      foods = existing ? foods.map((x) => (x.slug === f.slug ? { ...x, qty: x.qty + f.qty } : x)) : [...foods, { slug: f.slug, qty: f.qty }];
+    }
+    updateDay({ foods, water: day.water + r.water });
+    const parts = [r.foods.length ? `${r.foods.length} food${r.foods.length > 1 ? "s" : ""}` : "", r.water ? `${r.water} glass${r.water > 1 ? "es" : ""} of water (${waterVolume(r.water)})` : ""].filter(Boolean);
+    setToast(`Added ${parts.join(" and ")}.`);
+  };
+
   const exportData = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -181,6 +194,7 @@ export default function Tracker() {
           </p>
           <Progress value={totals.kcal} goal={g.calories} />
           <div style={{ marginTop: 12 }}>
+            <VoiceLog onAdd={addSpoken} />
             <input type="search" placeholder="Add food: roti, poha, दाल…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search food" />
             {suggestions.length > 0 && (
               <ul className="suggestions">
