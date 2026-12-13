@@ -8,19 +8,21 @@ Phases, blueprints and system design for each item are in **13**. Tick items her
 
 **P1 · Weeks 1–6 · Close the logging gap**
 - [ ] Photo meal log with portion confirm (13 §3.1) — M
-- [ ] Voice log in Hindi and Bengali (13 §3.2) — M
+- [x] Voice log in English, Hindi and Bengali, on the phone without AI (13 §3.2) — M ✅ Dec 2026
 - [ ] Twilio keys added in Vercel; mobile and WhatsApp verification tested live (12 §3) — S
 - [ ] WhatsApp morning plan and weekly report, opt-in (13 §3.3) — M
-- [ ] Profile completeness meter + "All set" badge (13 §3.4) — S
-- [ ] 9:16 story card for Status and Stories (13 §3.5) — S
+- [x] Profile completeness meter + "All set" badge (13 §3.4) — S ✅ Dec 2026
+- [x] 9:16 story card for Status and Stories (13 §3.5) — S ✅ Dec 2026
 - [ ] AI gateway `lib/ai.ts` with caps and cost log (13 §4) — S
 - [ ] Analytics events for every metric in 13 §2 (also #2 below) — S
 
 **P2 · Weeks 6–14 · Family moat**
 - [ ] Caregiver mode with alerts across cities (13 §3.6) — L
-- [ ] Family and cross-family challenges (13 §3.7; was #9) — M
-- [ ] Kids' growth percentiles and vaccine reminders (13 §3.8) — M
-- [ ] One family shopping list from meal plans (13 §3.9) — M
+- [x] Family challenges inside one family (13 §3.7; was #9) — M ✅ Dec 2026
+- [ ] Cross-family challenges with join codes and a leaderboard (13 §3.7) — M
+- [x] Kids' growth percentiles on WHO charts (13 §3.8) — M ✅ Dec 2026
+- [ ] Vaccine schedule and reminders (with records, 08 §5) — S
+- [x] One family shopping list with weekly suggestions (13 §3.9) — M ✅ Dec 2026
 - [ ] Play Store app (TWA) + Health Connect step and sleep sync (13 §3.14; was #17, #18) — L
 - [ ] Notify bus and rules engine (13 §4) — M
 
@@ -131,6 +133,7 @@ Phases, blueprints and system design for each item are in **13**. Tick items her
 ## Done (for reference)
 
 - Phase 0 MVP: 16 calculators, Indian food calories, blog, tracker
+- Competitive plan, first wave (Dec 2026): setup meter, Google photos on profiles, voice food log, 9:16 story card, family shopping list, family challenges, child growth on WHO charts
 - PWA: install everywhere, offline, update banner (fixed), shortcuts
 - Family profiles, health score, daily checklist, XP, levels, badges, streak freeze, Fitu, weekly report
 - Google sign-in, cloud sync with merge (fixed), shared family across phones by invite

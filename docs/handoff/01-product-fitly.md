@@ -59,6 +59,9 @@ These rules hold across Fitly and its sister apps.
 | `/account` | Google sign-in, backup status, invite to the family, people who share it, sign out, delete cloud copy | `AccountApp.tsx`, `lib/sync.ts` |
 | `/join` | Join a family from a link or backup code (offline family link) | `JoinApp.tsx` |
 | `/settings` | Profile, language (saved to the account), email status, mobile and WhatsApp numbers with code verification, family home and per-member location (state, district, block, town, PIN), social profiles, notifications, data download and removal | `SettingsApp.tsx`, `LocationForm.tsx`, `lib/settings.ts`, `lib/location.ts`, `app/api/settings/*` |
+| `/shopping` | One family shopping list: weekly suggestions from everyone's diet and conditions, sections, tick off, send on WhatsApp | `ShoppingApp.tsx`, `lib/shopping.ts` |
+| `/challenges` | Family challenges: pick a 7-day goal, per-member day dots, family bar with an 80% goal, share when won | `ChallengeApp.tsx`, `lib/challenges.ts` |
+| `/growth` | Child growth: height, weight and BMI for age on WHO percentile curves, plain-language notes, measurement log | `GrowthApp.tsx`, `lib/growth.ts`, `data/whoGrowth.ts` |
 | `/offline` | Fallback page when there is no network | — |
 
 ### Present on every page
@@ -148,6 +151,13 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - ✅ **Social profiles:** Instagram, Facebook, X, YouTube, LinkedIn. Links or @names are cleaned to a handle (`cleanHandle`); links to other sites are refused.
 - ✅ **Privacy:** contact details and social profiles live in a private `user_settings` row, never in the shared family data. Download all my data (JSON). Remove my contact details.
 
+### Competitive-plan features (13 §3)
+- ✅ **Setup meter** (`SetupMeter.tsx`, `lib/setup.ts`): 7 steps (family, routines, town, backup, profile photo, language, reminders) as a ring on Settings and the home card; +20 XP each once; "All set" badge. Finished steps are remembered in `setup` and merge as a union.
+- ✅ **Google photo on profiles:** a profile linked to a Google account (`member.account`) shows its picture (`member.photo`); the owner's "You" profile links itself, others choose in Settings.
+- ✅ **Voice and quick-text food log** (`components/VoiceLog.tsx`, `lib/voiceLog.ts`): Web Speech API on the phone (en-IN, hi-IN, bn-IN), parsed locally against the food list with Hinglish, Hindi and Bengali names, number words, Bengali classifiers and serving words; review with +/− before adding. No server and no AI key.
+- ✅ **Story card (9:16)** next to the 4:5 post card in the share sheet.
+- ✅ **Family shopping list**, **family challenges** (6 templates, 100 XP and "Team spirit" badge, `challenge` share kind with its own preview) and **child growth** (WHO 2006/2007 LMS, restricted method for weight beyond ±3 SD; `birthDate` asked for children).
+
 ### Units
 - ✅ Water is tapped in glasses and shown with millilitres or litres everywhere (`lib/water.ts`, 250 ml glass): checklist, rings legend, member targets, check-in, weekly report, tracker, toasts.
 
@@ -185,6 +195,11 @@ FamilyState {
   region?: { country, state?, district?, block?, city?, pin? }   // family home
   // members[i].region? — same shape, for someone who lives away from home
   shares?: number                    // for the Inspiration badge
+  setup?: string[]                   // setup steps done once (union on merge)
+  shopping?: ShopItem[]              // id, name, qty?, cat, done, at, gone? (newest edit wins; tombstones 30 days)
+  challenges?: Challenge[]           // id, kind, start, days, at, stopped? (newest edit wins)
+  growth?: { [memberId]: { date, cm?, kg? }[] }   // children's measurements (by date)
+  // members[i].account? / photo? — linked Google account and picture; birthDate? for children
   removed: string[]                  // deleted member ids (so a merge doesn't bring them back)
   savedAt: string                    // last local save
   checkins: true

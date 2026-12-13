@@ -2,7 +2,7 @@
   "$comment": "Machine-readable feature catalog for Fitly and its sister apps. status: live | partial | planned. neutral: true = works in any field after renaming. module: where it lives in the Fitly repo.",
   "app": "Fitly",
   "url": "https://fitly-virid-phi.vercel.app",
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "features": [
     {
       "id": "profiles",
@@ -288,10 +288,12 @@
       "id": "challenges",
       "area": "growth",
       "name": "Group and family challenges",
-      "status": "planned",
+      "status": "done",
       "neutral": true,
       "phase": "P2",
-      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.7"
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.7",
+      "note": "In-family done; cross-family join codes planned",
+      "module": "src/lib/challenges.ts"
     },
     {
       "id": "referrals",
@@ -575,10 +577,11 @@
       "id": "voice-log",
       "area": "health",
       "name": "Voice logging in Indian languages",
-      "status": "planned",
+      "status": "done",
       "phase": "P1",
       "neutral": true,
-      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.2"
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.2",
+      "module": "src/lib/voiceLog.ts"
     },
     {
       "id": "whatsapp-channel",
@@ -593,19 +596,21 @@
       "id": "profile-meter",
       "area": "account",
       "name": "Profile completeness meter with XP",
-      "status": "planned",
+      "status": "done",
       "phase": "P1",
       "neutral": true,
-      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.4"
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.4",
+      "module": "src/lib/setup.ts"
     },
     {
       "id": "story-card",
       "area": "sharing",
       "name": "9:16 story-size achievement card",
-      "status": "planned",
+      "status": "done",
       "phase": "P1",
       "neutral": true,
-      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.5"
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.5",
+      "module": "src/lib/share.ts"
     },
     {
       "id": "caregiver",
@@ -620,19 +625,21 @@
       "id": "kids-growth",
       "area": "health",
       "name": "Kids' growth percentiles and vaccine reminders",
-      "status": "planned",
+      "status": "done",
       "phase": "P2",
       "neutral": false,
-      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.8"
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.8",
+      "module": "src/lib/growth.ts"
     },
     {
       "id": "shopping-list",
       "area": "health",
       "name": "One family shopping list from meal plans",
-      "status": "planned",
+      "status": "done",
       "phase": "P2",
       "neutral": false,
-      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.9"
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.9",
+      "module": "src/lib/shopping.ts"
     },
     {
       "id": "pregnancy",
@@ -759,6 +766,15 @@
       "phase": "P3",
       "neutral": true,
       "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
+    },
+    {
+      "id": "google-photo",
+      "area": "account",
+      "name": "Google profile picture on linked family profiles",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/family.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
     }
   ]
 }
