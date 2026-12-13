@@ -85,13 +85,24 @@ async function linkMe() {
   } else {
     if (linkTried) return;
     linkTried = true;
-    const self = fam.members.find((m) => m.relation === "self" && !m.account);
-    if (!self) return;
     const info = await familyPeople().catch(() => null);
-    if (!info?.owner) return;
-    updateFamily((s) => linkAccount(s, self.id, u.id, u.image));
+    if (!info) return;
+    const pick = info.owner ? fam.members.find((m) => m.relation === "self" && !m.account) : nameMatch(fam.members, u.name);
+    if (!pick) return;
+    updateFamily((s) => linkAccount(s, pick.id, u.id, u.image));
   }
   await syncNow();
+}
+
+const first = (name: string) => name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+
+/** For someone who joined a family: the one unlinked profile whose first name matches their Google
+ *  name (Priya Sharma -> "Priya"). Nothing when it is unclear; they pick in Settings instead. */
+export function nameMatch<T extends { name: string; account?: string; relation?: string }>(members: T[], googleName: string | null | undefined): T | undefined {
+  const want = first(googleName ?? "");
+  if (want.length < 2) return undefined;
+  const hits = members.filter((m) => !m.account && first(m.name) === want);
+  return hits.length === 1 ? hits[0] : undefined;
 }
 
 /** Link or unlink this account's profile by hand (Settings). */

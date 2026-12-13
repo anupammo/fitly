@@ -88,3 +88,30 @@ describe("setup meter", () => {
     expect(badges(all, "2026-12-12").find((b) => b.id === "all-set")?.earned).toBe(true);
   });
 });
+
+describe("photo links survive sync", () => {
+  it("keeps a newer link from the other phone even when this copy is newer overall", async () => {
+    const { mergeFamily, linkAccount, defaultFamily, blankMember } = await import("./family");
+    const base = defaultFamily();
+    const a = { ...blankMember("self", "2026-01-01", 0), id: "a", name: "Anupam" };
+    const b = { ...blankMember("spouse", "2026-01-01", 1), id: "b", name: "Priya" };
+    const fam = { ...base, members: [a, b], savedAt: "2026-01-01T00:00:00Z" };
+    const wife = { ...linkAccount(fam, "b", "acc-wife", "https://lh3.googleusercontent.com/x", "2026-02-01T00:00:00Z"), savedAt: "2026-02-01T00:00:00Z" };
+    const husband = { ...fam, members: [a, { ...b, weightKg: 60 }], savedAt: "2026-03-01T00:00:00Z" };
+    const merged = mergeFamily(husband, wife);
+    const pb = merged.members.find((m) => m.id === "b")!;
+    expect(pb.account).toBe("acc-wife");
+    expect(pb.photo).toContain("googleusercontent");
+    expect(pb.weightKg).toBe(60);
+    // Unlinking later wins too.
+    const un = { ...linkAccount(wife, null, "acc-wife", null, "2026-04-01T00:00:00Z"), savedAt: "2026-04-01T00:00:00Z" };
+    expect(mergeFamily(husband, un).members.find((m) => m.id === "b")!.account).toBeUndefined();
+  });
+  it("matches a joiner to the profile with their first name", async () => {
+    const { nameMatch } = await import("./sync");
+    const ms = [{ name: "Anupam", account: "x" }, { name: "Priya" }, { name: "Mini" }];
+    expect(nameMatch(ms, "Priya Sharma")?.name).toBe("Priya");
+    expect(nameMatch(ms, "Anupam M")).toBeUndefined();
+    expect(nameMatch([...ms, { name: "priya k" }], "Priya")).toBeUndefined();
+  });
+});

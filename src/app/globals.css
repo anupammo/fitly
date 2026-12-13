@@ -911,3 +911,8 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .growth-log ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
 .growth-log li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; }
 .growth .who button { display: inline-flex; align-items: center; gap: 6px; }
+.whoami-card { display: grid; gap: 8px; margin: 0 0 16px; }
+.whoami-card h3 { margin: 0; font-size: 1.05rem; }
+.whoami-card p { margin: 0; }
+.whoami-card .who button { display: inline-flex; align-items: center; gap: 6px; }
+.whoami-card .link-button { justify-self: start; }

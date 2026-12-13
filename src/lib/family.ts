@@ -91,6 +91,8 @@ export type Member = {
   account?: string;
   /** That account's Google profile picture, shown instead of the drawn avatar. */
   photo?: string;
+  /** When this profile was last linked to or unlinked from an account, so the newest link wins on sync. */
+  linkedAt?: string;
   /** Full date of birth (YYYY-MM-DD), asked for children so growth percentiles are accurate. */
   birthDate?: string;
 };
@@ -100,15 +102,15 @@ export const safePhoto = (url: unknown): string | undefined =>
   typeof url === "string" && url.length < 600 && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(url) ? url : undefined;
 
 /** Links one profile to a Google account (and its picture), unlinking any other profile from it. */
-export function linkAccount(s: FamilyState, memberId: string | null, account: string, image: string | null | undefined): FamilyState {
+export function linkAccount(s: FamilyState, memberId: string | null, account: string, image: string | null | undefined, at = new Date().toISOString()): FamilyState {
   const photo = safePhoto(image);
   return {
     ...s,
     members: s.members.map((m) => {
-      if (m.id === memberId) return { ...m, account, photo };
+      if (m.id === memberId) return { ...m, account, photo, linkedAt: at };
       if (m.account === account) {
         const { account: _a, photo: _p, ...rest } = m;
-        return rest;
+        return { ...rest, linkedAt: at };
       }
       return m;
     }),
@@ -1125,6 +1127,32 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     members.push(m);
   }
   members.splice(MAX_MEMBERS);
+  // Who is linked to which Google account is set on that person's own phone, so it travels on its
+  // own clock: an older copy of the family never wipes a newer link (or unlink) and its photo.
+  for (let i = 0; i < members.length; i++) {
+    const other = (win === local ? remote : local).members.find((x) => x.id === members[i].id);
+    if (other && (other.linkedAt ?? "") > (members[i].linkedAt ?? "")) {
+      const { account: _a, photo: _p, linkedAt: _l, ...rest } = members[i];
+      members[i] = { ...rest, ...(other.account ? { account: other.account, photo: other.photo } : {}), linkedAt: other.linkedAt };
+    }
+  }
+  const owners = new Map<string, string>();
+  for (let i = 0; i < members.length; i++) {
+    const a = members[i].account;
+    if (!a) continue;
+    const prev = owners.get(a);
+    const keepThis = !prev || (members[i].linkedAt ?? "") > (members.find((x) => x.id === prev)?.linkedAt ?? "");
+    if (prev && keepThis) {
+      const j = members.findIndex((x) => x.id === prev);
+      const { account: _a, photo: _p, ...rest } = members[j];
+      members[j] = rest;
+    }
+    if (keepThis) owners.set(a, members[i].id);
+    else {
+      const { account: _a, photo: _p, ...rest } = members[i];
+      members[i] = rest;
+    }
+  }
   const keep = new Set(members.map((m) => m.id));
 
   const logs: Record<string, DayLog> = {};

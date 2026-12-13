@@ -1153,4 +1153,6 @@ export const BN: Record<string, string> = {
   "Obese for this age. Talk to your paediatrician; small family changes help most.": "এই বয়সের জন্য স্থূলতা। চিকিৎসকের সঙ্গে কথা বলুন; পরিবারের ছোট বদলই সবচেয়ে কাজে দেয়।",
   "Overweight for this age. More outdoor play, fewer sugary drinks and fried snacks.": "এই বয়সের জন্য ওজন বেশি। বাইরে বেশি খেলা, কম মিষ্টি পানীয় আর ভাজাভুজি।",
   "BMI is in the healthy range for this age.": "BMI এই বয়সের জন্য স্বাভাবিক সীমায়।",
+  "Tap your profile so your Google photo shows on it for the whole family.": "আপনার প্রোফাইলে ট্যাপ করুন, যাতে পুরো পরিবার সেখানে আপনার Google ছবি দেখতে পায়।",
+  "Not now": "এখন নয়",
 };

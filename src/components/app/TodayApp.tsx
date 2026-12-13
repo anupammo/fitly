@@ -19,6 +19,7 @@ import MemberForm from "./MemberForm";
 import LangToggle from "./LangToggle";
 import EngageCards from "./EngageCards";
 import { ShareButton } from "./ShareSheet";
+import WhoAmICard from "./WhoAmICard";
 
 function greeting(h: number) {
   if (h < 5) return "Good night";
@@ -169,6 +170,7 @@ export default function TodayApp() {
       </div>
 
       <CoachBubble mood={coach.mood} text={tr(coach.text)} />
+      <WhoAmICard />
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">

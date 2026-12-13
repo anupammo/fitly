@@ -12,6 +12,7 @@ import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
 import Icon3D from "@/components/Icon3D";
 import SetupMeter from "./SetupMeter";
+import WhoAmICard from "./WhoAmICard";
 
 function greeting(h: number) {
   if (h < 5) return "Good night";
@@ -139,6 +140,7 @@ export function FamilyToday() {
         </Link>
       </div>
 
+      <WhoAmICard />
       <SetupMeter compact />
 
       {steps.length > 0 && (
