@@ -888,3 +888,26 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .ch-invite { margin: 16px 0; }
 .ch-more { font-weight: 600; font-size: 0.9rem; }
 .ch-stop { margin-top: 12px; color: var(--muted); }
+.growth { display: grid; gap: 14px; }
+.growth-name { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; margin: 0 0 10px; flex-wrap: wrap; }
+.growth-child { display: grid; gap: 12px; }
+.growth-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.growth-tabs button { border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.growth-tabs button[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink, #fff); }
+.growth-chart { width: 100%; height: auto; display: block; }
+.gc-band { fill: var(--brand-soft); opacity: 0.7; }
+.gc-line { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; opacity: 0.7; }
+.gc-mid { fill: none; stroke: var(--brand); stroke-width: 1.4; opacity: 0.8; }
+.gc-label, .gc-axis { font-size: 9px; fill: var(--muted); font-family: inherit; }
+.gc-child { fill: none; stroke: #e11d48; stroke-width: 2; }
+.gc-dot { fill: #e11d48; stroke: var(--surface); stroke-width: 1.5; }
+.growth-note { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; border-left: 4px solid var(--brand); background: var(--brand-soft); }
+.growth-note.watch { border-color: #d97706; background: rgb(217 119 6 / 0.1); }
+.growth-note.doctor { border-color: #e11d48; background: rgb(225 29 72 / 0.08); }
+.growth-form { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 6px; }
+.growth-form input { min-width: 0; }
+@media (max-width: 420px) { .growth-form { grid-template-columns: 1fr 1fr; } }
+.growth-birth { display: grid; gap: 8px; }
+.growth-log ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+.growth-log li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; }
+.growth .who button { display: inline-flex; align-items: center; gap: 6px; }

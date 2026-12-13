@@ -197,6 +197,11 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
               <Icon3D name="flame" size={18} /> {tr("{n}-day streak", { n: st.streak })}
             </span>
           </p>
+          {t.age < 19 && (
+            <Link href="/growth" className="btn btn-ghost btn-sm">
+              <Icon3D name="ruler" size={18} /> {tr("Growth chart")}
+            </Link>
+          )}
         </div>
         <button className="btn ghost small-btn" onClick={onEdit}>
           {tr("Edit")}

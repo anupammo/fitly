@@ -3,6 +3,7 @@
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
+import { mergeGrowth, type GrowthEntry } from "./growth";
 import { CHALLENGE_XP, mergeChallenges, wonChallenges, type Challenge } from "./challenges";
 
 // ---------- Types ----------
@@ -90,6 +91,8 @@ export type Member = {
   account?: string;
   /** That account's Google profile picture, shown instead of the drawn avatar. */
   photo?: string;
+  /** Full date of birth (YYYY-MM-DD), asked for children so growth percentiles are accurate. */
+  birthDate?: string;
 };
 
 /** Only Google's own picture links are kept, since the family copy is shared between phones. */
@@ -176,6 +179,8 @@ export type FamilyState = {
   shopping?: ShopItem[];
   /** Family challenges, current and past (see lib/challenges.ts). */
   challenges?: Challenge[];
+  /** Children's height and weight measurements by member (see lib/growth.ts). */
+  growth?: Record<string, GrowthEntry[]>;
 };
 
 /** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
@@ -1160,6 +1165,7 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     setup: union(win.setup, lose.setup),
     shopping: mergeShopping(win.shopping, lose.shopping),
     challenges: mergeChallenges(win.challenges, lose.challenges),
+    growth: mergeGrowth(win.growth, lose.growth, keep),
   };
 }
 
