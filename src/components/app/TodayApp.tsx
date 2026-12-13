@@ -53,10 +53,32 @@ export default function TodayApp() {
   const [sheet, setSheet] = useState<string | null>(null);
   const handledAdd = useRef(false);
 
+  useEffect(() => {
+    const open = (e: Event) => {
+      const want = (e as CustomEvent<string>).detail;
+      const st = getFamily();
+      const me = st.members.find((x) => x.id === st.activeId) ?? st.members[0];
+      if (!me) return;
+      const ids = dayProgress(me, st.logs[localIso()], localIso()).tasks.map((x) => x.id);
+      const id = ids.includes(want) ? want : want === "steps" ? ids.find((x) => ["play", "workout", "stretch"].includes(x)) : undefined;
+      if (id) setSheet(id);
+    };
+    window.addEventListener("fitly:open-task", open);
+    return () => window.removeEventListener("fitly:open-task", open);
+  }, []);
+
   // Home-screen shortcut "Water +1": /today?add=water adds a glass for the selected member.
   useEffect(() => {
     if (!hydrated || handledAdd.current) return;
     const url = new URL(window.location.href);
+    const want = url.searchParams.get("task");
+    if (want) {
+      handledAdd.current = true;
+      window.history.replaceState(null, "", "/today");
+      // Warnings and follow-up notifications open the task they are about.
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("fitly:open-task", { detail: want })), 0);
+      return;
+    }
     if (url.searchParams.get("add") !== "water") return;
     handledAdd.current = true;
     window.history.replaceState(null, "", "/today");

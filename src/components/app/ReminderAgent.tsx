@@ -9,12 +9,20 @@ import { t, useLang } from "@/lib/i18n";
 import { dailyTip } from "@/lib/tip";
 import { buildSnap, pickNudge, saveSnap } from "@/lib/nudges";
 import { notifyBase } from "@/lib/brand";
+import { getAlertPrefs, PATTERNS, subscribeAlertPrefs } from "@/lib/alerts";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
 
 export async function notify(title: string, body: string, url = "/today", tag?: string) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
-  const options: NotificationOptions & { renotify?: boolean } = { ...notifyBase(), body, tag, data: { url } };
+  const p = getAlertPrefs();
+  const warn = tag?.startsWith("w-") ?? false;
+  const options: NotificationOptions & { renotify?: boolean; vibrate?: number[]; requireInteraction?: boolean } = {
+    ...notifyBase(), body, tag, data: { url },
+    ...(p.vibrate ? { vibrate: PATTERNS[p.pattern].ms } : {}),
+    silent: !p.sound,
+    ...(warn ? { renotify: true, requireInteraction: p.level === "strict" } : {}),
+  };
   try {
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
     if (reg) {
@@ -37,6 +45,14 @@ export default function ReminderAgent() {
     const t = window.setTimeout(() => void syncPush(getFamily()).catch(() => {}), 2000);
     return () => clearTimeout(t);
   }, [pushKey]);
+  useEffect(
+    () =>
+      subscribeAlertPrefs(() => {
+        void syncPush(getFamily()).catch(() => {});
+        void saveSnap(buildSnap(getFamily(), (x) => t(x)));
+      }),
+    [],
+  );
 
   // Today's numbers for the service worker, so a reminder that arrives while Fitly is closed
   // can say "3 of 8 glasses" or "your 5-day streak ends at midnight".

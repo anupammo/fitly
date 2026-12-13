@@ -13,6 +13,8 @@ import { checkCode, forgetSettings, getSettings, saveSettings, sendCode } from "
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import SetupMeter from "./SetupMeter";
+import { useAlertPrefs } from "./AlertWatcher";
+import { ALERT_LEVELS, buzz, PATTERNS, playTone, ring, setAlertPrefs, TONES, type AlertLevel, type Pattern, type Tone } from "@/lib/alerts";
 import RegionCard from "./RegionCard";
 import LocationForm from "./LocationForm";
 import Icon3D from "@/components/Icon3D";
@@ -55,6 +57,69 @@ function Section({ id, icon, title, intro, children }: { id: string; icon: IconN
       {intro && <p className="muted small">{intro}</p>}
       {children}
     </section>
+  );
+}
+
+// ---------- Alerts ----------
+function AlertSettings() {
+  const p = useAlertPrefs();
+  const test = () => {
+    ring(p);
+    if (!p.sound && !p.vibrate) fx({ kind: "toast", text: tr("Sound and vibration are both off.") });
+  };
+  return (
+    <div className="alert-settings-form">
+      <div className="radio-cards">
+        {(Object.keys(ALERT_LEVELS) as AlertLevel[]).map((k) => (
+          <label key={k} className={p.level === k ? "is-on" : undefined}>
+            <input type="radio" name="alert-level" checked={p.level === k} onChange={() => setAlertPrefs({ level: k })} />
+            <b>{tr(ALERT_LEVELS[k].label)}</b>
+            <span className="muted small">{tr(ALERT_LEVELS[k].detail)}</span>
+          </label>
+        ))}
+      </div>
+      <label className="toggle-row">
+        <input type="checkbox" checked={p.sound} onChange={(e) => setAlertPrefs({ sound: e.target.checked })} />
+        <span>{tr("Play a sound")}</span>
+      </label>
+      {p.sound && (
+        <div className="chips">
+          {(Object.keys(TONES) as Tone[]).map((k) => (
+            <button key={k} type="button" aria-pressed={p.tone === k} onClick={() => { setAlertPrefs({ tone: k }); playTone(k); }}>
+              {tr(TONES[k])}
+            </button>
+          ))}
+        </div>
+      )}
+      <label className="toggle-row">
+        <input type="checkbox" checked={p.vibrate} onChange={(e) => setAlertPrefs({ vibrate: e.target.checked })} />
+        <span>{tr("Vibrate")}</span>
+      </label>
+      {p.vibrate && (
+        <div className="chips">
+          {(Object.keys(PATTERNS) as Pattern[]).map((k) => (
+            <button key={k} type="button" aria-pressed={p.pattern === k} onClick={() => { setAlertPrefs({ pattern: k }); buzz(k); }}>
+              {tr(PATTERNS[k].label)}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="quiet-row">
+        <span>{tr("Quiet hours")}</span>
+        <input type="time" value={p.quietFrom} onChange={(e) => setAlertPrefs({ quietFrom: e.target.value })} aria-label={tr("Quiet from")} />
+        <span>{tr("to")}</span>
+        <input type="time" value={p.quietTo} onChange={(e) => setAlertPrefs({ quietTo: e.target.value })} aria-label={tr("Quiet until")} />
+      </div>
+      <div className="row-gap">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={test}>
+          {tr("Test the alert")}
+        </button>
+        <Link href="/reminders" className="btn btn-ghost btn-sm">
+          {tr("Reminder times")}
+        </Link>
+      </div>
+      <p className="muted small">{tr("Saved on this phone. Notifications when Fitly is closed use your phone's notification sound; the tone plays when Fitly is open.")}</p>
+    </div>
   );
 }
 
@@ -516,6 +581,10 @@ export default function SettingsApp() {
 
       <Section id="social" icon="share" title={tr("Social profiles")} intro={tr("Link your social media so your profile is complete.")}>
         {signedIn && view ? <SocialLinks key={JSON.stringify(view.socials)} view={view} setView={setView} /> : <p className="muted small">{tr("Sign in with Google to add your social profiles.")}</p>}
+      </Section>
+
+      <Section id="alerts" icon="bell" title={tr("Alerts and warnings")} intro={tr("How firmly Fitly warns you when you fall behind on water, food, movement or medicines.")}>
+        <AlertSettings />
       </Section>
 
       <Section id="privacy" icon="lock" title={tr("Notifications and privacy")}>

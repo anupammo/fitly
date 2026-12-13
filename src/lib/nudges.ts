@@ -6,6 +6,7 @@ import {
   dailyTasks, familyDay, familyStats, localIso, mainMember, nextBadge, SPORTS, type FamilyState,
 } from "./family";
 import { regionTips } from "./regions";
+import { getAlertPrefs, PATTERNS } from "./alerts";
 
 export type Snap = {
   date: string;
@@ -19,6 +20,13 @@ export type Snap = {
   sport: string;
   badge: string;
   badgeDetail: string;
+  /** Fruit and vegetable servings so far and the goal. */
+  fv?: number;
+  fvGoal?: number;
+  /** Medicines ticked today (undefined when this person has none to take). */
+  meds?: boolean;
+  /** This phone's alert settings, for the follow-up notifications. */
+  alert?: { level: string; sound: boolean; vibrate: number[] | null };
   /** Message templates in the app's language, several per key so days don't repeat. */
   t: Record<string, string[]>;
 };
@@ -49,6 +57,12 @@ export const NUDGE_TEXT: Record<string, string[]> = {
   move: ["Did you move today? 20 minutes of walking counts. Log it 🏃", "Workout time 💪 Even 15 minutes helps. Log it when done"],
   "move.sport": ["{sport} today? Log your game or workout 💪", "Time for {sport}? Log it to keep your streak 🔥"],
   "move.done": ["Workout logged 💪 Proud of you! Stretch for 5 minutes tonight"],
+  "warn.water": ["⚠️ You're behind on water: {c} of {g} glasses. Drink one now 💧", "⚠️ {left} glasses of water still to go, {name}. Have one now 💧"],
+  "warn.fruit": ["⚠️ Only {fv} of {fg} fruit and vegetable servings today. Add a salad or a fruit 🥗"],
+  "warn.move": ["⚠️ No movement logged today, {name}. A 20-minute walk now still counts 🏃"],
+  "warn.meds": ["⚠️ Medicines not ticked yet. Take them exactly as prescribed 💊"],
+  "warn.bed": ["🌙 Bedtime in 30 minutes. Screens off, lights low"],
+  "warn.ok": ["✅ On track: {done} of {total} tasks done today. Keep going!"],
   "act.water": ["+1 glass 💧"],
   "act.done": ["Log it ✅"],
 };
@@ -70,6 +84,7 @@ export function pickNudge(id: string, snap: Snap | null, now: Date): string | nu
   const vars: Record<string, string | number> = {
     name: snap.name, streak: snap.streak, c: water, g: snap.waterGoal, left: Math.max(0, snap.waterGoal - water),
     done, total: snap.total, sport: snap.sport, badge: snap.badge, detail: snap.badgeDetail,
+    fv: fresh ? snap.fv ?? 0 : 0, fg: snap.fvGoal ?? 5,
   };
   const dayNo = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
   const pick = (key: string): string | null => {
@@ -95,6 +110,19 @@ export function pickNudge(id: string, snap: Snap | null, now: Date): string | nu
       return pick(snap.streak > 0 ? "evening.risk" : "evening.start");
     case "q-move":
       return pick(moved ? "move.done" : snap.sport ? "move.sport" : "move");
+    // Follow-ups at firm and strict alert levels: a warning when behind, a quiet "on track" otherwise.
+    case "w-water":
+    case "w-water2":
+    case "w-water3":
+      return pick(water >= Math.max(1, expected - 1) || water >= snap.waterGoal ? "warn.ok" : "warn.water");
+    case "w-fruit":
+      return pick((vars.fv as number) >= 4 ? "warn.ok" : "warn.fruit");
+    case "w-move":
+      return pick(moved ? "warn.ok" : "warn.move");
+    case "w-meds":
+      return pick(snap.meds === undefined || (fresh && snap.meds) ? "warn.ok" : "warn.meds");
+    case "w-bed":
+      return pick("warn.bed");
   }
   return null;
 }
@@ -129,10 +157,17 @@ export function buildSnap(s: FamilyState, tr: (en: string) => string, now = new 
     waterGoal: water?.target ?? 8,
     done: day.done,
     total: day.total,
-    moved: (habit?.minutes ?? 0) > 0 || !!values.workout || !!values.play,
+    moved: (habit?.minutes ?? 0) > 0 || !!values.workout || !!values.play || !!values.steps || !!values.stretch,
     sport: sport ? tr(SPORTS[sport]) : "",
     badge: nb ? tr(nb.title) : "",
     badgeDetail: nb ? tr(nb.detail) : "",
+    fv: values.fruitveg ?? 0,
+    fvGoal: dailyTasks(m, today).find((x) => x.id === "fruitveg")?.target ?? 5,
+    meds: dailyTasks(m, today).some((x) => x.id === "meds") ? Boolean(values.meds) : undefined,
+    alert: (() => {
+      const p = getAlertPrefs();
+      return { level: p.level, sound: p.sound, vibrate: p.vibrate ? PATTERNS[p.pattern].ms : null };
+    })(),
     t,
   };
 }

@@ -4,6 +4,8 @@ import type { FamilyState } from "./family";
 import { t } from "./i18n";
 import { dailyTip } from "./tip";
 import { SMART } from "./nudges";
+import { followUps, getAlertPrefs } from "./alerts";
+import { mainMember } from "./family";
 
 const FLAG = "fitly:push";
 const HASH = "fitly:push-hash";
@@ -52,7 +54,7 @@ function payload(sub: PushSubscription, s: FamilyState) {
       ...r,
       id: r.auto === false && SMART.has(r.id) ? `${r.id}-own` : r.id,
       label: r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label),
-    })),
+    })).concat(followUps(getAlertPrefs(), mainMember(s)).map((r) => ({ ...r, label: t(r.label) }))),
     members: s.members.map((m) => ({ id: m.id, name: m.name })),
   });
 }

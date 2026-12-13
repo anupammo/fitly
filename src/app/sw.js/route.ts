@@ -137,6 +137,11 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
           body = pick(tag, snap, new Date()) ?? body;
         } catch {}
         // Always the Fitly logo: large icon in the notification, white mark in the status bar.
+        // Follow-ups ("w-" tags) at firm and strict levels: a warning buzzes and, on strict, stays on
+        // screen; when the task is already on track the note arrives silently.
+        const alert = snap?.alert ?? null;
+        const warn = tag.startsWith("w-");
+        const ok = warn && body.startsWith("✅");
         await sw.registration.showNotification(data.title || `${brand.name} reminder`, {
           body,
           icon: brand.icon,
@@ -144,6 +149,9 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
           tag: data.tag,
           data: { url: data.url ?? "/today" },
           actions: actions(tag, snap),
+          ...(alert?.vibrate && !ok ? { vibrate: alert.vibrate } : {}),
+          silent: ok || alert?.sound === false,
+          ...(warn && !ok ? { renotify: true, requireInteraction: alert?.level === "strict" } : {}),
         } as NotificationOptions);
       })(),
     );

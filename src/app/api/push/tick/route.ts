@@ -33,7 +33,7 @@ export async function POST(req: Request) {
           await wp.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             JSON.stringify({ title: e.title, body: e.body, url: e.url, tag: e.id }),
-            { TTL: 30 * 60, urgency: "normal", topic: e.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || undefined },
+            { TTL: 30 * 60, urgency: e.id.startsWith("w-") ? "high" : "normal", topic: e.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || undefined },
           );
           sent++;
         } catch (err) {
