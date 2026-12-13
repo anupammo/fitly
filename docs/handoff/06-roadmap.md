@@ -16,6 +16,10 @@ Phases, blueprints and system design for each item are in **13**. Tick items her
 - [ ] AI gateway `lib/ai.ts` with caps and cost log (13 §4) — S
 - [ ] Analytics events for every metric in 13 §2 (also #2 below) — S
 
+- [x] Checklist cards open details: food, drink and activity choices with vitamins and minerals, personal recommendations (01) — M ✅ Dec 2026
+- [x] Firm alerts with tone, vibration, follow-up notifications and per-phone settings (01) — M ✅ Dec 2026
+- [ ] Launch checklist blockers cleared (14) — M
+
 **P2 · Weeks 6–14 · Family moat**
 - [ ] Caregiver mode with alerts across cities (13 §3.6) — L
 - [x] Family challenges inside one family (13 §3.7; was #9) — M ✅ Dec 2026

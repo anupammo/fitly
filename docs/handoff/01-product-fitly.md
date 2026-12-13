@@ -158,6 +158,18 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - ✅ **Story card (9:16)** next to the 4:5 post card in the share sheet.
 - ✅ **Family shopping list**, **family challenges** (6 templates, 100 XP and "Team spirit" badge, `challenge` share kind with its own preview) and **child growth** (WHO 2006/2007 LMS, restricted method for weight beyond ±3 SD; `birthDate` asked for children).
 
+### Checklist details, nutrition and alerts (Dec 2026)
+- ✅ **Every checklist card opens a sheet** (`components/app/TaskSheet.tsx`): why the task matters and tips, plus
+  - **Fruit and vegetables / protein:** recommended choices for this person, then all choices (salad vegetables such as cucumber, onion, tomato, carrot, beetroot, radish; local sabzis such as palak, lauki, karela, sarson saag, shukto, aloo posto; 20 fruits). Each pick adds a serving and is remembered. Tap a choice for fibre, carbs, fat, vitamin C, vitamin A, iron, calcium, potassium and folate with % of the day's need. A bar chart shows the day's vitamins and minerals and suggests foods for the lowest one.
+  - **Water:** +1 glass, and other drinks that count (coconut water, nimbu pani, chaas, tea and coffee with a "2–3 cups" caution). Sugary drinks do not count.
+  - **No sugar:** what to avoid with calories and carbs, and better swaps.
+  - **Walk, play, workout, stretch, balance:** an activity log (20 sports and games, minutes, kcal from METs for their weight, estimated steps). Logged activity ticks the tasks it earns (30 minutes of any sport counts as the walk; 60 minutes of play for children). After 20+ minutes it recommends extra water and refuel foods.
+- ✅ **Recommendations** (`lib/diary.ts` `choicesFor`) rank foods by fibre and vitamins and minerals, then adjust for the person: diabetes or PCOS (sweet fruit marked "small portion", low-GI fruit first), BP (potassium), pregnancy (folate, iron), women (iron), children, teens and seniors (calcium), weight loss (low calorie), and sport (refuel foods, more protein). Daily needs follow ICMR-NIN 2020 by age, sex and pregnancy.
+- ✅ **Food data** (`data/foods.ts`, `data/micros.ts`): about 120 items with Bengali names and approximate micronutrients per serving. Search and voice log understand Bengali names.
+- ✅ **Firm alerts** (`lib/alerts.ts`, `components/app/AlertWatcher.tsx`): while the app is open it checks every minute whether the person on this phone is behind (water for the time of day, fruit and vegetables by 2 pm and 8 pm, protein by 3 pm, movement by 6:30 pm, medicines by 11 am, blood sugar by 7 pm, bedtime in 30 minutes). A warning banner rings a tone (Web Audio: chime, temple bell, beep, alarm) and vibrates (4 patterns); a second missed day raises the severity. "Do it now" opens the task's sheet; "Snooze 30 min". On Strict, serious warnings cover the screen until acted on. When the app is closed, Firm and Strict add follow-up notifications (`w-*` reminders) whose text is chosen on the phone from live numbers: a warning that vibrates (and stays on screen on Strict) when behind, a silent "on track" note otherwise. Settings → Alerts and warnings: level (Gentle, Firm, Strict), sound and tone, vibration and pattern, quiet hours (default 22:30–07:00), test button. Saved per phone.
+- ✅ **Cards link to details:** the rings legend opens the water and move sheets, the level bar opens Rewards, family board rows open each member's plan, unearned badges say where to earn them, weekly report cards open the plan.
+- ✅ **Google photos for joiners:** a person who joins a family is linked to the profile with their first name automatically, or asked "Which profile is you?" on Today and home. Links carry their own time (`linkedAt`), so an older copy of the family never wipes a newer link during sync.
+
 ### Units
 - ✅ Water is tapped in glasses and shown with millilitres or litres everywhere (`lib/water.ts`, 250 ml glass): checklist, rings legend, member targets, check-in, weekly report, tracker, toasts.
 
@@ -199,7 +211,10 @@ FamilyState {
   shopping?: ShopItem[]              // id, name, qty?, cat, done, at, gone? (newest edit wins; tombstones 30 days)
   challenges?: Challenge[]           // id, kind, start, days, at, stopped? (newest edit wins)
   growth?: { [memberId]: { date, cm?, kg? }[] }   // children's measurements (by date)
-  // members[i].account? / photo? — linked Google account and picture; birthDate? for children
+  diary?: { [date]: { [memberId]: { food?: { id, slug, task, at, gone? }[], moves?: { id, sport, minutes, at, gone? }[] } } }
+                                     // picks behind the ticks; union by id, newer entry wins; kept 45 days
+  // members[i].account? / photo? / linkedAt? — linked Google account, picture, and when the link last changed (newest wins)
+  // members[i].birthDate? for children
   removed: string[]                  // deleted member ids (so a merge doesn't bring them back)
   savedAt: string                    // last local save
   checkins: true
@@ -212,6 +227,10 @@ FamilyState {
 - **Weights:** combined by date.
 - **Habits:** the later answer wins.
 - **Settings:** taken from the newer copy.
+- **Account links and photos:** the side with the later `linkedAt` wins, so a link made on one phone survives a newer save from another.
+- **Diary:** entries are unioned by id; a removal is a newer copy of the entry with `gone`.
+
+On this phone only (not synced): alert settings in `fitly:alerts:v1` (level, sound, tone, vibrate, pattern, quietFrom, quietTo) and the warnings already shown today.
 
 ### In Postgres (Neon)
 

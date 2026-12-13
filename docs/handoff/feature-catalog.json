@@ -775,6 +775,51 @@
       "neutral": true,
       "module": "src/lib/family.ts",
       "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "task-details",
+      "area": "engagement",
+      "name": "Checklist card details: choices, why it matters, nutrition per pick",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/TaskSheet.tsx",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "food-recommendations",
+      "area": "health",
+      "name": "Personal food and drink recommendations with vitamins and minerals (ICMR-NIN daily needs)",
+      "status": "done",
+      "neutral": false,
+      "module": "src/lib/diary.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "activity-log",
+      "area": "health",
+      "name": "Sports, games and workout log with MET calories, step estimate and task credit",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/diary.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "firm-alerts",
+      "area": "engagement",
+      "name": "Firm alerts: overdue-task warnings with tone, vibration, escalation, follow-up push and quiet hours",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/alerts.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "launch-checklist",
+      "area": "process",
+      "name": "Launch checklist and launch-day run-sheet",
+      "status": "done",
+      "neutral": true,
+      "module": "docs/handoff/14-launch-checklist.md",
+      "spec": "docs/handoff/14-launch-checklist.md"
     }
   ]
 }
