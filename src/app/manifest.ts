@@ -26,6 +26,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Share a profile from Instagram, Facebook, X, YouTube or LinkedIn straight into Settings.
+    share_target: { action: "/settings", method: "GET", params: { title: "title", text: "text", url: "url" } },
     shortcuts: [
       { name: "Today's checklist", short_name: "Today", url: "/today?source=shortcut", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Add a glass of water", short_name: "Water +1", url: "/today?add=water&source=shortcut", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },

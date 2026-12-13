@@ -39,6 +39,17 @@ export function cleanHandle(network: SocialNetwork, input: string): string | nul
   return /^[\w.\-]{1,60}$/.test(v) ? v : null;
 }
 
+/** Which network a pasted or shared profile link belongs to, and its handle. */
+export function detectSocial(text: string): { network: SocialNetwork; handle: string } | null {
+  const url = text.match(/https?:\/\/\S+|(?:www\.|m\.)?(?:instagram|facebook|fb|x|twitter|youtube|linkedin)\.com\/\S+/i)?.[0];
+  if (!url) return null;
+  for (const network of Object.keys(SOCIALS) as SocialNetwork[]) {
+    const handle = cleanHandle(network, url.replace(/[).,]+$/, ""));
+    if (handle && !["share", "p", "reel", "watch", "status", "posts", "stories"].includes(handle.toLowerCase())) return { network, handle };
+  }
+  return null;
+}
+
 export type CountryCode = { code: string; name: string; digits: [number, number] };
 export const DIAL_CODES: CountryCode[] = [
   { code: "+91", name: "India", digits: [10, 10] },

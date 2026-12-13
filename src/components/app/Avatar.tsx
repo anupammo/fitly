@@ -3,6 +3,7 @@
 import type { Member } from "@/lib/family";
 import { safePhoto, stageOf } from "@/lib/family";
 import { useState } from "react";
+import { personFor, usePeople } from "@/lib/people";
 
 export const AVATAR_COLORS: [string, string][] = [
   ["#7ee8b8", "#0f9d6b"],
@@ -28,11 +29,15 @@ export function lookOf(m: Pick<Member, "sex" | "birthYear">, year: number): Look
 /** Google serves its profile pictures at any size: ask for one sharp enough for this screen. */
 const sized = (url: string, px: number) => (/=s\d+(-c)?$/.test(url) ? url.replace(/=s\d+(-c)?$/, `=s${px}-c`) : url);
 
-type AvatarMember = Pick<Member, "sex" | "birthYear" | "avatar" | "id"> & { photo?: string };
+type AvatarMember = Pick<Member, "sex" | "birthYear" | "avatar" | "id"> & { photo?: string; account?: string };
 
 /** The person's Google photo when their profile is linked to their account, otherwise the drawn avatar. */
 export default function Avatar({ member, size = 48, year }: { member: AvatarMember; size?: number; year: number }) {
-  const photo = safePhoto(member.photo);
+  // The linked person's current Google picture when we know it, else the one saved with the profile.
+  // A profile with no linked account always shows the drawn avatar, never someone else's photo.
+  const people = usePeople();
+  const live = personFor(people, member.account)?.image;
+  const photo = member.account ? safePhoto(live) ?? safePhoto(member.photo) : undefined;
   const [broken, setBroken] = useState<string | null>(null);
   if (photo && broken !== photo)
     return (

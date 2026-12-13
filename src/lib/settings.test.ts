@@ -115,3 +115,14 @@ describe("photo links survive sync", () => {
     expect(nameMatch([...ms, { name: "priya k" }], "Priya")).toBeUndefined();
   });
 });
+
+describe("social links from share or paste", () => {
+  it("finds the network and handle in shared text", async () => {
+    const { detectSocial } = await import("./settings");
+    expect(detectSocial("Check out my profile https://www.instagram.com/priya.s?igsh=abc")).toEqual({ network: "instagram", handle: "priya.s" });
+    expect(detectSocial("https://x.com/anupam_m")).toEqual({ network: "x", handle: "anupam_m" });
+    expect(detectSocial("https://www.linkedin.com/in/anupam-m-123/")).toEqual({ network: "linkedin", handle: "anupam-m-123" });
+    expect(detectSocial("https://www.instagram.com/p/xyz/")).toBeNull();
+    expect(detectSocial("hello")).toBeNull();
+  });
+});

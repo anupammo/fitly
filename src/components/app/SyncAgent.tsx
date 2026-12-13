@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { useFamily } from "@/lib/useFamily";
 import { hasLocalChanges, startSync, syncNow, useSync } from "@/lib/sync";
+import { clearPeople, loadPeople } from "@/lib/people";
 
 export default function SyncAgent() {
   const family = useFamily();
@@ -24,6 +25,13 @@ export default function SyncAgent() {
       window.removeEventListener("online", wake);
     };
   }, []);
+
+  // Who shares this family, for avatars and for linking profiles to the right Google account.
+  const uid = user?.id;
+  useEffect(() => {
+    if (uid) void loadPeople(true);
+    else clearPeople();
+  }, [uid]);
 
   useEffect(() => {
     if (!user || !hasLocalChanges(family)) return;

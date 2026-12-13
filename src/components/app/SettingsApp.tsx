@@ -8,11 +8,12 @@ import { fx, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import { localIso, mainMember, type Member, type Region } from "@/lib/family";
 import { regionLabel } from "@/lib/regions";
 import { setMyProfile, useSync } from "@/lib/sync";
-import { DIAL_CODES, maskPhone, SOCIALS, type SettingsView, type SocialNetwork } from "@/lib/settings";
+import { detectSocial, DIAL_CODES, maskPhone, SOCIALS, type SettingsView, type SocialNetwork } from "@/lib/settings";
 import { checkCode, forgetSettings, getSettings, saveSettings, sendCode } from "@/lib/userSettings";
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import SetupMeter from "./SetupMeter";
+import BackupCard from "./BackupCard";
 import { useAlertPrefs } from "./AlertWatcher";
 import { ALERT_LEVELS, buzz, PATTERNS, playTone, ring, setAlertPrefs, TONES, type AlertLevel, type Pattern, type Tone } from "@/lib/alerts";
 import RegionCard from "./RegionCard";
@@ -366,12 +367,55 @@ function WhatsAppCheck({ available, onDone }: { available: boolean; onDone: () =
 }
 
 // ---------- Social profiles ----------
+/** Pages that open the person's own profile (signed in), where Share → Copy link lives. */
+const OPEN_PROFILE: Record<SocialNetwork, string> = {
+  instagram: "https://www.instagram.com/accounts/edit/",
+  facebook: "https://www.facebook.com/me",
+  x: "https://x.com/home",
+  youtube: "https://www.youtube.com/profile",
+  linkedin: "https://www.linkedin.com/in/me/",
+};
 function SocialLinks({ view, setView }: { view: SettingsView; setView: (v: SettingsView) => void }) {
   const [draft, setDraft] = useState<Record<string, string>>(() => ({ ...view.socials }));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const nets = Object.keys(SOCIALS) as SocialNetwork[];
   const changed = nets.some((n) => (draft[n] ?? "") !== (view.socials[n] ?? ""));
+  const connect = async (found: { network: SocialNetwork; handle: string }) => {
+    const next = { ...draft, [found.network]: found.handle };
+    setDraft(next);
+    setBusy(true);
+    const r = await saveSettings({ socials: Object.fromEntries(nets.map((n) => [n, next[n] ?? ""])) });
+    setBusy(false);
+    if (!r.ok) return setMsg({ text: tr(r.error), bad: true });
+    setView(r.data);
+    setDraft({ ...r.data.socials });
+    setMsg({ text: tr("{net} connected: {handle}", { net: SOCIALS[found.network].label, handle: found.handle }) });
+  };
+  // A profile shared to Fitly from another app arrives as /settings?text=…&url=…
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const shared = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ");
+    if (!shared) return;
+    window.history.replaceState(null, "", "/settings#social");
+    const found = detectSocial(shared);
+    if (found) void connect(found);
+    else setMsg({ text: tr("That link isn't a profile from Instagram, Facebook, X, YouTube or LinkedIn."), bad: true });
+    document.getElementById("social")?.scrollIntoView();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const paste = async () => {
+    setMsg(null);
+    let text = "";
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      return setMsg({ text: tr("Allow Fitly to read the clipboard, or paste the link into a box below."), bad: true });
+    }
+    const found = detectSocial(text);
+    if (found) await connect(found);
+    else setMsg({ text: tr("Copy your profile link first (Profile → Share profile → Copy link), then tap Paste."), bad: true });
+  };
   return (
     <form
       className="social-form"
@@ -387,6 +431,19 @@ function SocialLinks({ view, setView }: { view: SettingsView; setView: (v: Setti
         setMsg({ text: tr("Saved.") });
       }}
     >
+      <div className="social-quick">
+        <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void paste()}>
+          {tr("Paste profile link")}
+        </button>
+        <span className="muted small">{tr("Fastest: in Instagram, Facebook, X, YouTube or LinkedIn open your profile, tap Share and choose Fitly (installed app). Or copy the link and tap Paste.")}</span>
+        <div className="social-open">
+          {nets.map((n) => (
+            <a key={n} href={OPEN_PROFILE[n]} target="_blank" rel="noopener noreferrer" className="chip-link">
+              <SocialGlyph net={n} /> {tr("Open {net}", { net: SOCIALS[n].label })}
+            </a>
+          ))}
+        </div>
+      </div>
       {nets.map((n) => (
         <label key={n} htmlFor={`soc-${n}`} className="social-row">
           <span className="small field-label">
@@ -497,7 +554,7 @@ export default function SettingsApp() {
       <SetupMeter />
 
       <nav className="settings-jump" aria-label={tr("Settings sections")}>
-        {([["profile", "Profile", "user"], ["language", "Language", "globe"], ["contact", "Contact", "phone"], ["location", "Location", "pin"], ["social", "Social", "share"], ["privacy", "Privacy", "lock"]] as [string, string, IconName][]).map(([id, label, icon]) => (
+        {([["profile", "Profile", "user"], ["language", "Language", "globe"], ["contact", "Contact", "phone"], ["location", "Location", "pin"], ["social", "Social", "share"], ["alerts", "Alerts", "bell"], ["backup", "Backup", "shield"], ["privacy", "Privacy", "lock"]] as [string, string, IconName][]).map(([id, label, icon]) => (
           <a key={id} href={`#${id}`}>
             <Icon3D name={icon} size={20} />
             {tr(label)}
@@ -587,13 +644,17 @@ export default function SettingsApp() {
         <AlertSettings />
       </Section>
 
+      <Section id="backup" icon="shield" title={tr("Backup and restore")}>
+        <BackupCard />
+      </Section>
+
       <Section id="privacy" icon="lock" title={tr("Notifications and privacy")}>
         <ul className="settings-links">
           <li><Link href="/reminders"><Icon3D name="bell" size={26} /> {tr("Reminders and notifications")}</Link></li>
           <li><Link href="/account"><Icon3D name="shield" size={26} /> {tr("Account, backup and family sharing")}</Link></li>
           <li>
             <button type="button" className="link-button" onClick={() => void download()}>
-              <Icon3D name="download" size={26} /> {tr("Download my data")}
+              <Icon3D name="download" size={26} /> {tr("Download my data (readable copy for you)")}
             </button>
           </li>
           {signedIn && view && (view.phone || Object.keys(view.socials).length > 0) && (

@@ -977,3 +977,20 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 
 .badge-go { font-size: 0.75rem; font-weight: 700; color: var(--brand); text-decoration: none; }
 .week-go { display: inline-block; margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: var(--brand); text-decoration: none; }
+.acct-link { display: grid; gap: 8px; margin: 12px 0; }
+.acct-link h3 { margin: 0; }
+.acct-row { display: flex; align-items: center; gap: 10px; }
+.acct-row > span { display: grid; flex: 1; min-width: 0; }
+.acct-row small { overflow: hidden; text-overflow: ellipsis; }
+.acct-link .who { align-items: center; }
+.acct-link .who .label { width: 100%; font-size: 0.85rem; font-weight: 600; }
+.acct-link .who button { display: inline-flex; align-items: center; gap: 6px; }
+.backup-card { display: grid; gap: 10px; }
+.backup-card .btn { display: inline-flex; align-items: center; gap: 6px; }
+.backup-pass { display: grid; gap: 8px; max-width: 360px; }
+.backup-pass input { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+.backup-msg { padding: 8px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+.social-quick { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
+.social-quick .btn { justify-self: start; }
+.social-open { display: flex; flex-wrap: wrap; gap: 6px; }
+.social-open .chip-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; padding: 6px 10px; }
