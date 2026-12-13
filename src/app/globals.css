@@ -916,3 +916,38 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .whoami-card p { margin: 0; }
 .whoami-card .who button { display: inline-flex; align-items: center; gap: 6px; }
 .whoami-card .link-button { justify-self: start; }
+/* Checklist cards open a detail sheet */
+.task-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.task-more { color: var(--brand) !important; font-weight: 700; font-size: 0.78rem !important; }
+.task.is-done .task-more { opacity: 0.7; }
+.task-sheet { gap: 14px; }
+.ts-head { display: flex; align-items: center; gap: 12px; }
+.ts-head > div { flex: 1; min-width: 0; }
+.ts-close { border: 0; background: var(--bg); color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.ts-why { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; font-size: 0.9rem; }
+.ts-why ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.ts-h { margin: 4px 0 6px; font-size: 0.95rem; }
+.ts-food, .ts-move { display: grid; gap: 8px; }
+.ts-water { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ts-picked button { display: inline-flex; gap: 6px; align-items: center; background: color-mix(in srgb, var(--brand) 12%, var(--bg)); }
+.ts-search { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+.ts-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ts-choice { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.ts-choice-main { display: grid; gap: 3px; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.ts-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.ts-tags i { font-style: normal; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); }
+.ts-caution { font-size: 0.78rem; color: #b45309; font-weight: 600; }
+.ts-add { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--brand); color: var(--brand-ink); font-size: 1.4rem; font-weight: 700; cursor: pointer; }
+.ts-nutri { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px 12px; margin: 4px 0 0; font-size: 0.8rem; }
+.ts-nutri div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dashed var(--border); padding: 2px 0; }
+.ts-nutri dt { color: var(--muted); }
+.ts-nutri dd { margin: 0; font-weight: 700; }
+.ts-avoid { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ts-avoid li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, #ef4444 8%, var(--bg)); }
+.ts-bars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ts-bars li { display: grid; grid-template-columns: 1fr 70px 40px; gap: 8px; align-items: center; font-size: 0.82rem; }
+.ts-bars li > span { min-width: 0; }
+.ts-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ts-moves li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; }
+.ts-recover { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, #2563eb 8%, var(--bg)); }
+.tiny { font-size: 0.75rem; }

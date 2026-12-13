@@ -20,6 +20,20 @@ import LangToggle from "./LangToggle";
 import EngageCards from "./EngageCards";
 import { ShareButton } from "./ShareSheet";
 import WhoAmICard from "./WhoAmICard";
+import TaskSheet from "./TaskSheet";
+
+/** What tapping a checklist card offers. */
+const TASK_MORE: Record<string, string> = {
+  water: "Drinks that count",
+  fruitveg: "Pick fruits and vegetables",
+  protein: "Pick protein foods",
+  nosugar: "Healthy swaps",
+  steps: "Log a walk or sport",
+  play: "Log games and play",
+  workout: "Log your workout",
+  stretch: "Log yoga or stretching",
+  balance: "How to do it",
+};
 
 function greeting(h: number) {
   if (h < 5) return "Good night";
@@ -36,6 +50,7 @@ export default function TodayApp() {
   const year = Number(today.slice(0, 4));
   const [adding, setAdding] = useState(false);
   const [pop, setPop] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<string | null>(null);
   const handledAdd = useRef(false);
 
   // Home-screen shortcut "Water +1": /today?add=water adds a glass for the selected member.
@@ -260,6 +275,7 @@ export default function TodayApp() {
             const done = isDone(t, v);
             return (
               <li key={t.id} className={`task${done ? " is-done" : ""}${pop === t.id ? " is-pop" : ""}`}>
+                <button type="button" className="task-open" onClick={() => setSheet(t.id)} aria-label={tr("Open {task}: choices and details", { task: tr(t.title) })}>
                 <Icon3D name={t.icon} size={44} />
                 <div className="task-text">
                   <b>{tr(t.title)}</b>
@@ -277,7 +293,9 @@ export default function TodayApp() {
                       ))}
                     </span>
                   )}
+                  <span className="task-more">{tr(TASK_MORE[t.id] ?? "Details")} ›</span>
                 </div>
+                </button>
                 {t.target > 1 ? (
                   <div className="stepper">
                     <button type="button" aria-label={tr("Remove one from {task}", { task: t.title })} onClick={() => setValue(t, v - 1)} disabled={v === 0}>
@@ -299,6 +317,9 @@ export default function TodayApp() {
             );
           })}
         </ul>
+        {sheet && p.tasks.find((t) => t.id === sheet) && (
+          <TaskSheet member={active} task={p.tasks.find((t) => t.id === sheet)!} date={today} onSet={setValue} onClose={() => setSheet(null)} />
+        )}
       </section>
 
       {tip && (

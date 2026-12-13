@@ -4,6 +4,7 @@
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
 import { mergeGrowth, type GrowthEntry } from "./growth";
+import { mergeDiary, type Diary } from "./diary";
 import { CHALLENGE_XP, mergeChallenges, wonChallenges, type Challenge } from "./challenges";
 
 // ---------- Types ----------
@@ -182,6 +183,8 @@ export type FamilyState = {
   /** Family challenges, current and past (see lib/challenges.ts). */
   challenges?: Challenge[];
   /** Children's height and weight measurements by member (see lib/growth.ts). */
+  /** What each person ate, drank and played, behind the checklist ticks (diary.ts). */
+  diary?: Diary;
   growth?: Record<string, GrowthEntry[]>;
 };
 
@@ -1194,6 +1197,7 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     shopping: mergeShopping(win.shopping, lose.shopping),
     challenges: mergeChallenges(win.challenges, lose.challenges),
     growth: mergeGrowth(win.growth, lose.growth, keep),
+    diary: mergeDiary(win.diary, lose.diary, keep),
   };
 }
 
