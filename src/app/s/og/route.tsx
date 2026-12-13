@@ -9,6 +9,7 @@ const LOOK: Record<string, { icon: IconName; accent: Accent; chip: string; label
   perfect: { icon: "medal", accent: "green", chip: "Perfect day", label: "of today's tasks done" },
   week: { icon: "gauge", accent: "blue", chip: "Weekly report", label: "of family goals hit" },
   badge: { icon: "trophy", accent: "gold", chip: "Badge earned", label: "new badge" },
+  challenge: { icon: "rocket", accent: "rose", chip: "Family challenge", label: "of the family goal" },
 };
 
 export async function GET(req: Request) {

@@ -7,7 +7,7 @@ import { locale, t } from "./i18n";
 import { SHARE_LOOK } from "./shareLook";
 import type { IconName } from "./family";
 
-export type ShareKind = "streak" | "badge" | "level" | "perfect" | "week";
+export type ShareKind = "streak" | "badge" | "level" | "perfect" | "week" | "challenge";
 export type ShareSpec = {
   kind: ShareKind;
   /** Big number on the card: streak days, level, score. */
@@ -18,6 +18,8 @@ export type ShareSpec = {
   sub: string;
   /** Badge id (for the link preview). */
   badge?: string;
+  /** Challenge kind (for the link preview). */
+  challenge?: string;
   by?: string;
   emoji: string;
   /** 3D icon on the card; defaults by kind (badges pass their own). */
@@ -29,6 +31,7 @@ export function shareLink(spec: ShareSpec, origin = window.location.origin): str
   const q = new URLSearchParams({ k: spec.kind });
   if (spec.n !== undefined) q.set("n", String(spec.n));
   if (spec.badge) q.set("b", spec.badge);
+  if (spec.challenge) q.set("c", spec.challenge);
   const by = (spec.by ?? "").split(" ")[0];
   if (by && /^[\p{L} .'-]{1,24}$/u.test(by)) q.set("by", by);
   return `${origin}/s?${q}`;
@@ -177,7 +180,7 @@ export async function shareImage(spec: ShareSpec, footer: string, format: ShareF
   y += iconSize;
   if (hasNum) {
     ctx.font = font(800, 190);
-    const numText = spec.kind === "week" ? `${spec.n}%` : String(spec.n);
+    const numText = spec.kind === "week" || spec.kind === "challenge" ? `${spec.n}%` : String(spec.n);
     const tw = ctx.measureText(numText).width;
     const ng = ctx.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0);
     ng.addColorStop(0, look.a);

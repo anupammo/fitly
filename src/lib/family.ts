@@ -3,6 +3,7 @@
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
+import { CHALLENGE_XP, mergeChallenges, wonChallenges, type Challenge } from "./challenges";
 
 // ---------- Types ----------
 
@@ -173,6 +174,8 @@ export type FamilyState = {
   setup?: string[];
   /** The family's shared shopping list (see lib/shopping.ts). */
   shopping?: ShopItem[];
+  /** Family challenges, current and past (see lib/challenges.ts). */
+  challenges?: Challenge[];
 };
 
 /** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
@@ -664,7 +667,7 @@ export function familyStats(s: FamilyState, todayIso: string) {
   const allActive = (d: string) => s.members.length > 0 && s.members.every((m) => isActiveDay(m, s.logs[d], d));
   const familyPerfect = dates.filter((d) => familyDay(s, d).allPerfect).length;
   const memberXps = s.members.map((m) => memberXp(s, m, todayIso));
-  const xp = memberXps.reduce((a, b) => a + b, 0) + (s.members.length > 1 ? familyPerfect * FAMILY_DAY_BONUS : 0) + SETUP_STEP_XP * (s.setup?.length ?? 0);
+  const xp = memberXps.reduce((a, b) => a + b, 0) + (s.members.length > 1 ? familyPerfect * FAMILY_DAY_BONUS : 0) + SETUP_STEP_XP * (s.setup?.length ?? 0) + CHALLENGE_XP * wonChallenges(s, todayIso).length;
   const streak = currentStreak(allActive, todayIso);
   return { xp, familyPerfect, streak, best: Math.max(streak, bestStreak(allActive, dates)), memberXps };
 }
@@ -703,6 +706,7 @@ export function badges(s: FamilyState, todayIso: string): Badge[] {
     ["century", "Century", "100 tasks done", "target", sum((x) => x.tasksDone), 100],
     ["kg-1", "Lighter", "Lose your first kilogram", "scale", lostAny, 1],
     ["level-5", "Fit Warrior", "Reach level 5", "dumbbell", level, 5],
+    ["challenge", "Team spirit", "Win a family challenge", "rocket", wonChallenges(s, todayIso).length, 1],
     ["all-set", "All set", "Finish setting up your family", "gear", s.setup?.length ?? 0, SETUP_STEPS],
     ["share", "Inspiration", "Share an achievement with friends", "sparkle", s.shares ?? 0, 1],
   ];
@@ -1155,6 +1159,7 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     shares: Math.max(win.shares ?? 0, lose.shares ?? 0) || undefined,
     setup: union(win.setup, lose.setup),
     shopping: mergeShopping(win.shopping, lose.shopping),
+    challenges: mergeChallenges(win.challenges, lose.challenges),
   };
 }
 

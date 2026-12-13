@@ -866,3 +866,25 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .shop-ideas li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .shop-ideas li > span { display: grid; min-width: 0; }
 .shop-ideas > .btn { margin-top: 10px; }
+.challenges { display: grid; gap: 16px; }
+.ch-board { display: grid; gap: 10px; }
+.ch-head { display: flex; align-items: center; gap: 12px; }
+.ch-head > span { display: grid; min-width: 0; }
+.ch-bar { position: relative; height: 12px; border-radius: 999px; background: var(--border); overflow: visible; }
+.ch-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #fb7185, #e11d48); transition: width 0.6s var(--ease-spring, ease); }
+.ch-bar i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); opacity: 0.5; border-radius: 2px; }
+.ch-won { color: var(--brand); }
+.ch-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ch-members li { display: flex; align-items: center; gap: 10px; }
+.ch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ch-days { display: inline-flex; gap: 4px; }
+.ch-days i { width: 14px; height: 14px; border-radius: 50%; background: var(--border); }
+.ch-days i.yes { background: var(--brand); }
+.ch-days i.no { background: #fda4af; }
+.ch-pick { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.ch-pick button { text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ch-past { display: grid; gap: 10px; }
+.ch-card { display: grid; gap: 8px; margin: 16px 0; }
+.ch-invite { margin: 16px 0; }
+.ch-more { font-weight: 600; font-size: 0.9rem; }
+.ch-stop { margin-top: 12px; color: var(--muted); }

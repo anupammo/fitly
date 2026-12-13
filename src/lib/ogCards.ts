@@ -27,6 +27,7 @@ const PAGES: Record<string, OgCard> = {
   tracker: { chip: "Food & water", title: "Track food and water in seconds", sub: "Log meals from Indian foods and count every glass of water (250 ml).", icon: "water", accent: "blue" },
   install: { chip: "Install the app", title: "Fitly on your home screen", sub: "Works offline, sends reminders and opens in one tap. Free, no app store needed.", icon: "phone", accent: "green" },
   about: { chip: "About Fitly", title: "Free health app made for India", sub: "General health information for families, not medical advice.", icon: "heart", accent: "rose" },
+  challenges: { chip: "Family challenge", title: "7-day health challenges for the whole family", sub: "Water, walking, fruit and veg, no sugar or sleep: win together.", icon: "rocket", accent: "rose" },
   shopping: { chip: "Family shopping", title: "One shopping list for the whole family", sub: "Weekly suggestions that fit everyone's diet and health.", icon: "cart", accent: "green" },
   checkin: { chip: "Daily check-in", title: "Sleep, water, work and sport in one minute", sub: "Answer a few questions and get tips that fit your day.", icon: "moon", accent: "purple" },
 };

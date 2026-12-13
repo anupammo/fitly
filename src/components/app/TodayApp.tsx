@@ -12,6 +12,7 @@ import Icon3D from "@/components/Icon3D";
 import { waterProgress, waterVolume } from "@/lib/water";
 import { locale, t as tr, useLang } from "@/lib/i18n";
 import Avatar from "./Avatar";
+import { ChallengeCard } from "./ChallengeApp";
 import Rings, { ProgressRing } from "./Rings";
 import Mascot, { CoachBubble } from "./Mascot";
 import MemberForm from "./MemberForm";
@@ -338,6 +339,8 @@ export default function TodayApp() {
           <p className="muted small">{tr("When everyone finishes the day, the family earns a +30 XP bonus.")}</p>
         </section>
       )}
+
+      <ChallengeCard />
 
       <section className="quick-grid">
         <Link href="/checkin" className="quick">

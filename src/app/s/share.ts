@@ -1,5 +1,6 @@
 // Reads a shared achievement from the link (/s?k=streak&n=12&by=Asha) into safe display text.
 import { badges, defaultFamily } from "@/lib/family";
+import { template } from "@/lib/challenges";
 
 export type Shared = { emoji: string; big: string; title: string; sub: string };
 
@@ -23,6 +24,11 @@ export function readShare(q: Record<string, string | string[] | undefined>, lati
       return { emoji: "✅", big: "100%", title: `${who} finished every health task today`, sub: "Water, food, sleep and movement: all done" };
     case "week":
       return { emoji: "📊", big: `${n}%`, title: `${who}'s family hit ${n}% of their goals this week`, sub: "A weekly health report for the whole family" };
+    case "challenge": {
+      const c = template(clean(q.c));
+      const name = c?.title ?? "family challenge";
+      return { emoji: "🚀", big: `${n}%`, title: `${who}'s family finished the ${name}`, sub: c?.detail ?? "A week of healthy habits, together" };
+    }
     case "badge":
       return { emoji: "🏅", big: badge?.title ?? "Badge", title: `${who} earned the “${badge?.title ?? "new"}” badge`, sub: badge?.detail ?? "A new health milestone" };
     default:
