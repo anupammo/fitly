@@ -1375,4 +1375,6 @@ export const HI: Record<string, string> = {
   "Test the alert": "अलर्ट जाँचें",
   "Reminder times": "रिमाइंडर का समय",
   "Saved on this phone. Notifications when Fitly is closed use your phone's notification sound; the tone plays when Fitly is open.": "इस फ़ोन पर सहेजा गया। Fitly बंद होने पर सूचनाएँ फ़ोन की आवाज़ से आती हैं; चुनी धुन Fitly खुला होने पर बजती है।",
+  "How to earn it →": "कैसे पाएँ →",
+  "See {name}'s plan →": "{name} का प्लान देखें →",
 };

@@ -1340,4 +1340,6 @@ export const BN: Record<string, string> = {
   "Test the alert": "সতর্কতা পরীক্ষা করুন",
   "Reminder times": "রিমাইন্ডারের সময়",
   "Saved on this phone. Notifications when Fitly is closed use your phone's notification sound; the tone plays when Fitly is open.": "এই ফোনে সেভ হয়েছে। Fitly বন্ধ থাকলে নোটিফিকেশন ফোনের শব্দে আসে; বাছাই করা সুর Fitly খোলা থাকলে বাজে।",
+  "How to earn it →": "কীভাবে পাবেন →",
+  "See {name}'s plan →": "{name}-এর প্ল্যান দেখুন →",
 };

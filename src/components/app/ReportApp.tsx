@@ -115,6 +115,9 @@ export default function ReportApp() {
                   </li>
                 )}
               </ul>
+              <Link href={`/family?m=${x.m.id}`} className="week-go">
+                {tr("See {name}'s plan →", { name: x.m.name })}
+              </Link>
             </article>
           );
         })}

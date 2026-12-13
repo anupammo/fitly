@@ -232,27 +232,33 @@ export default function TodayApp() {
         </Rings>
         <ul className="ring-legend">
           <li>
-            <i style={{ background: "#0f9d6b" }} />
-            <span>{tr("Tasks")}</span>
-            <b>
-              {p.done}/{p.total}
-            </b>
+            <a href="#checklist">
+              <i style={{ background: "#0f9d6b" }} />
+              <span>{tr("Tasks")}</span>
+              <b>
+                {p.done}/{p.total}
+              </b>
+            </a>
           </li>
           <li>
-            <i style={{ background: "#2563eb" }} />
-            <span>{tr("Water")}</span>
-            <b>
-              {p.values.water ?? 0}/{water.target}
-              <small className="water-vol"> · {waterVolume(p.values.water ?? 0)}</small>
-            </b>
+            <button type="button" onClick={() => setSheet("water")}>
+              <i style={{ background: "#2563eb" }} />
+              <span>{tr("Water")}</span>
+              <b>
+                {p.values.water ?? 0}/{water.target}
+                <small className="water-vol"> · {waterVolume(p.values.water ?? 0)}</small>
+              </b>
+            </button>
           </li>
           <li>
-            <i style={{ background: "#f0642a" }} />
-            <span>{tr("Move")}</span>
-            <b>{move && isDone(move, p.values[move.id]) ? tr("Done") : tr("To do")}</b>
+            <button type="button" onClick={() => move && setSheet(move.id)}>
+              <i style={{ background: "#f0642a" }} />
+              <span>{tr("Move")}</span>
+              <b>{move && isDone(move, p.values[move.id]) ? tr("Done") : tr("To do")}</b>
+            </button>
           </li>
         </ul>
-        <div className="level-bar">
+        <Link href="/rewards" className="level-bar">
           <div className="level-row">
             <span>
               {tr("Level {n}", { n: lvl.level })} · {tr(lvl.title)}
@@ -264,7 +270,7 @@ export default function TodayApp() {
           <div className="bar">
             <div style={{ width: `${(lvl.xpInto / lvl.xpSpan) * 100}%` }} />
           </div>
-        </div>
+        </Link>
         <div className="share-row">
           <ShareButton
             label={tr("Share progress")}
@@ -284,7 +290,7 @@ export default function TodayApp() {
         </div>
       </section>
 
-      <section className="section-tight">
+      <section className="section-tight" id="checklist">
         <div className="section-head">
           <h2>{tr("{name}'s checklist", { name: active.name })}</h2>
           <span className="muted small">
@@ -370,14 +376,16 @@ export default function TodayApp() {
               .sort((a, b) => b.pct - a.pct)
               .map(({ m, done, total, pct }) => (
                 <li key={m.id}>
-                  <Avatar member={m} year={year} size={36} />
-                  <span className="board-name">{m.name}</span>
-                  <div className="bar">
-                    <div style={{ width: `${pct * 100}%` }} />
-                  </div>
-                  <b>
-                    {done}/{total}
-                  </b>
+                  <Link href={`/family?m=${m.id}`} aria-label={tr("{name}: {a} of {b} done", { name: m.name, a: done, b: total })}>
+                    <Avatar member={m} year={year} size={36} />
+                    <span className="board-name">{m.name}</span>
+                    <div className="bar">
+                      <div style={{ width: `${pct * 100}%` }} />
+                    </div>
+                    <b>
+                      {done}/{total}
+                    </b>
+                  </Link>
                 </li>
               ))}
           </ul>

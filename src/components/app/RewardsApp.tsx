@@ -10,6 +10,13 @@ import Avatar from "./Avatar";
 import { ShareButton } from "./ShareSheet";
 import { mainMember } from "@/lib/family";
 
+/** Where to go to earn each badge. */
+const BADGE_HREF: Record<string, string> = {
+  "first-step": "/today", profile: "/today", squad: "/family?new=1", "streak-3": "/today", "streak-7": "/today", "streak-30": "/today",
+  hydration: "/today?task=water", perfect: "/today", "perfect-10": "/today", "family-day": "/today", century: "/today", "kg-1": "/family",
+  "level-5": "/today", challenge: "/challenges", "all-set": "/settings", share: "/report",
+};
+
 export default function RewardsApp() {
   useLang();
   const hydrated = useHydrated();
@@ -79,6 +86,11 @@ export default function RewardsApp() {
                 <div className="bar">
                   <div style={{ width: `${b.progress * 100}%` }} />
                 </div>
+              )}
+              {!b.earned && BADGE_HREF[b.id] && (
+                <Link href={BADGE_HREF[b.id]} className="badge-go">
+                  {tr("How to earn it →")}
+                </Link>
               )}
               {b.earned && b.id !== "share" && (
                 <ShareButton
