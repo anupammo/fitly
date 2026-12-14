@@ -36,6 +36,15 @@ export const TASK_INFO: Record<string, { why: string; tips: string[] }> = {
   salt: { why: "Less salt lowers blood pressure and protects the heart and kidneys.", tips: ["Taste before adding salt.", "Go easy on pickle, papad and namkeen."] },
 };
 
+/** When to stop and call for help, on the tasks where an emergency could come up. */
+const EMERGENCY: Record<string, string> = {
+  sugar: "Sugar above 300 mg/dL with vomiting or drowsiness, or below 70 with sweating, shaking or confusion: get help now.",
+  meds: "Chest pain, fainting, trouble breathing or sudden weakness on one side: get help now. Don't wait.",
+  salt: "BP above 180/120 with headache, chest pain or blurred vision: get help now.",
+  workout: "Chest pain, dizziness or unusual breathlessness while exercising: stop and get help.",
+  steps: "Chest pain, dizziness or unusual breathlessness while walking: stop and get help.",
+};
+
 export function foodName(f: Food): string {
   const l = getLang();
   return l === "hi" ? f.hindi : l === "bn" ? f.bengali ?? f.name : f.name;
@@ -77,6 +86,15 @@ export default function TaskSheet({ member, task, date, onSet, onClose }: Props)
               ))}
             </ul>
           </div>
+        )}
+        {EMERGENCY[task.id] && (
+          <p className="emergency-note" role="note">
+            <span aria-hidden>🚑</span>
+            <span>
+              {tr(EMERGENCY[task.id])}{" "}
+              <a href="tel:108">{tr("Call 108")}</a> · <a href="tel:112">{tr("Call 112")}</a>
+            </span>
+          </p>
         )}
         {FOOD_TASKS.has(task.id) && <FoodPicker member={member} task={task} date={date} value={v} onSet={onSet} />}
         {MOVE_TASKS.has(task.id) && <MoveLogger member={member} date={date} onSet={onSet} />}

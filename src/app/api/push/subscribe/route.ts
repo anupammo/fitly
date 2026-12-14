@@ -1,4 +1,5 @@
 // Saves (or removes) a phone's push subscription with its reminder times as UTC quarter hours.
+import { limited, tooMany } from "@/lib/rateLimit";
 import { sql } from "@/lib/db";
 import { buildSchedule, validEndpoint } from "@/lib/push";
 import { pushEnabled } from "@/lib/webpush";
@@ -28,6 +29,7 @@ async function readBody(req: Request): Promise<Body | null> {
 
 export async function POST(req: Request) {
   if (!pushEnabled()) return bad("Push is not set up", 503);
+  if (await limited(req, "push-sub", 30, 600)) return tooMany();
   const body = await readBody(req);
   const sub = body?.subscription;
   const endpoint = sub?.endpoint;

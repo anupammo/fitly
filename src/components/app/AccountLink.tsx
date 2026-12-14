@@ -2,11 +2,12 @@
 // "Google account" on a profile: who it is linked to, and link or unlink it. Each person can link
 // their own account; the family owner can also link a profile to someone who joined, or undo a
 // wrong link. The linked person's Google photo then shows on that profile on every phone.
+import { useState } from "react";
 import Link from "next/link";
 import { linkAccount } from "@/lib/family";
 import type { Member } from "@/lib/family";
 import { personFor, usePeople } from "@/lib/people";
-import { setMyProfile, syncNow, useSync } from "@/lib/sync";
+import { createInvite, setMyProfile, syncNow, unlinkMember, useSync } from "@/lib/sync";
 import { fx, updateFamily, useFamily } from "@/lib/useFamily";
 import { t as tr, useLang } from "@/lib/i18n";
 
@@ -29,14 +30,18 @@ export default function AccountLink({ m }: { m: Member }) {
   const linked = personFor(info, m.account);
   const mine = m.account === me.id;
   const owner = Boolean(info?.owner);
-  const myProfile = s.members.find((x) => x.account === me.id);
-  const taken = new Set(s.members.filter((x) => x.account && x.id !== m.id).map((x) => x.account));
-  const free = (info?.people ?? []).filter((p) => !taken.has(p.id) && p.id !== m.account);
+  const isSelf = m.relation === "self";
+  const hasSelf = s.members.some((x) => x.relation === "self");
+  // The "Me" profile is the family owner's. Someone who joined links one of the other profiles.
+  const canBeMe = info ? (owner ? isSelf || !hasSelf : !isSelf) : false;
+  const whereIs = (account: string) => s.members.find((x) => x.account === account && x.id !== m.id);
+  // The owner can link any profile (except "Me") to anyone who shares the family, moving the link if needed.
+  const others = owner && !isSelf ? (info?.people ?? []).filter((p) => !p.owner && p.id !== m.account) : [];
 
   const assign = (accountId: string | null, image: string | null) => {
-    if (accountId === me.id || (accountId === null && mine)) setMyProfile(accountId ? m.id : null);
+    if (accountId === me.id) setMyProfile(m.id);
     else {
-      updateFamily((st) => (accountId ? linkAccount(st, m.id, accountId, image) : unlink(st, m.id)));
+      updateFamily((st) => (accountId ? linkAccount(st, m.id, accountId, image) : unlinkMember(st, m.id)));
       void syncNow();
     }
     fx({ kind: "toast", text: accountId ? tr("Linked. The photo shows on every phone after the next sync.") : tr("Unlinked. The drawn avatar is back.") });
@@ -64,44 +69,64 @@ export default function AccountLink({ m }: { m: Member }) {
       ) : (
         <p className="muted small">{tr("Not linked. Link it to show this person's Google photo instead of the drawn avatar.")}</p>
       )}
-      {!m.account && !myProfile && (
+      {canBeMe && !mine && (
         <button type="button" className="btn btn-sm" onClick={() => assign(me.id, me.image ?? null)}>
-          {tr("This is me: link my Google account")}
+          {m.account ? tr("This is me: link my Google account instead") : tr("This is me: link my Google account")}
         </button>
       )}
-      {owner && free.filter((p) => p.id !== me.id).length > 0 && (
+      {canBeMe && !mine && whereIs(me.id) && (
+        <small className="muted">{tr("Your account moves here from {name}'s profile.", { name: whereIs(me.id)!.name })}</small>
+      )}
+      {others.length > 0 && (
         <div className="chips who">
           <span className="label">{tr(m.account ? "Link to someone else instead:" : "Link to a family account:")}</span>
-          {free
-            .filter((p) => p.id !== me.id)
-            .map((p) => (
-              <button key={p.id} type="button" onClick={() => assign(p.id, p.image)}>
-                {p.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.image} alt="" width={22} height={22} className="avatar avatar-photo" referrerPolicy="no-referrer" />
-                ) : null}{" "}
-                {p.name}
-              </button>
-            ))}
+          {others.map((p) => (
+            <button key={p.id} type="button" onClick={() => assign(p.id, p.image)}>
+              {p.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.image} alt="" width={22} height={22} className="avatar avatar-photo" referrerPolicy="no-referrer" />
+              ) : null}{" "}
+              {p.name}
+              {whereIs(p.id) && <small className="muted"> · {tr("now on {name}", { name: whereIs(p.id)!.name })}</small>}
+            </button>
+          ))}
         </div>
       )}
-      {owner && (info?.people.length ?? 0) < 2 && (
-        <p className="muted small">
-          {tr("To link someone else, invite them first so they sign in with their own Google account.")} <Link href="/account">{tr("Invite to the family")}</Link>
-        </p>
-      )}
+      {owner && !isSelf && !mine && <ProfileInvite m={m} />}
     </section>
   );
 }
 
-function unlink(s: ReturnType<typeof useFamily>, memberId: string) {
-  const at = new Date().toISOString();
-  return {
-    ...s,
-    members: s.members.map((x) => {
-      if (x.id !== memberId) return x;
-      const { account: _a, photo: _p, ...rest } = x;
-      return { ...rest, linkedAt: at };
-    }),
+/** "Invite Priya": a link that, when Priya opens it and signs in with Google, links her account to this profile. */
+function ProfileInvite({ m }: { m: Member }) {
+  const [state, setState] = useState<"idle" | "busy" | "ready" | "failed">("idle");
+  const [url, setUrl] = useState("");
+  const make = async () => {
+    setState("busy");
+    const link = await createInvite(m.id);
+    if (!link) return setState("failed");
+    setUrl(link);
+    setState("ready");
+    const text = tr("Join our family on Fitly and link your Google account to your profile ({name}):", { name: m.name });
+    if (navigator.share) await navigator.share({ title: "Fitly", text, url: link }).catch(() => {});
+    else await navigator.clipboard?.writeText(`${text} ${link}`).catch(() => {});
   };
+  return (
+    <div className="acct-invite">
+      <button type="button" className="btn btn-sm btn-ghost" disabled={state === "busy"} onClick={() => void make()}>
+        📨 {m.account ? tr("Send {name} a new link to sign in", { name: m.name }) : tr("Invite {name} to link their Google account", { name: m.name })}
+      </button>
+      {state === "ready" && (
+        <p className="small">
+          {tr("Send this link to {name}. When they open it and sign in with Google, their account and photo are linked to this profile.", { name: m.name })}{" "}
+          <a href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
+            {tr("Send on WhatsApp")}
+          </a>
+          <br />
+          <code className="acct-url">{url}</code>
+        </p>
+      )}
+      {state === "failed" && <p className="small backup-msg is-bad">{tr("Could not make the link. Check your internet and try again.")}</p>}
+    </div>
+  );
 }

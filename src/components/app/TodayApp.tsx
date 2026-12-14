@@ -22,6 +22,7 @@ import { ShareButton } from "./ShareSheet";
 import WhoAmICard from "./WhoAmICard";
 import TaskSheet from "./TaskSheet";
 import MealLog from "./MealLog";
+import Tour from "./Tour";
 
 /** What tapping a checklist card offers. */
 const TASK_MORE: Record<string, string> = {
@@ -185,15 +186,15 @@ export default function TodayApp() {
         </div>
       </header>
 
-      <div className="member-strip" role="tablist" aria-label={tr("Family members")}>
+      <div className="member-strip" role="group" aria-label={tr("Family members")}>
         {s.members.map((m) => {
           const mp = dayProgress(m, s.logs[today], today);
           const on = m.id === active.id;
           return (
             <button
               key={m.id}
-              role="tab"
-              aria-selected={on}
+              type="button"
+              aria-pressed={on}
               className={on ? "is-active" : undefined}
               onClick={() => {
                 haptic(6);
@@ -217,6 +218,7 @@ export default function TodayApp() {
 
       <CoachBubble mood={coach.mood} text={tr(coach.text)} />
       <WhoAmICard />
+      <Tour />
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">

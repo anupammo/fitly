@@ -72,26 +72,54 @@ export async function refreshSession() {
 
 let linkTried = false;
 /** Shows the Google photo on this person's profile: keeps it fresh on the profile already linked to
- *  this account, or links the "You" profile when this account owns the family. Someone who joined
- *  a family picks their profile in Settings instead, so they never take over the owner's. */
+ *  this account, and once per session checks the links. The "Me" profile always belongs to the
+ *  family owner: the owner is linked to it, and someone who joined and was linked to it by mistake
+ *  is unlinked (they then pick their own profile, or are matched by first name). */
 async function linkMe() {
   const u = state.user;
   if (!u) return;
   const fam = getFamily();
   const mine = fam.members.find((m) => m.account === u.id);
-  if (mine) {
-    if (mine.photo !== safePhoto(u.image)) updateFamily((s) => linkAccount(s, mine.id, u.id, u.image));
-    else return;
-  } else {
-    if (linkTried) return;
+  let changed = false;
+  if (mine && mine.photo !== safePhoto(u.image)) {
+    updateFamily((s) => linkAccount(s, mine.id, u.id, u.image));
+    changed = true;
+  }
+  if (!linkTried) {
     linkTried = true;
     const info = await familyPeople().catch(() => null);
-    if (!info) return;
-    const pick = info.owner ? fam.members.find((m) => m.relation === "self" && !m.account) : nameMatch(fam.members, u.name);
-    if (!pick) return;
-    updateFamily((s) => linkAccount(s, pick.id, u.id, u.image));
+    if (info) {
+      const self = fam.members.find((m) => m.relation === "self");
+      if (info.owner) {
+        if (!mine && self) {
+          updateFamily((s) => linkAccount(s, self.id, u.id, u.image));
+          changed = true;
+        }
+      } else if (mine?.relation === "self") {
+        updateFamily((s) => unlinkMember(s, mine.id));
+        changed = true;
+      } else if (!mine) {
+        const pick = nameMatch(fam.members.filter((m) => m.relation !== "self"), u.name);
+        if (pick) {
+          updateFamily((s) => linkAccount(s, pick.id, u.id, u.image));
+          changed = true;
+        }
+      }
+    }
   }
-  await syncNow();
+  if (changed) await syncNow();
+}
+
+/** Removes the account and photo from one profile (the drawn avatar shows again). */
+export function unlinkMember(s: FamilyState, memberId: string, at = new Date().toISOString()): FamilyState {
+  return {
+    ...s,
+    members: s.members.map((x) => {
+      if (x.id !== memberId) return x;
+      const { account: _a, photo: _p, ...rest } = x;
+      return { ...rest, linkedAt: at };
+    }),
+  };
 }
 
 const first = (name: string) => name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
@@ -195,9 +223,10 @@ export async function familyPeople(): Promise<{ owner: boolean; people: FamilyPe
 }
 
 /** A link that lets a spouse or parent sign in with their own Google account and share this family. */
-export async function createInvite(): Promise<string | null> {
+/** An invite link; with a profile id, whoever opens it is linked to that profile. */
+export async function createInvite(memberId?: string): Promise<string | null> {
   await syncNow(); // make sure the family is in the cloud before anyone joins it
-  const res = await fetch("/api/family/invite", { method: "POST", cache: "no-store" });
+  const res = await fetch("/api/family/invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(memberId ? { memberId } : {}), cache: "no-store" });
   if (!res.ok) return null;
   const { code } = (await res.json()) as { code: string };
   return `${window.location.origin}/account?invite=${code}`;
@@ -227,6 +256,8 @@ export async function joinFamily(code: string): Promise<{ ok: true } | { ok: fal
   rememberInvite(null);
   lastSynced = null;
   await syncNow();
+  linkTried = false;
+  await linkMe();
   return { ok: true };
 }
 

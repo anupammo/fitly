@@ -4,7 +4,8 @@
   --text: #13201b;
   --muted: #5b6b64;
   --border: #dde5e1;
-  --brand: #0f9d6b;
+  --brand: #067a52;
+  --brand-bright: #0f9d6b;
   --brand-ink: #ffffff;
   --brand-soft: #e3f5ee;
   --good: #0f9d6b;
@@ -280,8 +281,8 @@ input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: 1px
 .task.is-done .task-text b { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--brand) 60%, transparent); }
 .task.is-pop .icon3d { animation: pop 0.5s var(--ease-spring); }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1); } }
-.task-xp { position: absolute; top: 6px; right: 10px; font-size: 0.66rem; font-weight: 800; color: #d98a00; opacity: 0.8; }
-.task.is-done .task-xp { opacity: 0.35; }
+.task-xp { position: absolute; top: 6px; right: 10px; font-size: 0.66rem; font-weight: 800; color: #9a5b00; }
+.task.is-done .task-xp { color: var(--muted); }
 .tick { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg); color: transparent; display: grid; place-items: center; cursor: pointer; transition: all 0.25s var(--ease-spring); margin-top: 8px; }
 .tick:active { transform: scale(0.85); }
 .tick[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 45%, transparent); }
@@ -706,8 +707,8 @@ button.quick, label.quick { font: inherit; text-align: left; cursor: pointer; wi
 .home-share h2 { margin-top: 0; }
 .home-share .btn { display: inline-flex; align-items: center; gap: 8px; }
 .home-share-qr { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.btn-whatsapp { background: #128c4b; color: #fff; }
-.btn-whatsapp:hover { background: #0e7a41; }
+.btn-whatsapp { background: #0e7a41; color: #fff; }
+.btn-whatsapp:hover { background: #0b6a38; }
 /* On a phone the code would point at itself, so it only shows on larger screens. */
 @media (max-width: 759px) {
   .home-share { grid-template-columns: 1fr; padding: 20px 16px; }
@@ -831,7 +832,8 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .setup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .setup-list a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; color: var(--text); text-decoration: none; background: var(--bg); border: 1px solid var(--border); }
 .setup-list a > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
-.setup-list li.done a { opacity: 0.6; }
+.setup-list li.done a { background: var(--surface); }
+.setup-list li.done a > span:first-child { opacity: 0.6; }
 .setup-list li.done b { text-decoration: line-through; text-decoration-color: var(--brand); }
 .setup-tick { font-weight: 800; color: var(--brand); font-size: 1.1rem; }
 .family-today .setup-meter { margin: 14px 0 0; }
@@ -1055,3 +1057,33 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 .day-slot-tabs button { padding: 6px 10px; font-size: 0.82rem; }
 .day-nav { display: flex; gap: 8px; justify-content: flex-end; position: sticky; bottom: 0; padding-top: 8px; background: var(--surface); }
 .day-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.9rem; }
+/* Help, feedback, account deletion, error screen */
+.faq { display: grid; gap: 8px; margin-bottom: 20px; }
+.faq details { border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; background: var(--surface); }
+.faq summary { font-weight: 700; cursor: pointer; }
+.faq details p { margin: 8px 0 0; }
+.feedback-form { display: grid; gap: 10px; }
+.feedback-form textarea { width: 100%; font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.delete-box { display: grid; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--border)); background: color-mix(in srgb, var(--bad) 5%, var(--bg)); }
+.delete-box ul { margin: 0; padding-left: 20px; }
+.delete-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.backup-msg.is-bad { border-color: var(--bad); color: var(--bad); }
+.error-page { text-align: center; padding-top: 24px; }
+.error-emoji { font-size: 3rem; margin: 0; }
+.error-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.emergency-note { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--bad) 8%, var(--bg)); border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--border)); font-size: 0.85rem; }
+.emergency-note a { color: var(--bad); font-weight: 800; }
+.tour { align-items: center; }
+.tour-card { text-align: center; display: grid; gap: 10px; max-width: 420px; width: calc(100% - 32px); margin: auto; border-radius: 24px; padding: 20px; }
+.tour-emoji { font-size: 3.2rem; margin: 0; }
+.tour-card h2 { margin: 0; }
+.tour-card p { margin: 0; }
+.tour-dots { display: flex; justify-content: center; gap: 6px; }
+.tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.tour-dots i.on { background: var(--brand); width: 22px; border-radius: 4px; }
+.tour-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.chips button[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+@media (prefers-color-scheme: dark) { .task-xp { color: #f2b94a; } }
+.acct-invite { display: grid; gap: 6px; margin-top: 6px; }
+.acct-url { display: block; word-break: break-all; font-size: 0.75rem; padding: 6px 8px; border-radius: 8px; background: var(--bg); margin-top: 4px; }

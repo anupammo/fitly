@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "How Fitly handles your data",
+  description: "What Fitly stores, where, who processes it, how long it is kept, children's data, and how to delete it.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default function PrivacyPage() {
+  return (
+    <div className="prose">
+      <h1>How Fitly handles your data</h1>
+      <p>
+        Fitly is built to keep your family&apos;s health data on your phone first. This page explains, in plain words, what we keep and why.
+        It is written with India&apos;s Digital Personal Data Protection Act, 2023 in mind.
+      </p>
+
+      <h2>Without signing in</h2>
+      <p>
+        Profiles, daily ticks, meals, weights, reminders and settings stay in your browser on this phone. We do not receive them. Clearing the
+        browser&apos;s data, or <Link href="/delete-account">Erase this phone</Link>, removes them.
+      </p>
+
+      <h2>When you sign in with Google</h2>
+      <ul>
+        <li>
+          <b>Your sign-in:</b> name, email and Google profile photo, so you can use Fitly on more than one phone and share a family.
+        </li>
+        <li>
+          <b>Your family&apos;s copy:</b> the same profiles and logs as on your phone, so they sync between phones and the people you invite.
+        </li>
+        <li>
+          <b>Your settings:</b> language, and if you add them, your mobile and WhatsApp numbers and social profile names. These are private to you
+          and never shared with your family.
+        </li>
+        <li>
+          <b>Notifications:</b> if you allow them, your phone&apos;s push address and the reminder times, so reminders arrive when the app is closed.
+        </li>
+        <li>
+          <b>Backup key:</b> a random key that locks your backup files so only Fitly, signed in to your family, can open them.
+        </li>
+        <li>
+          <b>Help messages and crash reports:</b> what you write to us, and the error text when a screen crashes (no health data).
+        </li>
+      </ul>
+
+      <h2>Why we use it</h2>
+      <p>
+        Only to run Fitly for you: sync, sharing with your family, reminders and support. We do not sell data, show ads, or use your health data
+        to train models. We do not use analytics or advertising cookies today; if that changes we will ask first.
+      </p>
+
+      <h2>Who processes it for us</h2>
+      <ul>
+        <li>
+          <b>Vercel</b> (hosting, USA): serves the app and runs its server code.
+        </li>
+        <li>
+          <b>Neon</b> (database and sign-in, Singapore region): stores the data listed above.
+        </li>
+        <li>
+          <b>Google</b>: sign-in. Google tells us your name, email and photo; we do not get your password.
+        </li>
+        <li>
+          <b>Your browser&apos;s push service</b> (Google, Apple or Mozilla): delivers notifications. It sees only the notification text.
+        </li>
+        <li>
+          <b>Twilio</b> (only when mobile or WhatsApp verification is switched on): sends the one-time code to your number.
+        </li>
+        <li>
+          <b>India Post PIN code API and BigDataCloud</b> (only when you look up your area): receive the PIN code or rough location you choose to
+          share, to fill in your state and district.
+        </li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>
+        Children do not sign in. A parent or guardian adds a child&apos;s profile and confirms they are allowed to, and can change or remove it at any
+        time. Fitly shows no ads and no tracking to anyone.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        As long as you have an account. Meal and activity details are kept for 45 days; daily ticks and weights for as long as the family exists.
+        When you delete your account, your data is removed at once and database backups roll off within 7 days.
+      </p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>
+          <Link href="/settings#privacy">Download my data</Link>: a readable copy of everything on your phone.
+        </li>
+        <li>
+          <Link href="/settings#privacy">Remove my contact details</Link>: deletes your numbers and social profiles.
+        </li>
+        <li>
+          <Link href="/delete-account">Delete my account</Link>: deletes everything listed above.
+        </li>
+        <li>
+          Questions or a complaint: <Link href="/help">Help and feedback</Link>.
+        </li>
+      </ul>
+      <p className="muted small">Health information in Fitly is general guidance, not medical advice. See the <Link href="/about">medical disclaimer</Link>.</p>
+    </div>
+  );
+}

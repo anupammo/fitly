@@ -92,6 +92,16 @@ export function normalizePhone(input: string, dial = "+91"): string | null {
 /** "+919876543210" -> "+91 ••••• •3210" for showing on screen. */
 export const maskPhone = (e164: string | null | undefined) => (e164 ? `${e164.slice(0, e164.length - 10 > 1 ? e164.length - 10 : 3)} ••••• •${e164.slice(-4)}` : "");
 
+/** The person's own number, spaced for reading: "+91 98765 43210". */
+export function formatPhone(e164: string | null | undefined): string {
+  if (!e164) return "";
+  const d = [...DIAL_CODES].sort((a, b) => b.code.length - a.code.length).find((c) => e164.startsWith(c.code));
+  const code = d?.code ?? "";
+  const rest = e164.slice(code.length);
+  const local = rest.length === 10 ? `${rest.slice(0, 5)} ${rest.slice(5)}` : rest.replace(/(\d{3,4})(?=\d{3})/g, "$1 ");
+  return `${code} ${local}`.trim();
+}
+
 /** What GET /api/settings returns. */
 export type SettingsView = {
   name: string;

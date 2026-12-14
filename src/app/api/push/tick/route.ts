@@ -9,9 +9,18 @@ export const maxDuration = 60;
 
 type Sub = { endpoint: string; p256dh: string; auth: string; schedule: PushEntry[] };
 
+/** Constant-time comparison, so the secret can't be guessed from response timing. */
+function sameText(a: string, b: string) {
+  const x = new TextEncoder().encode(a);
+  const y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
 export async function POST(req: Request) {
   const secret = process.env.PUSH_TICK_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Forbidden", { status: 403 });
+  if (!secret || !sameText(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return new Response("Forbidden", { status: 403 });
   if (!pushEnabled()) return Response.json({ sent: 0, reason: "push not configured" });
 
   const now = new Date();

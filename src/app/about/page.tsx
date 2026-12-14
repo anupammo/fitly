@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/og";
 import { ogPath } from "@/lib/ogCards";
@@ -33,9 +34,13 @@ export default function About() {
       </p>
       <h2>Your data</h2>
       <p>
-        The daily tracker currently stores your entries only in your own browser on your device. We do not receive or sell them. Clearing
-        your browser data deletes them. When accounts launch, we will ask for your consent before storing health data, in line with
-        India&apos;s Digital Personal Data Protection Act, 2023.
+        Without signing in, everything stays in your browser on your phone. If you sign in to sync or share a family, we store only what is
+        needed for that. Read <Link href="/privacy">how Fitly handles your data</Link>, or <Link href="/delete-account">delete your account</Link>.
+      </p>
+      <h2>In an emergency</h2>
+      <p>
+        Fitly is not for emergencies. For chest pain, fainting, trouble breathing, a stroke sign or very high or low blood sugar, call 108
+        (ambulance) or 112 (all emergencies) at once.
       </p>
     </div>
   );

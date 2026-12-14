@@ -18,6 +18,7 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
   const unit = useLengthUnit();
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState(!isNew);
+  const [guardian, setGuardian] = useState(!!initial.guardianConsentAt);
   const set = <K extends keyof Member>(k: K, v: Member[K]) => setM((x) => ({ ...x, [k]: v }));
   const setR = <K extends keyof Routine>(k: K, v: Routine[K]) => setM((x) => ({ ...x, routine: { ...(x.routine ?? defaultRoutine(stageOf(year - x.birthYear))), [k]: v } }));
   const r = m.routine!;
@@ -47,7 +48,16 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
           if (!stepErrors.length) setStep(step + 1);
           return;
         }
-        if (!errors.length && consent) onSave({ ...m, name: m.name.trim() });
+        const minor = stageOf(year - m.birthYear) === "child" || stageOf(year - m.birthYear) === "teen";
+        if (!errors.length && consent && (!minor || m.relation === "self" || guardian)) {
+          const at = new Date().toISOString();
+          onSave({
+            ...m,
+            name: m.name.trim(),
+            consentAt: m.consentAt ?? (isNew ? at : undefined),
+            ...(minor && m.relation !== "self" ? { guardianConsentAt: m.guardianConsentAt ?? at } : {}),
+          });
+        }
       }}
     >
       <div className="wizard-head">
@@ -285,7 +295,14 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
                 {tr(
                   "I agree to save this health information on this phone. It is uploaded only if I sign in to back up my family, and I can delete it any time.",
                 )}
-                {stageOf(age) !== "adult" && stageOf(age) !== "senior" ? ` ${tr("I am this child's parent or guardian.")}` : ""}
+              </span>
+            </label>
+          )}
+          {!grown && m.relation !== "self" && !initial.guardianConsentAt && (
+            <label className="check consent">
+              <input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} />
+              <span>
+                {tr("I am {name}'s parent or legal guardian, and I agree to Fitly keeping their health information for our family. Children never sign in themselves.", { name: m.name.trim() || tr("this child") })}
               </span>
             </label>
           )}
@@ -298,7 +315,7 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
         <button type="button" className="btn ghost" onClick={step === 0 ? onCancel : () => setStep(step - 1)}>
           {step === 0 ? tr("Cancel") : tr("Back")}
         </button>
-        <button type="submit" className="btn" disabled={step === STEPS.length - 1 && (!consent || errors.length > 0)}>
+        <button type="submit" className="btn" disabled={step === STEPS.length - 1 && (!consent || errors.length > 0 || (!grown && m.relation !== "self" && !guardian))}>
           {step < STEPS.length - 1 ? tr("Next") : isNew ? tr("Create profile") : tr("Save")}
         </button>
       </div>

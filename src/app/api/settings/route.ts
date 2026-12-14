@@ -1,5 +1,6 @@
 // The signed-in person's own settings: language, contact numbers and social profiles.
 // Kept apart from the family data, which everyone in the family can read.
+import { limited, tooMany } from "@/lib/rateLimit";
 import { sql } from "@/lib/db";
 import { cleanHandle, normalizePhone, SOCIALS, type SettingsView, type SocialNetwork, type Socials } from "@/lib/settings";
 import { verifyConfigured } from "@/lib/verifyPhone";
@@ -40,6 +41,7 @@ type Patch = { lang?: string; phone?: string | null; dial?: string; whatsapp?: s
 export async function PUT(req: Request) {
   const u = await me();
   if (!u) return unauthorized();
+  if (await limited(req, "settings", 30, 600, u.id)) return tooMany();
   let body: Patch;
   try {
     body = (await req.json()) as Patch;

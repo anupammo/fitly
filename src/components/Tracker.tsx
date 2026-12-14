@@ -34,10 +34,10 @@ const MOODS: [Mood, string][] = [
   ["stressed", "😣 Stressed"],
 ];
 
-function Progress({ value, goal }: { value: number; goal: number }) {
+function Progress({ value, goal, label }: { value: number; goal: number; label: string }) {
   const pct = Math.min(100, goal > 0 ? (value / goal) * 100 : 0);
   return (
-    <div className="bar" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="bar" role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
       <div style={{ width: `${pct}%` }} />
     </div>
   );
@@ -174,7 +174,7 @@ export default function Tracker() {
             </button>
             <span className="muted">of {g.waterGlasses} glasses · {waterProgress(day.water, g.waterGlasses)}</span>
           </div>
-          <Progress value={day.water} goal={g.waterGlasses} />
+          <Progress value={day.water} goal={g.waterGlasses} label="Water" />
         </section>
 
         <section className="card">
@@ -183,7 +183,7 @@ export default function Tracker() {
           <p className="small">
             Goal {g.steps.toLocaleString("en-IN")} · ≈ {((day.steps * state.profile.height * 0.414) / 100000).toFixed(1)} km
           </p>
-          <Progress value={day.steps} goal={g.steps} />
+          <Progress value={day.steps} goal={g.steps} label="Steps" />
         </section>
 
         <section className="card" style={{ gridColumn: "1 / -1" }}>
@@ -192,7 +192,7 @@ export default function Tracker() {
             {Math.round(totals.kcal).toLocaleString("en-IN")} of {g.calories.toLocaleString("en-IN")} kcal · {Math.round(totals.protein)} of{" "}
             {g.proteinG} g protein
           </p>
-          <Progress value={totals.kcal} goal={g.calories} />
+          <Progress value={totals.kcal} goal={g.calories} label="Calories" />
           <div style={{ marginTop: 12 }}>
             <VoiceLog onAdd={addSpoken} />
             <input type="search" placeholder="Add food: roti, poha, दाल…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search food" />
@@ -247,7 +247,7 @@ export default function Tracker() {
             <input type="number" inputMode="decimal" min={0} max={24} step={0.5} value={day.sleep || ""} placeholder="0" onChange={(e) => updateDay({ sleep: Math.min(24, numberOr0(e.target.value)) })} aria-label="Hours slept" />
             <span className="unit">hours</span>
           </span>
-          <Progress value={day.sleep} goal={g.sleepHours} />
+          <Progress value={day.sleep} goal={g.sleepHours} label="Sleep" />
         </section>
 
         <section className="card">

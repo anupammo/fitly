@@ -97,6 +97,10 @@ export type Member = {
   linkedAt?: string;
   /** Full date of birth (YYYY-MM-DD), asked for children so growth percentiles are accurate. */
   birthDate?: string;
+  /** When consent to keep this profile's health data was given. */
+  consentAt?: string;
+  /** For a child or teen: when a parent or guardian confirmed they may add this profile. */
+  guardianConsentAt?: string;
   /** Meal times, workout, rest and breaks, sport days and usual foods (see lib/meals.ts). */
   day?: DayProfile;
 };

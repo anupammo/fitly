@@ -1,5 +1,6 @@
 // Cloud copy of a signed-in user's family. The phone sends its copy; the server merges it with
 // the stored one (nothing logged on either side is lost) and returns the result.
+import { limited, tooMany } from "@/lib/rateLimit";
 import { currentUserId } from "@/lib/auth/server";
 import { sql } from "@/lib/db";
 import { familyIdFor } from "@/lib/familyAccess";
@@ -36,6 +37,7 @@ export async function GET() {
 export async function PUT(req: Request) {
   const userId = await family();
   if (!userId) return unauthorized();
+  if (await limited(req, "sync", 120, 60, userId)) return tooMany();
   const text = await req.text();
   if (text.length > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
   let body: unknown;

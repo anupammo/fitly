@@ -1,6 +1,7 @@
 "use client";
 // Asks someone signed in to a shared family which profile is theirs, so their Google photo
 // shows on it on every phone. Hidden once a profile is linked, or after "Not now".
+import { usePeople } from "@/lib/people";
 import { useState } from "react";
 import { setMyProfile, useSync } from "@/lib/sync";
 import { useFamily } from "@/lib/useFamily";
@@ -13,6 +14,7 @@ export default function WhoAmICard() {
   useLang();
   const s = useFamily();
   const sync = useSync();
+  const people = usePeople();
   const [hidden, setHidden] = useState(() => {
     try {
       return typeof window !== "undefined" && localStorage.getItem(SKIP) === "1";
@@ -21,9 +23,10 @@ export default function WhoAmICard() {
     }
   });
   const u = sync.user;
-  if (!u || hidden || s.members.length === 0) return null;
+  if (!u || hidden || s.members.length === 0 || !people) return null;
   if (s.members.some((m) => m.account === u.id)) return null;
-  const free = s.members.filter((m) => !m.account);
+  // The "Me" profile is the family owner's; someone who joined picks one of the others.
+  const free = s.members.filter((m) => !m.account && (people?.owner || m.relation !== "self"));
   if (!free.length) return null;
   const year = new Date().getFullYear();
   return (

@@ -92,6 +92,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/account"><T>Account and backup</T></Link>
               <Link href="/install"><T>Install the app</T></Link>
               <Link href="/about"><T>About & disclaimer</T></Link>
+              <Link href="/privacy"><T>Privacy</T></Link>
+              <Link href="/help"><T>Help and feedback</T></Link>
             </nav>
             <p>
               <T>Fitly provides general health information, not medical advice. Always consult a qualified doctor for diagnosis or treatment.</T>

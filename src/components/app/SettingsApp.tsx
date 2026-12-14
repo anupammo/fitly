@@ -8,11 +8,13 @@ import { fx, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import { localIso, mainMember, type Member, type Region } from "@/lib/family";
 import { regionLabel } from "@/lib/regions";
 import { setMyProfile, useSync } from "@/lib/sync";
-import { detectSocial, DIAL_CODES, maskPhone, SOCIALS, type SettingsView, type SocialNetwork } from "@/lib/settings";
+import { detectSocial, DIAL_CODES, formatPhone, SOCIALS, type SettingsView, type SocialNetwork } from "@/lib/settings";
 import { checkCode, forgetSettings, getSettings, saveSettings, sendCode } from "@/lib/userSettings";
 import { GoogleButton } from "./AccountApp";
 import Avatar from "./Avatar";
 import SetupMeter from "./SetupMeter";
+import DeleteAccount from "./DeleteAccount";
+import { usePeople } from "@/lib/people";
 import BackupCard from "./BackupCard";
 import { useAlertPrefs } from "./AlertWatcher";
 import { ALERT_LEVELS, buzz, PATTERNS, playTone, ring, setAlertPrefs, TONES, type AlertLevel, type Pattern, type Tone } from "@/lib/alerts";
@@ -145,13 +147,14 @@ function LanguagePicker({ signedIn }: { signedIn: boolean }) {
 // ---------- One phone number with its verification ----------
 function NumberField({
   kind, value, verified, available, onSave,
-}: { kind: "sms" | "whatsapp"; value: string | null; verified: boolean; available: boolean; onSave: (dial: string, local: string) => Promise<string | null> }) {
+  justSaved,
+}: { kind: "sms" | "whatsapp"; value: string | null; verified: boolean; available: boolean; onSave: (dial: string, local: string) => Promise<string | null>; justSaved?: boolean }) {
   const start = splitPhone(value);
   const [dial, setDial] = useState(start.dial);
   const [local, setLocal] = useState(start.local);
   const [editing, setEditing] = useState(!value);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(justSaved ? { text: tr("Number saved.") } : null);
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const label = kind === "sms" ? tr("Mobile number") : tr("WhatsApp number");
@@ -165,6 +168,7 @@ function NumberField({
     if (err) return setMsg({ text: tr(err), bad: true });
     setEditing(false);
     setCodeSent(false);
+    setMsg({ text: tr("Number saved.") });
   };
 
   const send = async () => {
@@ -226,7 +230,7 @@ function NumberField({
         <Icon3D name={kind === "sms" ? "phone" : "chat"} size={32} />
         <span>
           <span className="small muted">{label}</span>
-          <b>{maskPhone(value)}</b>
+          <b>{formatPhone(value)}</b>
         </span>
         <Status ok={verified} />
       </div>
@@ -253,7 +257,7 @@ function NumberField({
             </button>
           )
         ) : (
-          <p className="muted small">{tr("Number checks by code are being set up. Your number is saved and you can verify it soon.")}</p>
+          <p className="notice small" role="status">{tr("Your number is saved. Checking it by a code sent on SMS or WhatsApp opens soon; you'll see a Verify button here.")}</p>
         ))}
       {codeSent && (
         <button type="button" className="link-button small" disabled={busy} onClick={send}>
@@ -270,9 +274,11 @@ function NumberField({
 
 // ---------- Contact ----------
 function Contact({ view, setView }: { view: SettingsView; setView: (v: SettingsView) => void }) {
-  const save = async (patch: Record<string, unknown>) => {
+  const [saved, setSaved] = useState<"sms" | "whatsapp" | null>(null);
+  const save = async (patch: Record<string, unknown>, which?: "sms" | "whatsapp") => {
     const r = await saveSettings(patch);
     if (!r.ok) return r.error;
+    setSaved(which ?? null);
     setView(r.data);
     return null;
   };
@@ -288,7 +294,7 @@ function Contact({ view, setView }: { view: SettingsView; setView: (v: SettingsV
       </div>
       <p className="muted small">{tr(view.emailVerified ? "Verified by your Google sign-in." : "This email will be verified the next time you sign in with Google.")}</p>
 
-      <NumberField key={`p${view.phone}${view.phoneVerified}`} kind="sms" value={view.phone} verified={view.phoneVerified} available={view.verifyAvailable} onSave={(dial, local) => save({ phone: local, dial })} />
+      <NumberField key={`p${view.phone}${view.phoneVerified}`} kind="sms" value={view.phone} verified={view.phoneVerified} available={view.verifyAvailable} justSaved={saved === "sms"} onSave={(dial, local) => save({ phone: local, dial }, "sms")} />
 
       <label className="check-row">
         <input type="checkbox" checked={view.whatsappSame} onChange={(e) => void save({ whatsappSame: e.target.checked })} />
@@ -301,7 +307,7 @@ function Contact({ view, setView }: { view: SettingsView; setView: (v: SettingsV
               <Icon3D name="chat" size={32} />
               <span>
                 <span className="small muted">{tr("WhatsApp number")}</span>
-                <b>{maskPhone(view.phone)}</b>
+                <b>{formatPhone(view.phone)}</b>
               </span>
               <Status ok={view.whatsappVerified} />
             </div>
@@ -309,7 +315,7 @@ function Contact({ view, setView }: { view: SettingsView; setView: (v: SettingsV
           </div>
         )
       ) : (
-        <NumberField key={`w${view.whatsapp}${view.whatsappVerified}`} kind="whatsapp" value={view.whatsapp} verified={view.whatsappVerified} available={view.verifyAvailable} onSave={(dial, local) => save({ whatsapp: local, whatsappDial: dial })} />
+        <NumberField key={`w${view.whatsapp}${view.whatsappVerified}`} kind="whatsapp" value={view.whatsapp} verified={view.whatsappVerified} available={view.verifyAvailable} justSaved={saved === "whatsapp"} onSave={(dial, local) => save({ whatsapp: local, whatsappDial: dial }, "whatsapp")} />
       )}
       <p className="muted small">{tr("Your numbers are private to your account. Your family can't see them, and Fitly never shares or sells them.")}</p>
     </>
@@ -322,7 +328,7 @@ function WhatsAppCheck({ available, onDone }: { available: boolean; onDone: () =
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
-  if (!available) return null;
+  if (!available) return <p className="notice small" role="status">{tr("Your WhatsApp number is saved. Checking it by a WhatsApp code opens soon; you'll see a button here.")}</p>;
   return (
     <>
       {sent ? (
@@ -533,6 +539,7 @@ export default function SettingsApp() {
   }, [signedIn]);
 
   if (!hydrated || sync.phase === "loading") return <div className="skeleton" aria-busy="true" />;
+  const people = usePeople();
   const linked = sync.user ? family.members.find((m) => m.account === sync.user?.id) : undefined;
   const me = linked ?? (family.members.length ? mainMember(family) : null);
   const year = Number(localIso().slice(0, 4));
@@ -596,8 +603,9 @@ export default function SettingsApp() {
             <div className="chips who">
               {family.members.map((m) => {
                 const taken = Boolean(m.account && m.account !== sync.user?.id);
+                const ownersOnly = m.relation === "self" && !people?.owner;
                 return (
-                  <button key={m.id} type="button" aria-pressed={m.id === linked?.id} disabled={taken} title={taken ? tr("Linked to another account") : undefined} onClick={() => setMyProfile(m.id === linked?.id ? null : m.id)}>
+                  <button key={m.id} type="button" aria-pressed={m.id === linked?.id} disabled={taken || ownersOnly} title={ownersOnly ? tr("This is the family owner's profile") : taken ? tr("Linked to another account") : undefined} onClick={() => setMyProfile(m.id === linked?.id ? null : m.id)}>
                     <Avatar member={m} size={22} year={year} /> {m.name}
                   </button>
                 );
@@ -672,7 +680,12 @@ export default function SettingsApp() {
               </button>
             </li>
           )}
+          <li><Link href="/privacy"><Icon3D name="lock" size={26} /> {tr("How Fitly handles your data")}</Link></li>
+          <li><Link href="/help"><Icon3D name="chat" size={26} /> {tr("Help and feedback")}</Link></li>
         </ul>
+        <div className="danger-zone">
+          <DeleteAccount />
+        </div>
       </Section>
     </div>
   );

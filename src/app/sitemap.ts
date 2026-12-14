@@ -16,6 +16,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: u("/tracker"), changeFrequency: "monthly", priority: 0.7 },
     { url: u("/install"), changeFrequency: "monthly", priority: 0.5 },
     { url: u("/about"), changeFrequency: "yearly", priority: 0.3 },
+    { url: u("/privacy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: u("/help"), changeFrequency: "monthly", priority: 0.4 },
+    { url: u("/delete-account"), changeFrequency: "yearly", priority: 0.2 },
     ...TOOLS.map((t) => ({ url: u(`/tools/${t.slug}`), changeFrequency: "monthly" as const, priority: 0.8 })),
     ...FOODS.map((f) => ({ url: u(`/calories/${f.slug}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...getAllPosts()

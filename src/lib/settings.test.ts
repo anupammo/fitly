@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanHandle, maskPhone, normalizePhone } from "./settings";
+import { cleanHandle, formatPhone, maskPhone, normalizePhone } from "./settings";
 import { cleanRegion } from "./location";
 import { regionLabel } from "./regions";
 
@@ -16,6 +16,10 @@ describe("phone numbers", () => {
     expect(normalizePhone("50 123 4567", "+971")).toBe("+971501234567");
     expect(normalizePhone("+44 7911 123456")).toBe("+447911123456");
     expect(normalizePhone("1234", "+971")).toBeNull();
+  });
+  it("spaces a saved number for reading", () => {
+    expect(formatPhone("+919876543210")).toBe("+91 98765 43210");
+    expect(formatPhone(null)).toBe("");
   });
   it("masks all but the last four digits", () => {
     expect(maskPhone("+919876543210")).toBe("+91 ••••• •3210");
