@@ -20,7 +20,7 @@ export default function AccountLink({ m }: { m: Member }) {
   if (!me)
     return (
       <section className="card acct-link">
-        <h3>{tr("Google account")}</h3>
+        <h2>{tr("Google account")}</h2>
         <p className="muted small">{tr("Sign in with Google to link this profile to its owner's account and show their photo.")}</p>
         <Link href="/account" className="btn btn-sm">
           {tr("Sign in")}
@@ -49,7 +49,7 @@ export default function AccountLink({ m }: { m: Member }) {
 
   return (
     <section className="card acct-link">
-      <h3>{tr("Google account")}</h3>
+      <h2>{tr("Google account")}</h2>
       {m.account ? (
         <div className="acct-row">
           {linked?.image ? (

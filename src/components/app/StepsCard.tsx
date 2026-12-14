@@ -2,6 +2,7 @@
 // Steps and distance through the day: quick adds, "set my total" from a phone's step counter,
 // or a distance in km. Walks and runs in the activity log count too. The work commute can be
 // added in one tap on work days.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useState } from "react";
 import { dailyTasks, isDone, targets, type Member } from "@/lib/family";
 import { addMove, liveEntries, removeEntry } from "@/lib/diary";
@@ -180,11 +181,7 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function CommuteSheet({ member, today, onClose }: { member: Member; today: string; onClose: () => void }) {
   const [c, setC] = useState<Commute>(() => member.commute ?? { mode: "bus", km: 5, minutes: 30, days: [1, 2, 3, 4, 5] });
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const dlg = useDialog(onClose);
   const clean = cleanCommute(c);
   const preview = clean && clean.mode !== "home" ? commuteDay({ ...member, commute: clean }, today) : null;
   const save = () => {
@@ -195,7 +192,7 @@ export function CommuteSheet({ member, today, onClose }: { member: Member; today
   };
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet commute-sheet" role="dialog" aria-modal="true" aria-labelledby="commute-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet commute-sheet" role="dialog" aria-modal="true" aria-labelledby="commute-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <h2 id="commute-title">🧭 {tr("Your daily commute")}</h2>
         <p className="small muted">{tr("How {name} gets to work, college or school. Walking and cycling count as exercise.", { name: member.name })}</p>

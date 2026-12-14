@@ -1,6 +1,7 @@
 "use client";
 // How someone takes their tea and coffee: which kind, sugar or jaggery and how much, and when in
 // the day. Shows what a usual day adds up to: cups, calories, sugar and caffeine.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useState } from "react";
 import type { Member } from "@/lib/family";
 import { cleanDrinks, DRINK_TIMES, DRINKS, drinkDay, MAX_DRINKS, SWEETS, TSP_CHOICES, type DrinkHabit, type DrinkKind, type DrinkTime, type Sweet } from "@/lib/kitchen";
@@ -23,11 +24,7 @@ const blank = (): DrinkHabit => ({ id: newId(), kind: "milk-tea", sweet: "sugar"
 
 export default function DrinkSheet({ member, today, onClose }: { member: Member; today: string; onClose: () => void }) {
   const [list, setList] = useState<DrinkHabit[]>(() => (member.drinks?.length ? member.drinks.map((d) => ({ ...d, times: [...d.times] })) : [blank()]));
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const dlg = useDialog(onClose);
 
   const set = (i: number, change: Partial<DrinkHabit>) => setList((l) => l.map((x, j) => (j === i ? { ...x, ...change } : x)));
   const clean = cleanDrinks(list);
@@ -43,7 +40,7 @@ export default function DrinkSheet({ member, today, onClose }: { member: Member;
 
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet drink-sheet" role="dialog" aria-modal="true" aria-labelledby="drink-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet drink-sheet" role="dialog" aria-modal="true" aria-labelledby="drink-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <h2 id="drink-title">☕ {tr("How does {name} take tea and coffee?", { name: first })}</h2>
 

@@ -1,6 +1,7 @@
 "use client";
 // The "daily routine and usual meals" questionnaire: sleep and work hours, workout, rest and
 // breaks, sport days, meal times, which non-veg foods they eat, and what they usually have.
+import { useDialog } from "@/lib/useDialog";
 import { searchFoods } from "@/lib/foodSearch";
 import { useMemo, useState } from "react";
 import { FOODS, type Food } from "@/data/foods";
@@ -57,6 +58,7 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
   const [diet, setDiet] = useState<Diet>(member.diet);
   const [slot, setSlot] = useState<MealSlot>("breakfast");
   const [q, setQ] = useState("");
+  const dlg = useDialog(onClose);
 
   const me: Member = { ...member, diet, day: d, routine: r };
   const setMeal = (id: TimedSlot, v: string | null) =>
@@ -95,7 +97,7 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
 
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet task-sheet day-sheet" role="dialog" aria-modal="true" aria-label={tr("Daily routine and food")} onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet task-sheet day-sheet" role="dialog" aria-modal="true" aria-label={tr("Daily routine and food")} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <header className="ts-head">
           <span className="day-emoji" aria-hidden>🗓️</span>
@@ -272,9 +274,9 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
 
         {step === 3 && (
           <div className="day-form">
-            <div className="chips day-slot-tabs" role="tablist">
+            <div className="chips day-slot-tabs" role="group" aria-label={tr("Meals")}>
               {slotsShown.map((s) => (
-                <button key={s.id} type="button" role="tab" aria-selected={slot === s.id} aria-pressed={slot === s.id} onClick={() => setSlot(s.id)}>
+                <button key={s.id} type="button" aria-pressed={slot === s.id} onClick={() => setSlot(s.id)}>
                   {s.emoji} {tr(s.id === "drinks" ? "Drinks" : s.label)}
                   {(d.usual?.[s.id]?.length ?? 0) > 0 && <small> · {d.usual![s.id]!.length}</small>}
                 </button>

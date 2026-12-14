@@ -78,7 +78,7 @@ export default function CheckinApp() {
         <Icon3D name="calendar" size={72} />
       </header>
       {s.members.length > 1 && (
-        <div className="chips who" role="tablist" aria-label={tr("Family members")}>
+        <div className="chips who" role="group" aria-label={tr("Family members")}>
           {s.members.map((x) => (
             <button key={x.id} type="button" aria-pressed={x.id === m.id} onClick={() => updateFamily((st) => ({ ...st, activeId: x.id }))}>
               <Avatar member={x} year={year} size={22} /> {x.name}

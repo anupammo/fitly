@@ -2,6 +2,7 @@
 // Send a family member a reminder about what they still have left today: water, meals,
 // medicines, sleep or the rest of their list. Goes to their phone as a notification when
 // their profile is linked to their Google account; WhatsApp works for everyone else.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useMemo, useState } from "react";
 import type { FamilyState, Member } from "@/lib/family";
 import { remindOptions, MAX_REMIND, type RemindOption } from "@/lib/remind";
@@ -25,11 +26,7 @@ export default function RemindSheet({ s, member, me, today, year, onClose }: { s
   const first = member.name.split(" ")[0];
   const canPush = Boolean(sync.user && member.account && member.account !== sync.user.id);
 
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const dlg = useDialog(onClose);
 
   const choose = (o: RemindOption) => {
     haptic(6);
@@ -77,7 +74,7 @@ export default function RemindSheet({ s, member, me, today, year, onClose }: { s
 
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet remind-sheet" role="dialog" aria-modal="true" aria-labelledby="remind-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet remind-sheet" role="dialog" aria-modal="true" aria-labelledby="remind-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <div className="remind-head">
           <Avatar member={member} year={year} size={44} />

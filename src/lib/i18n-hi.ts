@@ -1955,4 +1955,6 @@ export const HI: Record<string, string> = {
   "1 km ≈ {n} steps for you (your step is about {cm} cm)": "आपके लिए 1 किमी ≈ {n} कदम (आपका एक कदम लगभग {cm} सेमी)",
   "We work out the km for you": "किमी हम निकाल देंगे",
   "We work out the steps for you": "कदम हम निकाल देंगे",
+  "Food groups": "खाने के समूह",
+  "Meals": "भोजन",
 };

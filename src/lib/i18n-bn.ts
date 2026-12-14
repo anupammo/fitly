@@ -1920,4 +1920,6 @@ export const BN: Record<string, string> = {
   "1 km ≈ {n} steps for you (your step is about {cm} cm)": "আপনার জন্য ১ কিমি ≈ {n} পা (আপনার এক পা প্রায় {cm} সেমি)",
   "We work out the km for you": "কিমি আমরা হিসেব করে দেব",
   "We work out the steps for you": "পা আমরা হিসেব করে দেব",
+  "Food groups": "খাবারের ধরন",
+  "Meals": "খাবার",
 };

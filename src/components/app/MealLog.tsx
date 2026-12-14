@@ -1,6 +1,7 @@
 "use client";
 // Today's meals by slot (breakfast, tiffin, lunch, snacks, dinner, drinks) with calories,
 // protein, vitamins and minerals, a one-tap "Had my usual", and local foods for what is missing.
+import { useDialog } from "@/lib/useDialog";
 import { searchFoods } from "@/lib/foodSearch";
 import { seasonalNow } from "@/lib/kitchen";
 import { useMemo, useState } from "react";
@@ -257,6 +258,7 @@ export default function MealLog({ member, date, onTask }: Props) {
 }
 
 function AddFoodSheet({ member, slot, onAdd, onClose }: { member: Member; slot: MealSlot; onAdd: (f: Food, qty: number) => void; onClose: () => void }) {
+  const dlg = useDialog(onClose);
   useLang();
   const meta = SLOTS.find((x) => x.id === slot)!;
   const [cat, setCat] = useState<string | null>(slot === "drinks" ? "Drinks" : null);
@@ -336,7 +338,7 @@ function AddFoodSheet({ member, slot, onAdd, onClose }: { member: Member; slot: 
 
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet task-sheet" role="dialog" aria-modal="true" aria-label={tr("Add to {meal}", { meal: tr(meta.label) })} onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet task-sheet" role="dialog" aria-modal="true" aria-label={tr("Add to {meal}", { meal: tr(meta.label) })} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <header className="ts-head">
           <span className="day-emoji" aria-hidden>{meta.emoji}</span>
@@ -349,7 +351,7 @@ function AddFoodSheet({ member, slot, onAdd, onClose }: { member: Member; slot: 
           </button>
         </header>
         <input type="search" className="day-search" placeholder={tr("Search any food or drink")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="cat-row" role="tablist">
+        <div className="cat-row" role="group" aria-label={tr("Food groups")}>
           <button type="button" aria-pressed={cat === null} onClick={() => setCat(null)}>
             ⭐ {tr("Suggested")}
           </button>

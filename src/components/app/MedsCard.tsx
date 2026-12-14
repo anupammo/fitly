@@ -1,6 +1,7 @@
 "use client";
 // Daily medicines on Today: each dose with its time, Taken / Skip, a "missed" nudge, and an
 // editor to add medicines with their times. Every dose gets a reminder, on the phone too.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useState } from "react";
 import { dayProgress, type Member } from "@/lib/family";
 import { cleanMedicine, dosesToday, isMissed, markDose, MAX_MEDS, MAX_TIMES, MED_FOOD, type Dose, type MedFood, type Medicine } from "@/lib/dayplan";
@@ -129,11 +130,7 @@ const QUICK: [string, string][] = [
 
 function MedsSheet({ member, onClose }: { member: Member; onClose: () => void }) {
   const [list, setList] = useState<Partial<Medicine>[]>(() => (member.meds?.length ? member.meds.map((m) => ({ ...m })) : [{ name: "", dose: "", times: ["08:00"], food: "after" }]));
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const dlg = useDialog(onClose);
 
   const set = (i: number, change: Partial<Medicine>) => setList((l) => l.map((x, j) => (j === i ? { ...x, ...change } : x)));
   const clean = list.map(cleanMedicine);
@@ -149,7 +146,7 @@ function MedsSheet({ member, onClose }: { member: Member; onClose: () => void })
 
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet meds-sheet" role="dialog" aria-modal="true" aria-labelledby="meds-edit-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet meds-sheet" role="dialog" aria-modal="true" aria-labelledby="meds-edit-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <h2 id="meds-edit-title">💊 {tr("{name}'s daily medicines", { name: member.name.split(" ")[0] })}</h2>
         <p className="muted small">{tr("Add each medicine or supplement and when to take it. Take them exactly as your doctor prescribed.")}</p>

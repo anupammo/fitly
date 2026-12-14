@@ -1,6 +1,7 @@
 "use client";
 // Opens from a checklist card on Today: what to eat or drink for this task (with vitamins and
 // minerals), an activity logger for walking, sport and play, and why the task matters.
+import { useDialog } from "@/lib/useDialog";
 import { foodEmoji, tagEmoji } from "@/data/emoji";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -61,9 +62,10 @@ export default function TaskSheet({ member, task, date, onSet, onClose }: Props)
   const v = s.logs[date]?.[member.id]?.[task.id] ?? 0;
   const done = isDone(task, v);
   const info = TASK_INFO[task.id];
+  const dlg = useDialog(onClose);
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet task-sheet" role="dialog" aria-modal="true" aria-label={tr(task.title)} onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet task-sheet" role="dialog" aria-modal="true" aria-label={tr(task.title)} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <header className="ts-head">
           <Icon3D name={task.icon} size={48} />

@@ -1,6 +1,7 @@
 "use client";
 // Today shows one person: you. A "Family" button opens the others, so you can check or
 // update someone's day and come back to yours in one tap.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { dayProgress, mainMember, type FamilyState, type Member } from "@/lib/family";
@@ -40,12 +41,7 @@ export default function ProfileBar({ s, active, today, year }: { s: FamilyState;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.id]);
 
-  useEffect(() => {
-    if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [open]);
+  const dlg = useDialog(() => setOpen(false), !!open);
 
   const show = (m: Member) => {
     haptic(6);
@@ -100,7 +96,7 @@ export default function ProfileBar({ s, active, today, year }: { s: FamilyState;
 
       {open && (
         <div className="sheet-backdrop" role="presentation" onClick={() => setOpen(false)}>
-          <div className="sheet pb-sheet" role="dialog" aria-modal="true" aria-label={tr("Family")} onClick={(e) => e.stopPropagation()}>
+          <div ref={dlg} className="sheet pb-sheet" role="dialog" aria-modal="true" aria-label={tr("Family")} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-grip" aria-hidden />
             <h2>{tr("Your family today")}</h2>
             <p className="muted small">{tr("Tap someone to see or update their day. Tap 🔔 to remind them about what's left.")}</p>

@@ -26,7 +26,7 @@ export default function BlogIndex() {
         {posts.map((p) => (
           <Link key={p.slug} href={`/blog/${p.slug}`} className="card">
             <span className="pill">{p.tags[0] ?? "Health"}</span>
-            <h3>{p.title}</h3>
+            <h2 className="card-title">{p.title}</h2>
             <p>{p.description}</p>
             <p className="small" style={{ marginTop: 8 }}>
               {fmt(p.date)} · {p.readingMinutes} min read

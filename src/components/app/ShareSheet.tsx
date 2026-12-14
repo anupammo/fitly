@@ -1,5 +1,6 @@
 "use client";
 // "Share" button and sheet: a preview of the achievement card and one-tap targets.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { t as tr, useLang } from "@/lib/i18n";
@@ -43,19 +44,17 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
   const [preview, setPreview] = useState<string | null>(null);
   const [format, setFormat] = useState<ShareFormat>("post");
   const footer = tr("Free health app for Indian families");
+  const dlg = useDialog(onClose);
   useEffect(() => {
     let url: string | null = null;
     setPreview(null);
     void shareImage(spec, footer, format).then((b) => {
       if (b) setPreview((url = URL.createObjectURL(b)));
     });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [spec, footer, onClose, format]);
+  }, [spec, footer, format]);
 
   const go = async (target: ShareTarget) => {
     const ok = await shareTo(target, spec, text, footer, format);
@@ -68,7 +67,7 @@ export default function ShareSheet({ spec, text, onClose }: { spec: ShareSpec; t
 
   return createPortal(
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
-      <div className="sheet share-sheet" role="dialog" aria-modal="true" aria-label={tr("Share your achievement")} onClick={(e) => e.stopPropagation()}>
+      <div ref={dlg} className="sheet share-sheet" role="dialog" aria-modal="true" aria-label={tr("Share your achievement")} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden />
         <h2>{tr("Share your achievement")}</h2>
         <p className="muted small">{tr("Inspire friends and family. Your health details are never shared, only this card.")}</p>

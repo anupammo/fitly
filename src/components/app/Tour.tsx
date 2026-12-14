@@ -1,5 +1,6 @@
 "use client";
 // A 4-card tour the first time someone reaches Today. Skippable; shown once per phone.
+import { useDialog } from "@/lib/useDialog";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { t as tr, useLang } from "@/lib/i18n";
@@ -20,17 +21,18 @@ export default function Tour() {
       if (!localStorage.getItem(KEY)) setI(0);
     } catch {}
   }, []);
-  if (i === null) return null;
   const done = () => {
     try {
       localStorage.setItem(KEY, new Date().toISOString());
     } catch {}
     setI(null);
   };
+  const dlg = useDialog(done, i !== null);
+  if (i === null) return null;
   const c = CARDS[i];
   return (
     <div className="sheet-backdrop tour" role="presentation">
-      <div className="sheet tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <div ref={dlg} className="sheet tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
         <p className="tour-emoji" aria-hidden>
           {c.emoji}
         </p>

@@ -248,7 +248,7 @@ export default function GrowthApp() {
       ) : (
         <>
           {kids.length > 1 && (
-            <div className="chips who" role="tablist" aria-label={tr("Children")}>
+            <div className="chips who" role="group" aria-label={tr("Children")}>
               {kids.map((k) => (
                 <button key={k.id} type="button" aria-pressed={k.id === active?.id} onClick={() => setOpen(k.id)}>
                   <Avatar member={k} size={22} year={year} /> {k.name}

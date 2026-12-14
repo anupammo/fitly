@@ -166,7 +166,7 @@ export default function Tracker() {
 
       <div className="tracker-grid">
         <section className="card">
-          <h3>Water</h3>
+          <h2 className="card-title">Water</h2>
           <div className="counter">
             <button onClick={() => updateDay({ water: Math.max(0, day.water - 1) })} aria-label="Remove a glass">
               −
@@ -181,7 +181,7 @@ export default function Tracker() {
         </section>
 
         <section className="card">
-          <h3>Steps</h3>
+          <h2 className="card-title">Steps</h2>
           <input type="number" inputMode="numeric" min={0} value={day.steps || ""} placeholder="0" onChange={(e) => updateDay({ steps: numberOr0(e.target.value) })} aria-label="Steps" />
           <p className="small">
             Goal {g.steps.toLocaleString("en-IN")} · ≈ {((day.steps * state.profile.height * 0.414) / 100000).toFixed(1)} km
@@ -190,7 +190,7 @@ export default function Tracker() {
         </section>
 
         <section className="card" style={{ gridColumn: "1 / -1" }}>
-          <h3>Food</h3>
+          <h2 className="card-title">Food</h2>
           <p className="small">
             {Math.round(totals.kcal).toLocaleString("en-IN")} of {g.calories.toLocaleString("en-IN")} kcal · {Math.round(totals.protein)} of{" "}
             {g.proteinG} g protein
@@ -245,7 +245,7 @@ export default function Tracker() {
         </section>
 
         <section className="card">
-          <h3>Sleep</h3>
+          <h2 className="card-title">Sleep</h2>
           <div className="field-row sleep-times">
             <div className="field">
               <label htmlFor="tr-bed">🌙 Went to bed</label>
@@ -267,7 +267,7 @@ export default function Tracker() {
         </section>
 
         <section className="card">
-          <h3>Weight</h3>
+          <h2 className="card-title">Weight</h2>
           <span className="with-unit">
             <input
               type="number"
@@ -289,7 +289,7 @@ export default function Tracker() {
         </section>
 
         <section className="card">
-          <h3>Mood</h3>
+          <h2 className="card-title">Mood</h2>
           <div className="mood">
             {MOODS.map(([m, label]) => (
               <button key={m} aria-pressed={day.mood === m} onClick={() => updateDay({ mood: day.mood === m ? null : m })}>
