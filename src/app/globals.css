@@ -1133,3 +1133,22 @@ details.intake .meal-log { margin-top: 8px; }
 .food-emoji { margin-right: 6px; font-size: 1.1em; }
 .food-hero { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; font-size: 3rem; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); margin-bottom: 8px; }
 .shop-cat label { align-items: center; }
+
+/* Morning sleep question on Today */
+.morning-sleep { display: grid; gap: 12px; border: 2px solid color-mix(in srgb, #f59e0b 45%, var(--border)); background: linear-gradient(135deg, color-mix(in srgb, #fde68a 35%, var(--surface)), var(--surface)); }
+.ms-head { display: flex; gap: 12px; align-items: center; }
+.ms-head h2 { margin: 0; font-size: 1.15rem; }
+.ms-head p { margin: 2px 0 0; }
+.ms-sun { font-size: 2.2rem; line-height: 1; }
+.ms-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.chip-btn { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; color: inherit; }
+.ms-hours { color: var(--brand); }
+
+/* Header language: one globe icon with a small menu */
+.lang-menu { position: relative; flex: none; }
+.site-header .lang-menu .lang-btn { margin-left: 0; }
+.lang-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 170px; display: grid; padding: 6px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.lang-pop button { display: flex; justify-content: space-between; gap: 8px; border: 0; background: none; font: inherit; font-weight: 600; text-align: left; padding: 10px 12px; border-radius: 10px; color: var(--text); cursor: pointer; }
+.lang-pop button[aria-checked="true"] { color: var(--brand); background: var(--brand-soft); }
+.lang-pop button:hover { background: var(--brand-soft); }
+.lang-more { font-size: .85rem; padding: 8px 12px; border-top: 1px solid var(--border); margin-top: 4px; }

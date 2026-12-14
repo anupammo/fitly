@@ -23,6 +23,7 @@ import WhoAmICard from "./WhoAmICard";
 import TaskSheet from "./TaskSheet";
 import MealLog from "./MealLog";
 import Tour from "./Tour";
+import MorningSleep from "./MorningSleep";
 
 /** What tapping a checklist card offers. */
 const TASK_MORE: Record<string, string> = {
@@ -219,6 +220,7 @@ export default function TodayApp() {
       <CoachBubble mood={coach.mood} text={tr(coach.text)} />
       <WhoAmICard />
       <Tour />
+      <MorningSleep key={active.id} member={active} today={today} />
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">

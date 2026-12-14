@@ -65,6 +65,7 @@ export const NUDGE_TEXT: Record<string, string[]> = {
   "warn.ok": ["✅ On track: {done} of {total} tasks done today. Keep going!"],
   "act.water": ["+1 glass 💧"],
   "act.done": ["Log it ✅"],
+  "act.sleep": ["Log my sleep 😴"],
 };
 
 /** Which reminders get smart text. */
@@ -131,6 +132,7 @@ export function pickNudge(id: string, snap: Snap | null, now: Date): string | nu
 export function nudgeActions(id: string, snap: Snap | null): { action: string; title: string }[] {
   const label = (k: string, en: string) => snap?.t?.[k]?.[0] ?? en;
   if (id === "n-water-am" || id === "n-water-pm" || id === "q-water") return [{ action: "/today?add=water", title: label("act.water", "+1 glass 💧") }];
+  if (id === "q-sleep") return [{ action: "/today#ms-title", title: label("act.sleep", "Log my sleep 😴") }];
   if (id === "q-move" || id === "q-meals") return [{ action: `/checkin?q=${id.slice(2)}`, title: label("act.done", "Log it ✅") }];
   if (id === "n-lunch" || id === "n-dinner") return [{ action: "/tracker", title: label("act.done", "Log it ✅") }];
   return [];
