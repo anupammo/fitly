@@ -7,6 +7,7 @@ import { FOODS } from "@/data/foods";
 import { t, useLang } from "@/lib/i18n";
 import { parseVoiceLog, speechLang, type VoiceResult } from "@/lib/voiceLog";
 import { waterVolume } from "@/lib/water";
+import { foodEmoji } from "@/data/emoji";
 
 type Recognition = {
   lang: string;
@@ -108,7 +109,9 @@ export default function VoiceLog({ onAdd }: { onAdd: (r: VoiceResult) => void })
         <ul className="voice-items">
           {result.foods.map((f) => (
             <li key={f.slug}>
-              <span>{foodName(f.slug, lang)}</span>
+              <span>
+                <span aria-hidden>{(() => { const x = FOODS.find((y) => y.slug === f.slug); return x ? foodEmoji(x) : "🍽️"; })()}</span> {foodName(f.slug, lang)}
+              </span>
               <span className="voice-qty">
                 <button type="button" onClick={() => change(f.slug, -0.5)} aria-label={t("Less")}>−</button>
                 <b>{f.qty}</b>

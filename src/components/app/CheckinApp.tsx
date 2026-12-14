@@ -9,9 +9,15 @@ import { fx, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamil
 import { t as tr, useLang } from "@/lib/i18n";
 import Icon3D from "@/components/Icon3D";
 import Avatar from "./Avatar";
+import MealLog from "./MealLog";
+import { mealDay, SLOTS, TIMED, type TimedSlot } from "@/lib/meals";
+import { mealScore, mealWeek, plannedTime, rhythmTips, sleepScore, sleepWeek, type Score } from "@/lib/rhythm";
+import { addDays } from "@/lib/calculators";
+import { foodEmoji } from "@/data/emoji";
+import { foodName } from "./TaskSheet";
 
-type Q = "sleep" | "water" | "work" | "move";
-const ORDER: Q[] = ["sleep", "water", "work", "move"];
+type Q = "sleep" | "meals" | "water" | "work" | "move";
+const ORDER: Q[] = ["sleep", "meals", "water", "work", "move"];
 const MINUTES = [15, 30, 45, 60, 90];
 
 export default function CheckinApp() {
@@ -52,13 +58,14 @@ export default function CheckinApp() {
   };
 
   const cards: Record<Q, React.ReactNode> = {
-    sleep: <SleepCard key="sleep" m={m} h={h} onSave={save} />,
+    sleep: <SleepCard key={`sleep-${m.id}`} m={m} h={h} today={today} onSave={save} />,
+    meals: <MealsCard key={`meals-${m.id}`} m={m} h={h} today={today} onSave={save} />,
     water: <WaterCard key="water" m={m} today={today} />,
     work: kid ? null : <WorkCard key="work" m={m} h={h} onSave={save} />,
     move: <MoveCard key="move" m={m} h={h} today={today} onSave={save} />,
   };
   const order = focus ? [focus, ...ORDER.filter((q) => q !== focus)] : ORDER;
-  const tips = insights(s, m, today);
+  const tips = [...rhythmTips(s, m, today), ...insights(s, m, today)];
 
   return (
     <div className="checkin">
@@ -106,10 +113,60 @@ function Done({ on }: { on: boolean }) {
   return on ? <span className="answered">✓ {tr("Answered")}</span> : null;
 }
 
-function SleepCard({ m, h, onSave }: { m: Member; h: Habit; onSave: (p: Partial<Habit>) => void }) {
+const FEEL: [number, string, string][] = [
+  [1, "😫", "Exhausted"],
+  [2, "😕", "Tired"],
+  [3, "😐", "Okay"],
+  [4, "🙂", "Rested"],
+  [5, "😄", "Fresh"],
+];
+
+function before(s: ReturnType<typeof useFamily>, m: Member, today: string): Habit[] {
+  const out: Habit[] = [];
+  for (let i = 1; i <= 7; i++) {
+    const h = s.habits?.[addDays(today, -i)]?.[m.id];
+    if (h) out.push(h);
+  }
+  return out;
+}
+
+/** A score out of 100 with its parts. */
+export function ScoreView({ title, sc }: { title: string; sc: Score }) {
+  return (
+    <div className={`score-view grade-${sc.grade}`}>
+      <div className="score-ring" style={{ ["--p" as string]: `${sc.score}` }} role="img" aria-label={tr("{title}: {n} out of 100", { title, n: sc.score })}>
+        <b>{sc.score}</b>
+        <small>{tr(sc.label)}</small>
+      </div>
+      <ul className="score-parts">
+        {sc.parts.map((p) => (
+          <li key={p.key}>
+            <span>
+              <b>{tr(p.label)}</b> <small className="muted">{tr(p.note, p.vars)}</small>
+            </span>
+            <div className="bar" aria-hidden>
+              <div style={{ width: `${(p.got / p.max) * 100}%` }} />
+            </div>
+            <small>
+              {p.got}/{p.max}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SleepCard({ m, h, today, onSave }: { m: Member; h: Habit; today: string; onSave: (p: Partial<Habit>) => void }) {
+  const s = useFamily();
   const [bed, setBed] = useState(h.bed ?? m.routine?.bed ?? "23:00");
   const [wake, setWake] = useState(h.wake ?? m.routine?.wake ?? "06:30");
+  const [quality, setQuality] = useState<number | undefined>(h.quality);
+  const [wakes, setWakes] = useState<number>(h.wakes ?? 0);
   const hrs = sleptHours(bed, wake);
+  const sc = h.bed ? sleepScore(h, m, today, before(s, m, today)) : null;
+  const week = sleepWeek(s, m, today);
+  const maxH = Math.max(10, ...week.nights.map((n) => n.hours ?? 0));
   return (
     <section className="card q-card">
       <div className="q-head">
@@ -128,9 +185,145 @@ function SleepCard({ m, h, onSave }: { m: Member; h: Habit; onSave: (p: Partial<
         </div>
       </div>
       {hrs !== null && <p className="muted small">{tr("{n} hours of sleep", { n: hrs })}</p>}
-      <button className="btn" onClick={() => onSave({ bed, wake })}>
+      <div className="field">
+        <span className="label">{tr("How rested do you feel?")}</span>
+        <div className="chips feel" role="radiogroup" aria-label={tr("How rested do you feel?")}>
+          {FEEL.map(([v, e, label]) => (
+            <button key={v} type="button" role="radio" aria-checked={quality === v} onClick={() => setQuality(v)}>
+              <span aria-hidden>{e}</span> {tr(label)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="field">
+        <span className="label">{tr("Woke up in the night")}</span>
+        <div className="segmented">
+          {[0, 1, 2, 3].map((x) => (
+            <button key={x} type="button" aria-pressed={wakes === x} onClick={() => setWakes(x)}>
+              {x === 0 ? tr("Not at all") : x === 3 ? "3+" : x}
+            </button>
+          ))}
+        </div>
+      </div>
+      <button className="btn" onClick={() => onSave({ bed, wake, quality, wakes })}>
         {tr("Save")}
       </button>
+      {sc && <ScoreView title={tr("Sleep score")} sc={sc} />}
+      {week.logged > 0 && (
+        <div className="sleep-week">
+          <h3 className="ts-h">{tr("Sleep this week")}</h3>
+          <div className="sleep-bars" role="img" aria-label={tr("Average {h} hours, score {n}", { h: week.avgHours ?? 0, n: week.avgScore ?? 0 })}>
+            {week.nights.map((n) => (
+              <div key={n.date} className={`sleep-bar${n.score === null ? " empty" : n.score >= 70 ? " ok" : n.score >= 50 ? " mid" : " low"}`}>
+                <small>{n.hours ?? "–"}</small>
+                <span style={{ height: `${((n.hours ?? 0) / maxH) * 100}%` }} />
+                <small className="muted">{tr(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${n.date}T12:00:00`).getDay()])}</small>
+              </div>
+            ))}
+          </div>
+          <p className="small">
+            {tr("Average {h} h a night, score {n}. Usually in bed at {bed}, up at {wake}.", { h: week.avgHours ?? 0, n: week.avgScore ?? 0, bed: week.avgBed ?? "–", wake: week.avgWake ?? "–" })}
+          </p>
+          {week.patterns.length > 0 && (
+            <p className="pattern-tags">
+              {week.patterns.map((p) => (
+                <span key={p} className="tag">
+                  {tr(p)}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function MealsCard({ m, h, today, onSave }: { m: Member; h: Habit; today: string; onSave: (p: Partial<Habit>) => void }) {
+  const s = useFamily();
+  const [times, setTimes] = useState<Partial<Record<TimedSlot, string>>>(() => Object.fromEntries(TIMED.map((x) => [x, h.meals?.[x] ?? plannedTime(m, x)])));
+  const [had, setHad] = useState<Partial<Record<TimedSlot, boolean>>>(() =>
+    Object.fromEntries(TIMED.map((x) => [x, h.meals ? !!h.meals[x] && h.meals[x] !== "skip" : x !== "tiffin" && x !== "snacks"])),
+  );
+  const day = useMemo(() => mealDay(s.diary?.[today]?.[m.id]?.food, m), [s.diary, today, m]);
+  const sc = h.meals ? mealScore(h, m, today, before(s, m, today)) : null;
+  const week = mealWeek(s, m, today);
+  const onTask = (id: string, delta: number) =>
+    updateFamily((st) => {
+      const v = st.logs[today]?.[m.id]?.[id] ?? 0;
+      return { ...st, logs: { ...st.logs, [today]: { ...st.logs[today], [m.id]: { ...st.logs[today]?.[m.id], [id]: Math.max(0, v + delta) } } } };
+    });
+  const submit = () => {
+    const meals: NonNullable<Habit["meals"]> = {};
+    for (const x of TIMED) meals[x] = had[x] ? times[x] : x === "breakfast" || x === "lunch" || x === "dinner" ? "skip" : undefined;
+    for (const x of TIMED) if (meals[x] === undefined) delete meals[x];
+    onSave({ meals });
+  };
+  return (
+    <section className="card q-card">
+      <div className="q-head">
+        <Icon3D name="bowl" size={36} />
+        <h2>{tr("Meals today")}</h2>
+        <Done on={!!h.meals} />
+      </div>
+      <p className="muted small">{tr("When did you eat? Untick a meal you skipped.")}</p>
+      <ul className="meal-times">
+        {TIMED.map((x) => {
+          const meta = SLOTS.find((z) => z.id === x)!;
+          const items = day.slots.find((z) => z.slot === x)!;
+          return (
+            <li key={x}>
+              <label className="check-row">
+                <input type="checkbox" checked={!!had[x]} onChange={(e) => setHad({ ...had, [x]: e.target.checked })} />
+                <span aria-hidden>{meta.emoji}</span> <b>{tr(meta.label)}</b>
+              </label>
+              <input type="time" aria-label={tr("{meal} time", { meal: tr(meta.label) })} value={times[x] ?? ""} disabled={!had[x]} onChange={(e) => e.target.value && setTimes({ ...times, [x]: e.target.value })} />
+              {items.entries.length > 0 && (
+                <small className="muted meal-had">
+                  {items.entries.map(({ f }) => `${foodEmoji(f)} ${foodName(f)}`).join(", ")} · {Math.round(items.totals.kcal)} kcal
+                </small>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <button className="btn" onClick={submit}>
+        {tr("Save meal times")}
+      </button>
+      {sc && <ScoreView title={tr("Meal timing score")} sc={sc} />}
+      {week.days >= 2 && (
+        <div className="sleep-week">
+          <h3 className="ts-h">{tr("Your usual meal times this week")}</h3>
+          <ul className="usual-times">
+            {week.slots
+              .filter((x) => x.eaten || x.skipped)
+              .map((x) => {
+                const meta = SLOTS.find((z) => z.id === x.slot)!;
+                return (
+                  <li key={x.slot}>
+                    <span aria-hidden>{meta.emoji}</span> {tr(meta.label)} <b>{x.avg ?? "–"}</b>
+                    {x.skipped > 0 && <small className="muted"> · {tr("skipped {n}×", { n: x.skipped })}</small>}
+                  </li>
+                );
+              })}
+          </ul>
+          {week.patterns.length > 0 && (
+            <p className="pattern-tags">
+              {week.patterns.map((p) => (
+                <span key={p} className="tag">
+                  {tr(p)}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
+      <details className="intake">
+        <summary>
+          <b>{tr("What did you eat and drink?")}</b> <small className="muted">· {Math.round(day.total.kcal)} kcal · {tr("calories, protein, vitamins and minerals")}</small>
+        </summary>
+        <MealLog member={m} date={today} onTask={onTask} />
+      </details>
     </section>
   );
 }

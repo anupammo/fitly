@@ -131,7 +131,8 @@ export function pickNudge(id: string, snap: Snap | null, now: Date): string | nu
 export function nudgeActions(id: string, snap: Snap | null): { action: string; title: string }[] {
   const label = (k: string, en: string) => snap?.t?.[k]?.[0] ?? en;
   if (id === "n-water-am" || id === "n-water-pm" || id === "q-water") return [{ action: "/today?add=water", title: label("act.water", "+1 glass 💧") }];
-  if (id === "q-move" || id === "n-lunch" || id === "n-dinner") return [{ action: id === "q-move" ? "/checkin?q=move" : "/tracker", title: label("act.done", "Log it ✅") }];
+  if (id === "q-move" || id === "q-meals") return [{ action: `/checkin?q=${id.slice(2)}`, title: label("act.done", "Log it ✅") }];
+  if (id === "n-lunch" || id === "n-dinner") return [{ action: "/tracker", title: label("act.done", "Log it ✅") }];
   return [];
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FOODS, FOOD_CATEGORIES } from "@/data/foods";
+import { foodEmoji } from "@/data/emoji";
 
 export default function FoodSearch() {
   const [q, setQ] = useState("");
@@ -39,6 +40,7 @@ export default function FoodSearch() {
                   <Link href={`/calories/${f.slug}`}>
                     <span>
                       <i className={`diet ${f.diet}`} aria-label={f.diet} />
+                      <span className="food-emoji" aria-hidden>{foodEmoji(f)}</span>
                       {f.name} <span className="muted small">({f.serving})</span>
                     </span>
                     <span className="muted">{f.kcal} kcal</span>

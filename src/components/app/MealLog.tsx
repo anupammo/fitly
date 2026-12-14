@@ -3,7 +3,7 @@
 // protein, vitamins and minerals, a one-tap "Had my usual", and local foods for what is missing.
 import { useMemo, useState } from "react";
 import { FOODS, FOOD_CATEGORIES, type Food } from "@/data/foods";
-import { categoryEmoji, foodEmoji } from "@/data/emoji";
+import { categoryEmoji, foodEmoji, tagEmoji } from "@/data/emoji";
 import { addFood, dailyNeeds, NUTRIENTS, removeEntry, setQty, type FoodEntry } from "@/lib/diary";
 import { currentWeight, isPregnant, targets, type Member } from "@/lib/family";
 import { commonFor, dayGaps, dayKcal, eatsOk, mealDay, slotAt, slotTarget, SLOTS, type MealSlot } from "@/lib/meals";
@@ -190,7 +190,9 @@ export default function MealLog({ member, date, onTask }: Props) {
             {gaps.slice(0, 3).map((g) => (
               <li key={g.key}>
                 <span>
-                  <b>{tr(g.label)}</b>{" "}
+                  <b>
+                    <span aria-hidden>{tagEmoji(g.label)}</span> {tr(g.label)}
+                  </b>{" "}
                   <small className="muted">
                     {fmt(g.have)}/{fmt(g.need)} {g.unit}
                   </small>
@@ -221,7 +223,7 @@ export default function MealLog({ member, date, onTask }: Props) {
               return (
                 <li key={n.key}>
                   <span>
-                    {tr(n.label)}{" "}
+                    <span aria-hidden>{tagEmoji(n.label)}</span> {tr(n.label)}{" "}
                     <small className="muted">
                       · {fmt(have)}/{need[n.key]} {n.unit}
                     </small>
@@ -292,7 +294,9 @@ function AddFoodSheet({ member, slot, onAdd, onClose }: { member: Member; slot: 
               {f.micros &&
                 NUTRIENTS.filter((n) => n.key !== "fiber").map((n) => (
                   <div key={n.key}>
-                    <dt>{tr(n.label)}</dt>
+                    <dt>
+                      {tagEmoji(n.label)} {tr(n.label)}
+                    </dt>
                     <dd>
                       {fmt((f.micros![n.key as keyof typeof f.micros] ?? 0) * qty)} {n.unit}
                     </dd>

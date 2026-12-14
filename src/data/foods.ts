@@ -34,6 +34,8 @@ const rows: Row[] = [
   ["phulka", "Phulka", "फुलका", "Breads", "1 piece", 30, 80, 2.6, 16, 0.5, 2.5, "veg"],
   ["plain-paratha", "Plain Paratha", "सादा पराठा", "Breads", "1 piece", 60, 220, 4.5, 29, 9.5, 3, "veg"],
   ["aloo-paratha", "Aloo Paratha", "आलू पराठा", "Breads", "1 piece", 100, 290, 6, 40, 11.5, 4, "veg"],
+  ["sattu-paratha", "Sattu Paratha", "सत्तू पराठा", "Breads", "1 piece", 100, 260, 9, 38, 8, 6, "veg"],
+  ["litti-chokha", "Litti Chokha", "लिट्टी चोखा", "Breads", "2 litti + chokha", 250, 420, 13, 60, 14, 10, "veg"],
   ["puri", "Puri", "पूरी", "Breads", "1 piece", 25, 100, 1.7, 11, 5.5, 0.6, "veg"],
   ["naan", "Naan", "नान", "Breads", "1 piece", 90, 260, 8, 45, 5, 2, "veg"],
   ["bhatura", "Bhatura", "भटूरा", "Breads", "1 piece", 80, 300, 6, 38, 14, 1.5, "veg"],
@@ -153,6 +155,9 @@ const rows: Row[] = [
   ["nimbu-pani", "Nimbu Pani, no sugar", "नींबू पानी", "Drinks", "1 glass", 250, 10, 0.1, 2.5, 0, 0.1, "veg"],
   ["haldi-doodh", "Haldi Doodh (turmeric milk)", "हल्दी दूध", "Drinks", "1 glass", 250, 150, 7.5, 13, 7.5, 0, "veg"],
   ["sattu-drink", "Sattu Drink", "सत्तू शरबत", "Drinks", "1 glass", 250, 110, 6, 18, 1.5, 4, "veg"],
+  ["sattu-namkeen", "Namkeen Sattu (salted, lemon, jeera)", "नमकीन सत्तू", "Drinks", "1 glass", 250, 120, 6.5, 19, 1.7, 5, "veg"],
+  ["sattu-meetha", "Meetha Sattu with jaggery", "मीठा सत्तू (गुड़)", "Drinks", "1 glass", 265, 175, 6.5, 33, 1.7, 5, "veg"],
+  ["sattu-milk", "Sattu with milk", "दूध वाला सत्तू", "Drinks", "1 glass", 240, 260, 13, 34, 7, 5, "veg"],
   ["orange-juice", "Fresh Orange Juice", "संतरे का जूस", "Drinks", "1 glass", 250, 112, 1.7, 26, 0.5, 0.5, "veg"],
   ["soft-drink", "Cola / Soft Drink", "कोल्ड ड्रिंक", "Drinks", "1 can (330 ml)", 330, 140, 0, 35, 0, 0, "veg"],
 

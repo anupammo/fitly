@@ -4,6 +4,8 @@ import Link from "next/link";
 import { waterProgress, waterVolume } from "@/lib/water";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FOODS } from "@/data/foods";
+import { foodEmoji } from "@/data/emoji";
+import { sleptHours } from "@/lib/habits";
 import VoiceLog from "./VoiceLog";
 import type { VoiceResult } from "@/lib/voiceLog";
 import { ACTIVITY_LEVELS, addDays, type ActivityLevel, type Sex, type WeightGoal } from "@/lib/calculators";
@@ -202,7 +204,7 @@ export default function Tracker() {
                   <li key={f.slug}>
                     <button onClick={() => addFood(f.slug)}>
                       <span>
-                        {f.name} <span className="muted small">({f.serving})</span>
+                        <span aria-hidden>{foodEmoji(f)}</span> {f.name} <span className="muted small">({f.serving})</span>
                       </span>
                       <span className="muted">{f.kcal} kcal</span>
                     </button>
@@ -219,7 +221,7 @@ export default function Tracker() {
                 return (
                   <li key={e.slug}>
                     <span>
-                      {e.qty} × <Link href={`/calories/${f.slug}`}>{f.name}</Link> <span className="muted small">({f.serving})</span>
+                      <span aria-hidden>{foodEmoji(f)}</span> {e.qty} × <Link href={`/calories/${f.slug}`}>{f.name}</Link> <span className="muted small">({f.serving})</span>
                     </span>
                     <span>
                       {Math.round(f.kcal * e.qty)} kcal{" "}
@@ -243,10 +245,23 @@ export default function Tracker() {
 
         <section className="card">
           <h3>Sleep</h3>
-          <span className="with-unit">
-            <input type="number" inputMode="decimal" min={0} max={24} step={0.5} value={day.sleep || ""} placeholder="0" onChange={(e) => updateDay({ sleep: Math.min(24, numberOr0(e.target.value)) })} aria-label="Hours slept" />
-            <span className="unit">hours</span>
-          </span>
+          <div className="field-row sleep-times">
+            <div className="field">
+              <label htmlFor="tr-bed">🌙 Went to bed</label>
+              <input id="tr-bed" type="time" value={day.bed ?? ""} onChange={(e) => updateDay({ bed: e.target.value || undefined, sleep: sleptHours(e.target.value, day.wake) ?? day.sleep })} />
+            </div>
+            <div className="field">
+              <label htmlFor="tr-wake">☀️ Woke up</label>
+              <input id="tr-wake" type="time" value={day.wake ?? ""} onChange={(e) => updateDay({ wake: e.target.value || undefined, sleep: sleptHours(day.bed, e.target.value) ?? day.sleep })} />
+            </div>
+          </div>
+          <p className="muted small">
+            {day.bed && day.wake
+              ? `${day.sleep} hours of sleep · goal ${g.sleepHours} h`
+              : day.sleep
+                ? `${day.sleep} hours logged. Add bed and wake-up times to track your sleep pattern.`
+                : "Enter the time you went to bed last night and the time you woke up."}
+          </p>
           <Progress value={day.sleep} goal={g.sleepHours} label="Sleep" />
         </section>
 

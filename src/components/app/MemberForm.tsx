@@ -1,5 +1,6 @@
 "use client";
 // Four-step profile wizard: basics, body, lifestyle, routine. Data stays on this phone.
+import { sleptHours } from "@/lib/habits";
 import { useEffect, useState } from "react";
 import { ACTIVITY_LEVELS, type ActivityLevel } from "@/lib/calculators";
 import {
@@ -20,7 +21,13 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
   const [consent, setConsent] = useState(!isNew);
   const [guardian, setGuardian] = useState(!!initial.guardianConsentAt);
   const set = <K extends keyof Member>(k: K, v: Member[K]) => setM((x) => ({ ...x, [k]: v }));
-  const setR = <K extends keyof Routine>(k: K, v: Routine[K]) => setM((x) => ({ ...x, routine: { ...(x.routine ?? defaultRoutine(stageOf(year - x.birthYear))), [k]: v } }));
+  const setR = <K extends keyof Routine>(k: K, v: Routine[K]) =>
+    setM((x) => {
+      const routine = { ...(x.routine ?? defaultRoutine(stageOf(year - x.birthYear))), [k]: v };
+      // Usual sleep follows the bedtime and wake-up times.
+      const hrs = k === "bed" || k === "wake" ? sleptHours(routine.bed, routine.wake) : null;
+      return { ...x, routine, sleepHours: hrs ?? x.sleepHours };
+    });
   const r = m.routine!;
   const age = year - m.birthYear;
   const grown = stageOf(age) === "adult" || stageOf(age) === "senior";
@@ -199,9 +206,16 @@ export default function MemberForm({ initial, year, isNew, onSave, onCancel }: {
           )}
           <div className="field-row">
             <div className="field">
-              <label htmlFor="mf-sleep">{tr("Sleep on a usual night (hours)")}</label>
-              <input id="mf-sleep" inputMode="decimal" value={m.sleepHours || ""} onChange={(e) => set("sleepHours", num(e.target.value, 0, 16) ?? 0)} />
+              <label htmlFor="mf-sleep-bed">🌙 {tr("Usually goes to bed")}</label>
+              <input id="mf-sleep-bed" type="time" value={r.bed} onChange={(e) => e.target.value && setR("bed", e.target.value)} />
             </div>
+            <div className="field">
+              <label htmlFor="mf-sleep-wake">☀️ {tr("Usually wakes up")}</label>
+              <input id="mf-sleep-wake" type="time" value={r.wake} onChange={(e) => e.target.value && setR("wake", e.target.value)} />
+            </div>
+          </div>
+          <p className="muted small">{tr("{n} hours of sleep on a usual night", { n: m.sleepHours })}</p>
+          <div className="field-row">
             <div className="field">
               <label htmlFor="mf-water">{tr("Glasses of water a day")}</label>
               <input id="mf-water" inputMode="numeric" value={m.waterGlasses || ""} onChange={(e) => set("waterGlasses", num(e.target.value, 0, 30) ?? 0)} />

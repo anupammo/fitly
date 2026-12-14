@@ -1,6 +1,7 @@
 "use client";
 // Opens from a checklist card on Today: what to eat or drink for this task (with vitamins and
 // minerals), an activity logger for walking, sport and play, and why the task matters.
+import { foodEmoji, tagEmoji } from "@/data/emoji";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { FOODS, type Food } from "@/data/foods";
@@ -152,7 +153,7 @@ function FoodPicker({ member, task, date, value, onSet }: { member: Member; task
               const f = FOODS.find((x) => x.slug === e.slug);
               return (
                 <button key={e.id} type="button" onClick={() => remove(e.id)} aria-label={tr("Remove {name}", { name: f ? foodName(f) : e.slug })}>
-                  {f ? foodName(f) : e.slug} <span aria-hidden>×</span>
+                  {f && <span aria-hidden>{foodEmoji(f)}</span>} {f ? foodName(f) : e.slug} <span aria-hidden>×</span>
                 </button>
               );
             })}
@@ -185,6 +186,9 @@ function ChoiceRow({ c, member, date, open, onToggle, onAdd }: { c: Choice; memb
   const need = dailyNeeds(member, date);
   return (
     <li className={`ts-choice${open ? " is-open" : ""}`}>
+      <span className="food-pic" aria-hidden>
+        {foodEmoji(f)}
+      </span>
       <button type="button" className="ts-choice-main" onClick={onToggle} aria-expanded={open}>
         <b>{foodName(f)}</b>
         <span className="muted small">
@@ -192,7 +196,10 @@ function ChoiceRow({ c, member, date, open, onToggle, onAdd }: { c: Choice; memb
         </span>
         <span className="ts-tags">
           {c.why.map((w) => (
-            <i key={w}>{tr(w)}</i>
+            <i key={w}>
+              {tagEmoji(w) && <span aria-hidden>{tagEmoji(w)} </span>}
+              {tr(w)}
+            </i>
           ))}
         </span>
         {c.caution && <span className="ts-caution">{tr(c.caution)}</span>}
@@ -203,15 +210,15 @@ function ChoiceRow({ c, member, date, open, onToggle, onAdd }: { c: Choice; memb
       {open && (
         <dl className="ts-nutri">
           <div>
-            <dt>{tr("Fibre")}</dt>
+            <dt>🥬 {tr("Fibre")}</dt>
             <dd>{fmt(f.fiber)} g</dd>
           </div>
           <div>
-            <dt>{tr("Carbs")}</dt>
+            <dt>🌾 {tr("Carbs")}</dt>
             <dd>{fmt(f.carbs)} g</dd>
           </div>
           <div>
-            <dt>{tr("Fat")}</dt>
+            <dt>🧈 {tr("Fat")}</dt>
             <dd>{fmt(f.fat)} g</dd>
           </div>
           {f.micros &&
@@ -219,7 +226,9 @@ function ChoiceRow({ c, member, date, open, onToggle, onAdd }: { c: Choice; memb
               const val = f.micros![n.key as keyof typeof f.micros];
               return (
                 <div key={n.key}>
-                  <dt>{tr(n.label)}</dt>
+                  <dt>
+                    {tagEmoji(n.label)} {tr(n.label)}
+                  </dt>
                   <dd>
                     {fmt(val)} {n.unit} <small>({Math.round((val / need[n.key]) * 100)}%)</small>
                   </dd>
@@ -240,7 +249,9 @@ function SugarList() {
       <ul className="ts-avoid">
         {list.map((f) => (
           <li key={f.slug}>
-            <b>{foodName(f)}</b>
+            <b>
+              <span aria-hidden>{foodEmoji(f)}</span> {foodName(f)}
+            </b>
             <span className="muted small">
               {f.kcal} kcal · {fmt(f.carbs)} g {tr("carbs")}
             </span>
@@ -262,7 +273,7 @@ function NutrientBars({ nut, member, date, onAdd }: { nut: ReturnType<typeof day
           return (
             <li key={n.key}>
               <span>
-                {tr(n.label)} <small className="muted">· {tr(n.helps)}</small>
+                <span aria-hidden>{tagEmoji(n.label)}</span> {tr(n.label)} <small className="muted">· {tr(n.helps)}</small>
               </span>
               <div className="bar">
                 <div style={{ width: `${pct * 100}%` }} />
@@ -278,7 +289,7 @@ function NutrientBars({ nut, member, date, onAdd }: { nut: ReturnType<typeof day
           <span key={f.slug}>
             {i > 0 && ", "}
             <button type="button" className="link-button" onClick={() => onAdd(f)}>
-              {foodName(f)}
+              <span aria-hidden>{foodEmoji(f)}</span> {foodName(f)}
             </button>
           </span>
         ))}

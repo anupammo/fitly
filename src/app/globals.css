@@ -1087,3 +1087,49 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 @media (prefers-color-scheme: dark) { .task-xp { color: #f2b94a; } }
 .acct-invite { display: grid; gap: 6px; margin-top: 6px; }
 .acct-url { display: block; word-break: break-all; font-size: 0.75rem; padding: 6px 8px; border-radius: 8px; background: var(--bg); margin-top: 4px; }
+
+/* Daily check-in: sleep and meal-timing scores, weekly patterns */
+.score-view { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface-2, rgba(6,122,82,.06)); }
+.score-ring { --c: var(--brand); width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--card, #fff) 74%, transparent 76% 100%), conic-gradient(var(--c) calc(var(--p) * 1%), rgba(127,127,127,.18) 0); }
+.score-ring b { font-size: 1.5rem; line-height: 1; }
+.score-ring small { font-size: .7rem; font-weight: 600; }
+.grade-good .score-ring { --c: #2f855a; }
+.grade-fair .score-ring { --c: #b7791f; }
+.grade-poor .score-ring { --c: #c53030; }
+.score-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.score-parts li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: .85rem; }
+.score-parts li > span { grid-column: 1 / -1; }
+.score-parts .bar, .sleep-week .bar { height: 6px; border-radius: 6px; background: rgba(127,127,127,.18); overflow: hidden; align-self: center; }
+.score-parts .bar > div { height: 100%; background: var(--brand); border-radius: 6px; }
+@media (max-width: 380px) { .score-view { grid-template-columns: 1fr; justify-items: center; } .score-parts { width: 100%; } }
+.sleep-week { display: grid; gap: 8px; }
+.sleep-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 120px; align-items: end; }
+.sleep-bar { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; gap: 2px; font-size: .72rem; }
+.sleep-bar > span { align-self: end; width: 100%; min-height: 3px; border-radius: 6px 6px 2px 2px; background: var(--brand); }
+.sleep-bar.mid > span { background: #b7791f; }
+.sleep-bar.low > span { background: #c53030; }
+.sleep-bar.empty > span { background: rgba(127,127,127,.2); }
+.pattern-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.pattern-tags .tag { padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: rgba(6,122,82,.1); color: var(--brand); }
+.meal-times { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.meal-times li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(127,127,127,.15); }
+.meal-times .check-row { margin: 0; }
+.meal-times input[type="time"] { min-width: 7.5rem; }
+.meal-times input[type="time"]:disabled { opacity: .45; }
+.meal-had { grid-column: 1 / -1; }
+.usual-times { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px 12px; font-size: .9rem; }
+.chips.feel button { font-size: .85rem; }
+details.intake { border-top: 1px solid rgba(127,127,127,.15); padding-top: 10px; }
+details.intake > summary { cursor: pointer; padding: 6px 0; }
+details.intake .meal-log { margin-top: 8px; }
+
+/* Food pictures on recommendation cards */
+.ts-choice { grid-template-columns: auto 1fr auto; }
+.ts-choice .ts-nutri { grid-column: 1 / -1; }
+.food-pic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.7rem; line-height: 1;
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface)); }
+.food-pic.sm { width: 32px; height: 32px; border-radius: 10px; font-size: 1.15rem; }
+.food-emoji { margin-right: 6px; font-size: 1.1em; }
+.food-hero { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; font-size: 3rem; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); margin-bottom: 8px; }
+.shop-cat label { align-items: center; }

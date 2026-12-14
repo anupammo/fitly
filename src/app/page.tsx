@@ -7,6 +7,7 @@ import type { IconName } from "@/lib/family";
 import { HomeShare, InviteButton } from "@/components/app/LinkShare";
 import { T } from "@/components/app/LangToggle";
 import { FamilyFlag, FamilyToday, HomeGreeting, HomeHeroCta } from "@/components/app/HomeHello";
+import { foodEmoji } from "@/data/emoji";
 
 const FEATURED = ["bmi-calculator", "calorie-calculator", "protein-calculator", "water-intake-calculator", "period-calculator", "sleep-calculator"];
 const POPULAR_FOODS = ["roti", "white-rice", "idli", "poha", "dal-tadka", "paneer", "samosa", "banana"];
@@ -146,6 +147,7 @@ export default function Home() {
               <Link href={`/calories/${f.slug}`}>
                 <span>
                   <i className={`diet ${f.diet}`} aria-hidden />
+                  <span className="food-emoji" aria-hidden>{foodEmoji(f)}</span>
                   {f.name}
                 </span>
                 <span className="muted">{f.kcal} kcal</span>

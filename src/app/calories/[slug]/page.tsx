@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FOODS, getFood, per100g } from "@/data/foods";
 import { caloriesBurned } from "@/lib/calculators";
+import { foodEmoji } from "@/data/emoji";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,6 +41,9 @@ export default async function FoodPage({ params }: Props) {
       <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link href="/">Home</Link> / <Link href="/calories">Food calories</Link> / {f.name}
       </nav>
+      <div className="food-hero" aria-hidden>
+        {foodEmoji(f)}
+      </div>
       <h1>
         Calories in {f.name} <span className="muted">({f.hindi})</span>
       </h1>
@@ -100,7 +104,10 @@ export default async function FoodPage({ params }: Props) {
             {similar.map((s) => (
               <li key={s.slug}>
                 <Link href={`/calories/${s.slug}`}>
-                  <span>{s.name}</span>
+                  <span>
+                    <span className="food-emoji" aria-hidden>{foodEmoji(s)}</span>
+                    {s.name}
+                  </span>
                   <span className="muted">{s.kcal} kcal</span>
                 </Link>
               </li>

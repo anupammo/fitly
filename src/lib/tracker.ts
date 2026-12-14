@@ -4,7 +4,7 @@ import * as c from "./calculators";
 
 export type Mood = "great" | "good" | "okay" | "low" | "stressed";
 export type FoodEntry = { slug: string; qty: number };
-export type DayLog = { water: number; steps: number; sleep: number; weight: number | null; mood: Mood | null; foods: FoodEntry[] };
+export type DayLog = { water: number; steps: number; sleep: number; weight: number | null; mood: Mood | null; foods: FoodEntry[]; bed?: string; wake?: string };
 export type Profile = { sex: c.Sex; age: number; height: number; weight: number; activity: c.ActivityLevel; goal: c.WeightGoal };
 export type TrackerState = { version: 1; profile: Profile; days: Record<string, DayLog> };
 

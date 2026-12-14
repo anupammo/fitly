@@ -128,7 +128,7 @@ export default function TodayApp() {
   const tip = scope.focus[0] ?? scope.care[0];
   const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, water.target - (p.values.water ?? 0)));
   const hab = s.habits?.[today]?.[active.id];
-  const checkins = hab ? [hab.bed, (p.values.water ?? 0) > 0 || undefined, hab.work, hab.minutes].filter((x) => x !== undefined).length : (p.values.water ?? 0) > 0 ? 1 : 0;
+  const checkins = hab ? [hab.bed, hab.meals, (p.values.water ?? 0) > 0 || undefined, hab.work, hab.minutes].filter((x) => x !== undefined).length : (p.values.water ?? 0) > 0 ? 1 : 0;
   const freezeUsed = stats.frozen.find((d) => d >= addDays(today, -6));
 
   /** Food logged in the meal log also counts on the checklist (fruit and veg servings, protein). */
@@ -413,7 +413,7 @@ export default function TodayApp() {
           <Icon3D name="sparkle" size={36} />
           <span>
             <b>{tr("Daily check-in")}</b>
-            <small>{tr(checkins === 0 ? "Sleep, work and workouts: 4 quick questions" : "{n} of 4 answered today", { n: checkins })}</small>
+            <small>{tr(checkins === 0 ? "Sleep, meals, work and workouts: 5 quick questions" : "{n} of 5 answered today", { n: checkins })}</small>
           </span>
         </Link>
         <Link href="/reminders" className="quick">

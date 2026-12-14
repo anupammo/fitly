@@ -173,7 +173,7 @@ export function zoneOf(r?: Region | null): Zone | null {
 export const LOCAL: Record<Zone, string[]> = {
   east: [
     "rohu-jhol", "small-fish", "hilsa", "prawn-curry", "fish-curry", "egg-curry", "chicken-curry", "mutton-curry", "lal-shak", "palak-sabzi", "drumstick-sabzi", "shukto",
-    "moong-dal", "white-rice", "muri", "sattu-drink", "guava", "papaya", "banana", "amla", "jamun", "litchi", "curd", "mishti-doi", "roasted-chana", "til-seeds",
+    "moong-dal", "white-rice", "muri", "sattu-drink", "sattu-namkeen", "litti-chokha", "sattu-paratha", "guava", "papaya", "banana", "amla", "jamun", "litchi", "curd", "mishti-doi", "roasted-chana", "til-seeds",
   ],
   northeast: ["fish-curry", "small-fish", "chicken-stew", "egg-curry", "white-rice", "lal-shak", "cabbage", "pineapple", "orange", "banana", "papaya", "roasted-chana", "sprouts-salad"],
   south: [
@@ -185,7 +185,7 @@ export const LOCAL: Record<Zone, string[]> = {
     "chaas", "roasted-peanuts", "til-seeds", "guava", "papaya", "banana", "chikoo", "mango", "sprouts-salad", "curd",
   ],
   north: [
-    "roti", "dalia", "besan-chilla", "rajma", "chole", "dal-tadka", "palak-paneer", "sarson-saag", "methi-sabzi", "aloo-gobi", "paneer", "curd", "chaas", "toned-milk",
+    "roti", "sattu-namkeen", "sattu-paratha", "dalia", "besan-chilla", "rajma", "chole", "dal-tadka", "palak-paneer", "sarson-saag", "methi-sabzi", "aloo-gobi", "paneer", "curd", "chaas", "toned-milk",
     "tandoori-chicken", "chicken-curry", "keema", "egg-bhurji", "guava", "apple", "orange", "amla", "pear", "almonds", "walnuts", "roasted-chana", "flax-seeds",
   ],
 };

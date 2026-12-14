@@ -37,7 +37,7 @@ export const moveSteps = (sport: MoveKind, minutes: number) => (sport === "walki
 const SALAD_VEG = new Set(["Vegetables & Salad"]);
 const VEG_DISHES = new Set(["aloo-gobi", "bhindi-masala", "mixed-veg", "palak-paneer", "sambar", "sprouts-salad"]);
 /** Drinks that count as a glass of water, and those that do not because of sugar. */
-const FLUIDS = ["coconut-water", "nimbu-pani", "chaas", "green-tea", "chai-no-sugar", "black-coffee", "masala-chai", "filter-coffee", "haldi-doodh", "sattu-drink", "toned-milk"];
+const FLUIDS = ["coconut-water", "nimbu-pani", "chaas", "green-tea", "chai-no-sugar", "black-coffee", "masala-chai", "filter-coffee", "haldi-doodh", "sattu-drink", "sattu-namkeen", "sattu-meetha", "sattu-milk", "toned-milk"];
 const CAFFEINE = new Set(["green-tea", "chai-no-sugar", "black-coffee", "masala-chai", "filter-coffee"]);
 export const SUGARY = ["soft-drink", "sugarcane-juice", "sweet-lassi", "orange-juice", "jalebi", "gulab-jamun", "rasgulla", "besan-ladoo", "kheer", "mishti-doi", "masala-chai"];
 export const SWAPS = ["nimbu-pani", "chaas", "coconut-water", "guava", "orange", "roasted-chana", "roasted-makhana", "curd"];
@@ -100,7 +100,7 @@ export function scoreFood(f: Food, task: string, m: Member, todayIso: string, ct
   if ((stage === "child" || stage === "teen" || stage === "senior") && pct("calcium") >= 0.12) score += 0.6;
   if (m.goal === "lose") score += f.kcal <= 60 ? 0.6 : f.kcal > 150 ? -0.8 : 0;
   if ((ctx.activeMin ?? 0) >= 30 || (m.routine?.sports.length ?? 0) > 0) {
-    if (["banana", "coconut-water", "chaas", "sattu-drink", "watermelon", "dates"].includes(f.slug)) {
+    if (["banana", "coconut-water", "chaas", "sattu-drink", "sattu-namkeen", "sattu-milk", "watermelon", "dates"].includes(f.slug)) {
       score += 0.8;
       why.unshift("Refuels after sport");
     }

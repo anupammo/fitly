@@ -8,6 +8,7 @@ import { t as tr, useLang } from "@/lib/i18n";
 import { addShop, CAT_ORDER, clearDone, SHOP_CATS, shopItems, shopText, suggestions, updateShop } from "@/lib/shopping";
 import { shareLinkTo } from "@/lib/share";
 import Icon3D from "@/components/Icon3D";
+import { shopCatEmoji, shopEmoji } from "@/data/emoji";
 
 export default function ShoppingApp() {
   useLang();
@@ -66,7 +67,9 @@ export default function ShoppingApp() {
         if (!list.length) return null;
         return (
           <section key={cat} className="shop-cat">
-            <h2>{tr(SHOP_CATS[cat])}</h2>
+            <h2>
+              <span aria-hidden>{shopCatEmoji(cat)}</span> {tr(SHOP_CATS[cat])}
+            </h2>
             <ul>
               {list.map((i) => (
                 <li key={i.id}>
@@ -79,6 +82,9 @@ export default function ShoppingApp() {
                         updateFamily((st) => updateShop(st, i.id, { done: true }));
                       }}
                     />
+                    <span className="food-pic sm" aria-hidden>
+                      {shopEmoji(i.name, i.cat)}
+                    </span>
                     <span>
                       <b>{i.name}</b>
                       {i.qty && <span className="muted"> · {i.qty}</span>}

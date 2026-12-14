@@ -158,6 +158,10 @@ export type Habit = {
   sit?: number; // hours sitting
   sports?: Sport[];
   minutes?: number; // minutes of sport or workout
+  quality?: number; // how rested on waking, 1 (exhausted) to 5 (fresh)
+  wakes?: number; // times woken in the night (3 means 3 or more)
+  /** When each meal was eaten today, "08:15", or "skip". */
+  meals?: Partial<Record<"breakfast" | "tiffin" | "lunch" | "snacks" | "dinner", string>>;
   at?: string; // when last answered (ISO), to pick the newer side when syncing
 };
 
@@ -221,7 +225,7 @@ export const nudgeReminders = (): Reminder[] => [
   { id: "n-streak", time: "21:30", label: "Tick off today's checklist", memberId: null, enabled: true, url: "/today", auto: true, tier: 1 },
 ];
 
-const Q_TIERS: Record<string, 1 | 2 | 3> = { "q-sleep": 1, "q-tip": 1, "q-move": 1, "q-desk": 2, "q-water": 3, "q-work": 3 };
+const Q_TIERS: Record<string, 1 | 2 | 3> = { "q-sleep": 1, "q-meals": 1, "q-tip": 1, "q-move": 1, "q-desk": 2, "q-water": 3, "q-work": 3 };
 
 /** Turn the tiered reminders on or off for a notification level. Reminders without a tier are left alone. */
 export function applyNudgeLevel(reminders: Reminder[], level: NudgeLevel): Reminder[] {
@@ -279,6 +283,8 @@ export function checkinReminders(m?: Member): Reminder[] {
   }
   const moveAt = r?.when === "morning" ? Math.min(wake + 120, toMin("10:00")) : toMin("19:00");
   out.push({ id: "q-move", time: hhmmOf(moveAt), label: "Did you play or work out today? Log it", memberId: null, enabled: true, url: "/checkin?q=move", auto: true });
+  const dinner = m?.day?.meals?.dinner && validTime(m.day.meals.dinner) ? toMin(m.day.meals.dinner) : toMin("20:30");
+  out.push({ id: "q-meals", time: hhmmOf(Math.min(dinner + 45, toMin("23:00"))), label: "Log today's meal times and what you ate", memberId: null, enabled: true, url: "/checkin?q=meals", auto: true });
   return out.map((x) => ({ ...x, tier: Q_TIERS[x.id], enabled: Q_TIERS[x.id] <= 2 }));
 }
 
@@ -335,6 +341,11 @@ export function parseFamily(raw: string | null): FamilyState {
       out.checkins = true;
     }
     if (!s.nudges) Object.assign(out, addNudges(out));
+    // The evening meal-times question came later: add it once to families that have the others.
+    if (out.reminders.some((r) => r.id === "q-sleep") && !out.reminders.some((r) => r.id === "q-meals")) {
+      const q = checkinReminders(mainMember(out)).find((r) => r.id === "q-meals");
+      if (q) out.reminders = [...out.reminders, q];
+    }
     return out;
   } catch {
     return defaultFamily();

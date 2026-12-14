@@ -71,7 +71,7 @@ describe("notification levels and the day plan", () => {
     const s = f.defaultFamily();
     const light = f.applyNudgeLevel(s.reminders, "light").filter((r) => r.enabled).map((r) => r.id);
     const coach = f.applyNudgeLevel(s.reminders, "coach").filter((r) => r.enabled).map((r) => r.id);
-    expect(light.sort()).toEqual(["n-streak", "q-move", "q-sleep", "q-tip"]);
+    expect(light.sort()).toEqual(["n-streak", "q-meals", "q-move", "q-sleep", "q-tip"]);
     expect(coach).toEqual(expect.arrayContaining(["n-dinner", "n-snack", "q-work", "r-breakfast"]));
     expect(coach).not.toContain("r-sleep");
   });

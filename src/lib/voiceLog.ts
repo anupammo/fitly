@@ -8,6 +8,11 @@ export type VoiceFood = { slug: string; qty: number };
 export type VoiceResult = { foods: VoiceFood[]; water: number };
 
 const EXTRA: Record<string, string[]> = {
+  "sattu-drink": ["sattu", "sattu sharbat", "sattu ka sharbat", "सत्तू", "ছাতু", "chhatu", "chatu"],
+  "sattu-namkeen": ["namak sattu", "salty sattu", "sattu with lemon", "नमक वाला सत्तू", "নুন ছাতু"],
+  "sattu-meetha": ["sweet sattu", "sattu with gud", "gud sattu", "गुड़ सत्तू", "মিষ্টি ছাতু"],
+  "sattu-milk": ["sattu milk", "sattu shake", "doodh sattu", "दूध सत्तू"],
+  "litti-chokha": ["litti", "लिट्टी", "লিট্টি"],
   roti: ["chapati", "chapatti", "chapathi", "roti", "rotis", "ruti", "रोटि", "রুটি"],
   "plain-paratha": ["paratha", "parantha", "porota", "পরোটা", "पराठा", "पराँठा"],
   puri: ["poori", "luchi", "লুচি", "पूड़ी"],
