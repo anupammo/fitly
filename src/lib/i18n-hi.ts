@@ -1628,4 +1628,12 @@ export const HI: Record<string, string> = {
   "Sleep logged.": "नींद दर्ज हो गई।",
   "Log my sleep 😴": "मेरी नींद दर्ज करें 😴",
   "Language settings": "भाषा सेटिंग",
+  "Open {name}'s profile": "{name} की प्रोफ़ाइल खोलें",
+  "{n}% done today": "आज {n}% पूरा",
+  "Add family": "परिवार जोड़ें",
+  "You're updating {name}'s day.": "आप {name} का दिन अपडेट कर रहे हैं।",
+  "Back to my day": "मेरे दिन पर लौटें",
+  "Tap someone to see or update their day.": "किसी का दिन देखने या अपडेट करने के लिए उन पर टैप करें।",
+  "{a} of {b} tasks done": "{b} में से {a} काम पूरे",
+  "Manage family": "परिवार संभालें",
 };

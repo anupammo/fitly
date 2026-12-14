@@ -1593,4 +1593,12 @@ export const BN: Record<string, string> = {
   "Sleep logged.": "ঘুম লেখা হয়েছে।",
   "Log my sleep 😴": "আমার ঘুম লিখুন 😴",
   "Language settings": "ভাষার সেটিং",
+  "Open {name}'s profile": "{name}-এর প্রোফাইল খুলুন",
+  "{n}% done today": "আজ {n}% হয়েছে",
+  "Add family": "পরিবার যোগ করুন",
+  "You're updating {name}'s day.": "আপনি {name}-এর দিন আপডেট করছেন।",
+  "Back to my day": "আমার দিনে ফিরুন",
+  "Tap someone to see or update their day.": "কারও দিন দেখতে বা আপডেট করতে তাঁর উপর ট্যাপ করুন।",
+  "{a} of {b} tasks done": "{b}টির মধ্যে {a}টি কাজ হয়েছে",
+  "Manage family": "পরিবার সামলান",
 };

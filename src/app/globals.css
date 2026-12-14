@@ -1152,3 +1152,22 @@ details.intake .meal-log { margin-top: 8px; }
 .lang-pop button[aria-checked="true"] { color: var(--brand); background: var(--brand-soft); }
 .lang-pop button:hover { background: var(--brand-soft); }
 .lang-more { font-size: .85rem; padding: 8px 12px; border-top: 1px solid var(--border); margin-top: 4px; }
+
+/* Today: just you, with the family one tap away */
+.profile-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 4px; }
+.pb-me { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); min-width: 0; }
+.pb-me span { display: grid; min-width: 0; }
+.pb-me b { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-family { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 6px 12px 6px 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; text-decoration: none; }
+.pb-family:hover { border-color: var(--brand); }
+.pb-faces { display: inline-flex; }
+.pb-faces > * { margin-left: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.pb-faces > *:first-child { margin-left: 0; }
+.profile-bar.is-other .pb-me b { color: var(--brand); }
+.pb-viewing { margin: 4px 0 8px; padding: 8px 12px; border-radius: 12px; font-size: .9rem; background: var(--brand-soft); }
+.pb-sheet h2 { margin: 4px 0 2px; }
+.pb-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.pb-list button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pb-list button[aria-current="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.pb-list span:not(.pb-pct) { display: grid; }
+.pb-pct { font-weight: 800; color: var(--brand); }

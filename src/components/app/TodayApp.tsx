@@ -23,6 +23,8 @@ import WhoAmICard from "./WhoAmICard";
 import TaskSheet from "./TaskSheet";
 import MealLog from "./MealLog";
 import Tour from "./Tour";
+import ProfileBar, { pickMe } from "./ProfileBar";
+import { useSync } from "@/lib/sync";
 import MorningSleep from "./MorningSleep";
 
 /** What tapping a checklist card offers. */
@@ -48,6 +50,7 @@ function greeting(h: number) {
 export default function TodayApp() {
   useLang();
   const hydrated = useHydrated();
+  const sync = useSync();
   const s = useFamily();
   const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
   const year = Number(today.slice(0, 4));
@@ -117,6 +120,7 @@ export default function TodayApp() {
   if (s.members.length === 0) return <Welcome onStart={() => setAdding(true)} />;
 
   const active: Member = s.members.find((m) => m.id === s.activeId) ?? s.members[0];
+  const me = pickMe(s, sync.user?.id) ?? active;
   const p = dayProgress(active, s.logs[today], today);
   const fam = familyStats(s, today);
   const lvl = levelFor(fam.xp);
@@ -174,7 +178,7 @@ export default function TodayApp() {
         <div>
           <p className="eyebrow">{new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1>
-            {tr(greeting(new Date().getHours()))}, {active.name}
+            {tr(greeting(new Date().getHours()))}, {me.name.split(" ")[0]}
           </h1>
         </div>
         <div className="head-chips">
@@ -187,35 +191,7 @@ export default function TodayApp() {
         </div>
       </header>
 
-      <div className="member-strip" role="group" aria-label={tr("Family members")}>
-        {s.members.map((m) => {
-          const mp = dayProgress(m, s.logs[today], today);
-          const on = m.id === active.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={on}
-              className={on ? "is-active" : undefined}
-              onClick={() => {
-                haptic(6);
-                updateFamily((st) => ({ ...st, activeId: m.id }));
-              }}
-            >
-              <ProgressRing value={mp.pct} size={62} stroke={4}>
-                <Avatar member={m} year={year} size={50} />
-              </ProgressRing>
-              <span>{m.name}</span>
-            </button>
-          );
-        })}
-        {s.members.length < 8 && (
-          <Link href="/family?new=1" className="member-add" aria-label={tr("Add a family member")}>
-            <span>+</span>
-            <span>{tr("Add")}</span>
-          </Link>
-        )}
-      </div>
+      <ProfileBar s={s} active={active} today={today} year={year} />
 
       <CoachBubble mood={coach.mood} text={tr(coach.text)} />
       <WhoAmICard />
