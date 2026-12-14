@@ -1167,7 +1167,28 @@ details.intake .meal-log { margin-top: 8px; }
 .pb-viewing { margin: 4px 0 8px; padding: 8px 12px; border-radius: 12px; font-size: .9rem; background: var(--brand-soft); }
 .pb-sheet h2 { margin: 4px 0 2px; }
 .pb-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.pb-list li { display: flex; gap: 8px; align-items: stretch; }
 .pb-list button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .pb-list button[aria-current="true"] { border-color: var(--brand); background: var(--brand-soft); }
 .pb-list span:not(.pb-pct) { display: grid; }
 .pb-pct { font-weight: 800; color: var(--brand); }
+
+/* Remind a family member */
+.pb-list .pb-bell { width: auto; flex: 0 0 52px; display: grid; place-items: center; gap: 0; padding: 6px; font-size: 1.3rem; position: relative; }
+.pb-bell small { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--warn, #e8833a); color: #fff; font-size: .7rem; font-weight: 800; line-height: 18px; text-align: center; }
+.remind-head { display: flex; gap: 12px; align-items: center; }
+.remind-head h2 { margin: 0; }
+.remind-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.remind-opt { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 10px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-weight: 650; font-size: .92rem; cursor: pointer; transition: border-color .15s, background .15s, transform .15s var(--ease-spring); }
+.remind-opt small { grid-column: 2; font-weight: 600; font-size: .78rem; }
+.remind-opt .remind-emoji { grid-row: span 2; font-size: 1.6rem; line-height: 1; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); }
+.remind-opt[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.remind-opt:active { transform: scale(.97); }
+.remind-text { display: grid; gap: 4px; position: relative; }
+.remind-text textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; font: inherit; background: var(--bg); color: var(--text); resize: vertical; }
+.remind-count { justify-self: end; font-size: .75rem; }
+.remind-status { padding: 8px 12px; border-radius: 12px; font-size: .92rem; }
+.remind-status.ok { background: var(--brand-soft); }
+.remind-status.warn { background: color-mix(in srgb, #e8833a 16%, transparent); }
+.remind-actions { display: grid; gap: 8px; }
+.remind-actions .btn { width: 100%; justify-content: center; }

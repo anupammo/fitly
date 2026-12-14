@@ -9,6 +9,7 @@ import { t, useLang } from "@/lib/i18n";
 import { dailyTip } from "@/lib/tip";
 import { buildSnap, pickNudge, saveSnap } from "@/lib/nudges";
 import { notifyBase } from "@/lib/brand";
+import { notifyIcon } from "@/lib/notifyIcon";
 import { getAlertPrefs, PATTERNS, subscribeAlertPrefs } from "@/lib/alerts";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
@@ -19,6 +20,8 @@ export async function notify(title: string, body: string, url = "/today", tag?: 
   const warn = tag?.startsWith("w-") ?? false;
   const options: NotificationOptions & { renotify?: boolean; vibrate?: number[]; requireInteraction?: boolean } = {
     ...notifyBase(), body, tag, data: { url },
+    // The topic's picture (water, sleep, meals…) as the large icon; the Fitly mark stays the badge.
+    ...(tag ? { icon: notifyIcon(tag, `${title} ${body}`) ?? notifyBase().icon } : {}),
     ...(p.vibrate ? { vibrate: PATTERNS[p.pattern].ms } : {}),
     silent: !p.sound,
     ...(warn ? { renotify: true, requireInteraction: p.level === "strict" } : {}),

@@ -9,6 +9,7 @@ import { haptic, updateFamily } from "@/lib/useFamily";
 import { t as tr } from "@/lib/i18n";
 import { ProgressRing } from "./Rings";
 import Avatar from "./Avatar";
+import RemindSheet from "./RemindSheet";
 
 const VIEWING = "fitly:viewing";
 
@@ -22,6 +23,7 @@ export function useMe(s: FamilyState): Member | undefined {
 export default function ProfileBar({ s, active, today, year }: { s: FamilyState; active: Member; today: string; year: number }) {
   const me = useMe(s);
   const [open, setOpen] = useState(false);
+  const [remind, setRemind] = useState<Member | null>(null);
   const others = s.members.filter((m) => m.id !== me?.id);
   const mine = me?.id === active.id;
   const pct = dayProgress(active, s.logs[today], today).pct;
@@ -86,6 +88,10 @@ export default function ProfileBar({ s, active, today, year }: { s: FamilyState;
       {!mine && me && (
         <p className="pb-viewing" role="status">
           {tr("You're updating {name}'s day.", { name: active.name })}{" "}
+          <button type="button" className="link-button" onClick={() => setRemind(active)}>
+            🔔 {tr("Remind {name}", { name: active.name.split(" ")[0] })}
+          </button>{" "}
+          ·{" "}
           <button type="button" className="link-button" onClick={() => show(me)}>
             {tr("Back to my day")}
           </button>
@@ -97,7 +103,7 @@ export default function ProfileBar({ s, active, today, year }: { s: FamilyState;
           <div className="sheet pb-sheet" role="dialog" aria-modal="true" aria-label={tr("Family")} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-grip" aria-hidden />
             <h2>{tr("Your family today")}</h2>
-            <p className="muted small">{tr("Tap someone to see or update their day.")}</p>
+            <p className="muted small">{tr("Tap someone to see or update their day. Tap 🔔 to remind them about what's left.")}</p>
             <ul className="pb-list">
               {[...(me ? [me] : []), ...others].map((m) => {
                 const p = dayProgress(m, s.logs[today], today);
@@ -116,6 +122,22 @@ export default function ProfileBar({ s, active, today, year }: { s: FamilyState;
                       </span>
                       <span className="pb-pct">{Math.round(p.pct * 100)}%</span>
                     </button>
+                    {m.id !== me?.id && (
+                      <button
+                        type="button"
+                        className="pb-bell"
+                        aria-label={tr("Remind {name}", { name: m.name })}
+                        title={tr("Remind {name}", { name: m.name })}
+                        onClick={() => {
+                          haptic(6);
+                          setOpen(false);
+                          setRemind(m);
+                        }}
+                      >
+                        <span aria-hidden>🔔</span>
+                        {p.done < p.total && <small>{p.total - p.done}</small>}
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -133,6 +155,7 @@ export default function ProfileBar({ s, active, today, year }: { s: FamilyState;
           </div>
         </div>
       )}
+      {remind && <RemindSheet s={s} member={remind} me={me} today={today} year={year} onClose={() => setRemind(null)} />}
     </>
   );
 }

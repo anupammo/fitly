@@ -2,6 +2,7 @@
 // changes with every deploy and old caches are cleaned up automatically.
 import { TOOLS } from "@/lib/tools";
 import { nudgeActions, pickNudge, SNAP_LOCATION } from "@/lib/nudges";
+import { notifyIcon } from "@/lib/notifyIcon";
 import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-static";
@@ -10,12 +11,13 @@ const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(
 
 // Pages available offline from the first visit. Food and blog pages are cached as people open them.
 const PRECACHE_PAGES = ["/", "/offline", "/today", "/family", "/rewards", "/reminders", "/report", "/join", "/account", "/checkin", "/tracker", "/tools", "/calories", "/blog", "/about", "/install", ...TOOLS.map((t) => `/tools/${t.slug}`)];
-const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg", "/icons/notify-badge-96.png"];
+const NOTIFY_ICONS = ["water", "sleep", "meals", "meds", "move", "fruit", "tip", "checklist", "work", "family", "bell"].map((k) => `/icons/notify/${k}.png`);
+const PRECACHE_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/favicon-32.png", "/icons/icon.svg", "/icons/notify-badge-96.png", ...NOTIFY_ICONS];
 
 type Pick = typeof pickNudge;
 type Actions = typeof nudgeActions;
 
-function serviceWorker(version: string, pages: string[], files: string[], snapAt: { cache: string; url: string }, pick: Pick, actions: Actions, brand: { name: string; icon: string; badge: string }) {
+function serviceWorker(version: string, pages: string[], files: string[], snapAt: { cache: string; url: string }, pick: Pick, actions: Actions, brand: { name: string; icon: string; badge: string }, iconFor: (tag: string, body?: string) => string | null) {
   const CACHE = `fitly-${version}`;
   const RUNTIME = `fitly-runtime-${version}`;
   const MAX_RUNTIME_ENTRIES = 200;
@@ -115,7 +117,7 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
 
   // A reminder pushed from the server. Skipped when Fitly is open on screen: the app shows it itself.
   sw.addEventListener("push", (event) => {
-    let data: { title?: string; body?: string; url?: string; tag?: string } = {};
+    let data: { title?: string; body?: string; url?: string; tag?: string; icon?: string } = {};
     try {
       data = event.data?.json() ?? {};
     } catch {
@@ -124,7 +126,9 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
     event.waitUntil(
       (async () => {
         const all = await (sw.clients as unknown as { matchAll: (o: object) => Promise<any[]> }).matchAll({ type: "window", includeUncontrolled: true });
-        if (all.some((c) => c.visibilityState === "visible" && c.focused)) return;
+        // A reminder from a family member always shows; the app's own ones don't when it's open.
+        const fromFamily = (data.tag ?? "").startsWith("fam-");
+        if (!fromFamily && all.some((c) => c.visibilityState === "visible" && c.focused)) return;
         // The phone's latest numbers (water so far, ticks, streak) pick the words, so they are never stale.
         let snap = null;
         try {
@@ -134,7 +138,7 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
         const tag = data.tag ?? "";
         let body = data.body ?? "Time for a quick health check-in.";
         try {
-          body = pick(tag, snap, new Date()) ?? body;
+          if (!fromFamily) body = pick(tag, snap, new Date()) ?? body;
         } catch {}
         // Always the Fitly logo: large icon in the notification, white mark in the status bar.
         // Follow-ups ("w-" tags) at firm and strict levels: a warning buzzes and, on strict, stays on
@@ -144,11 +148,12 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
         const ok = warn && body.startsWith("✅");
         await sw.registration.showNotification(data.title || `${brand.name} reminder`, {
           body,
-          icon: brand.icon,
+          // Large picture of the topic (water, sleep, meals…); the brand stays as the small badge.
+          icon: (data.icon && data.icon.startsWith("/icons/notify/") ? data.icon : null) ?? iconFor(tag, body) ?? brand.icon,
           badge: brand.badge,
           tag: data.tag,
           data: { url: data.url ?? "/today" },
-          actions: actions(tag, snap),
+          actions: fromFamily ? [] : actions(tag, snap),
           ...(alert?.vibrate && !ok ? { vibrate: alert.vibrate } : {}),
           silent: ok || alert?.sound === false,
           ...(warn && !ok ? { renotify: true, requireInteraction: alert?.level === "strict" } : {}),
@@ -199,7 +204,7 @@ function serviceWorker(version: string, pages: string[], files: string[], snapAt
 }
 
 export function GET() {
-  const args = [JSON.stringify(VERSION), JSON.stringify(PRECACHE_PAGES), JSON.stringify(PRECACHE_FILES), JSON.stringify(SNAP_LOCATION), `(${pickNudge.toString()})`, `(${nudgeActions.toString()})`, JSON.stringify({ name: BRAND.name, icon: BRAND.icon, badge: BRAND.badge })];
+  const args = [JSON.stringify(VERSION), JSON.stringify(PRECACHE_PAGES), JSON.stringify(PRECACHE_FILES), JSON.stringify(SNAP_LOCATION), `(${pickNudge.toString()})`, `(${nudgeActions.toString()})`, JSON.stringify({ name: BRAND.name, icon: BRAND.icon, badge: BRAND.badge }), `(${notifyIcon.toString()})`];
   const body = `(${serviceWorker.toString()})(${args.join(", ")});`;
   return new Response(body, {
     headers: {

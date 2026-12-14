@@ -3,6 +3,7 @@ import { limited, tooMany } from "@/lib/rateLimit";
 import { sql } from "@/lib/db";
 import { buildSchedule, validEndpoint } from "@/lib/push";
 import { pushEnabled } from "@/lib/webpush";
+import { me } from "@/lib/settingsServer";
 import type { Member, Reminder } from "@/lib/family";
 
 export const dynamic = "force-dynamic";
@@ -45,10 +46,12 @@ export async function POST(req: Request) {
   const title = typeof body?.title === "string" && body.title.trim() ? body.title.trim() : undefined;
   const schedule = buildSchedule(reminders, members, tz, title);
   const slots = [...new Set(schedule.map((e) => e.slot))];
+  // Remember whose phone this is, so family members can send this person a reminder.
+  const userId = (await me().catch(() => null))?.id ?? null;
   await sql()`
-    INSERT INTO push_subs (endpoint, p256dh, auth, slots, schedule)
-    VALUES (${endpoint}, ${p256dh}, ${auth}, ${slots}, ${JSON.stringify(schedule)}::jsonb)
-    ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, slots = EXCLUDED.slots, schedule = EXCLUDED.schedule, updated_at = now()`;
+    INSERT INTO push_subs (endpoint, p256dh, auth, slots, schedule, user_id)
+    VALUES (${endpoint}, ${p256dh}, ${auth}, ${slots}, ${JSON.stringify(schedule)}::jsonb, ${userId})
+    ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, slots = EXCLUDED.slots, schedule = EXCLUDED.schedule, user_id = COALESCE(EXCLUDED.user_id, push_subs.user_id), updated_at = now()`;
   return Response.json({ ok: true, count: schedule.length }, { headers: noStore });
 }
 

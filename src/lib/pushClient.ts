@@ -56,6 +56,10 @@ function payload(sub: PushSubscription, s: FamilyState) {
       label: r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label),
     })).concat(followUps(getAlertPrefs(), mainMember(s)).map((r) => ({ ...r, label: t(r.label) }))),
     members: s.members.map((m) => ({ id: m.id, name: m.name })),
+    // Not read by the server: a new sign-in or link changes the body, so the phone is re-sent
+    // and the server learns whose phone it is (for family reminders).
+    v: 2,
+    linked: s.members.map((m) => m.account ?? "").join(","),
   });
 }
 
