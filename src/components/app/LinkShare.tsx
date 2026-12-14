@@ -11,7 +11,7 @@ import { BRAND } from "@/lib/brand";
 import { fx } from "@/lib/useFamily";
 
 /** Pages with a person's own data: share the app itself, never the page address. */
-const PRIVATE = ["/today", "/family", "/rewards", "/reminders", "/report", "/account", "/checkin", "/tracker", "/join", "/settings", "/shopping", "/challenges", "/growth"];
+const PRIVATE = ["/today", "/family", "/rewards", "/reminders", "/report", "/account", "/checkin", "/tracker", "/join", "/settings", "/shopping", "/kitchen", "/challenges", "/growth"];
 
 export const inviteText = () =>
   tr("I'm using Fitly to keep our family healthy: a daily checklist, rewards and reminders. It's free and works in English, Hindi and Bengali. Try it:");

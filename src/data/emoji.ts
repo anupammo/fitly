@@ -19,6 +19,8 @@ const BY_SLUG: Record<string, string> = {
   paneer: "🧀", tofu: "🧈", "grilled-chicken-breast": "🍗", "sprouts-salad": "🌱", "soya-chunks": "🫘",
   samosa: "🥟", pakora: "🧆", "pav-bhaji": "🍞", "vada-pav": "🍔", "pani-puri": "🫧", "bhel-puri": "🥗", "instant-noodles": "🍜", muri: "🍚",
   "gulab-jamun": "🍮", jalebi: "🍥", rasgulla: "⚪", kheer: "🍮", "besan-ladoo": "🟡", "mishti-doi": "🍮",
+  potato: "🥔", cauliflower: "🥦", "green-peas": "🫛", brinjal: "🍆", pumpkin: "🎃", "french-beans": "🫛", capsicum: "🫑", lemon: "🍋",
+  jackfruit: "🍈", muskmelon: "🍈", "custard-apple": "🍏", coconut: "🥥", "black-tea": "🍵", "lemon-tea": "🍋", sugar: "🍬", jaggery: "🟫",
   cucumber: "🥒", onion: "🧅", tomato: "🍅", carrot: "🥕", beetroot: "🟣", radish: "🥕", cabbage: "🥬", kachumber: "🥗", "sweet-corn": "🌽", "sweet-potato": "🍠",
   "palak-sabzi": "🥬", "lauki-sabzi": "🥒", "karela-sabzi": "🥒", "baingan-bharta": "🍆", "sarson-saag": "🥬", shukto: "🥘", "aloo-posto": "🥔",
   "drumstick-sabzi": "🌿", "lal-shak": "🥬", "methi-sabzi": "🌿",

@@ -196,7 +196,7 @@ export type Gap = { key: keyof Needs | "protein"; label: string; have: number; n
  * What the day is still short of (protein and vitamins and minerals under 70%), each with
  * up to four foods that fill it: local foods first, then anything that fits the diet.
  */
-export function dayGaps(total: Totals, m: Member, todayIso: string, region?: Region | null, proteinG?: number | null): Gap[] {
+export function dayGaps(total: Totals, m: Member, todayIso: string, region?: Region | null, proteinG?: number | null, prefer?: Set<string>): Gap[] {
   const need = dailyNeeds(m, todayIso);
   const local = new Set(LOCAL[zoneOf(m.region ?? region) ?? "north"]);
   const usable = FOODS.filter((f) => eatsOk(m, f) && !SUGARY.includes(f.slug) && f.slug !== "soft-drink" && f.slug !== "instant-noodles");
@@ -204,7 +204,7 @@ export function dayGaps(total: Totals, m: Member, todayIso: string, region?: Reg
   const pick = (amount: (f: Food) => number, needAmt: number) =>
     usable
       .filter((f) => amount(f) >= needAmt * 0.08)
-      .map((f) => ({ f, score: amount(f) / needAmt + (local.has(f.slug) ? 0.25 : 0) - f.kcal / 2500 - (f.category === "Drinks" ? 0.2 : 0) }))
+      .map((f) => ({ f, score: amount(f) / needAmt + (local.has(f.slug) ? 0.25 : 0) + (prefer?.has(f.slug) ? 0.35 : 0) - f.kcal / 2500 - (f.category === "Drinks" ? 0.2 : 0) }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 4)
       .map((x) => x.f);

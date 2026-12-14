@@ -28,6 +28,7 @@ import { useSync } from "@/lib/sync";
 import MorningSleep from "./MorningSleep";
 import DayPlan from "./DayPlan";
 import MedsCard from "./MedsCard";
+import TeaCard from "./TeaCard";
 import { markDose, parseDoseReminder, doseId, dosesToday } from "@/lib/dayplan";
 
 /** What tapping a checklist card offers. */
@@ -222,6 +223,7 @@ export default function TodayApp() {
       <MorningSleep key={active.id} member={active} today={today} />
       <MedsCard key={`meds-${active.id}`} member={active} today={today} />
       <DayPlan key={`plan-${active.id}`} member={active} today={today} />
+      <TeaCard key={`tea-${active.id}`} member={active} today={today} />
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">
@@ -445,6 +447,13 @@ export default function TodayApp() {
           <span>
             <b>{tr("Shopping list")}</b>
             <small>{tr("Shared with the family")}</small>
+          </span>
+        </Link>
+        <Link href="/kitchen" className="quick">
+          <Icon3D name="apple" size={36} />
+          <span>
+            <b>{tr("Family kitchen")}</b>
+            <small>{tr("Usual foods, tea and season")}</small>
           </span>
         </Link>
         <Link href="/report" className="quick">

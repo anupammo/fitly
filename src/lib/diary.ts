@@ -38,9 +38,9 @@ export const moveSteps = (sport: MoveKind, minutes: number) => (sport === "walki
 const SALAD_VEG = new Set(["Vegetables & Salad"]);
 const VEG_DISHES = new Set(["aloo-gobi", "bhindi-masala", "mixed-veg", "palak-paneer", "sambar", "sprouts-salad"]);
 /** Drinks that count as a glass of water, and those that do not because of sugar. */
-const FLUIDS = ["coconut-water", "nimbu-pani", "chaas", "green-tea", "chai-no-sugar", "black-coffee", "masala-chai", "filter-coffee", "haldi-doodh", "sattu-drink", "sattu-namkeen", "sattu-meetha", "sattu-milk", "toned-milk"];
-const CAFFEINE = new Set(["green-tea", "chai-no-sugar", "black-coffee", "masala-chai", "filter-coffee"]);
-export const SUGARY = ["soft-drink", "sugarcane-juice", "sweet-lassi", "orange-juice", "jalebi", "gulab-jamun", "rasgulla", "besan-ladoo", "kheer", "mishti-doi", "masala-chai"];
+const FLUIDS = ["coconut-water", "nimbu-pani", "chaas", "green-tea", "chai-no-sugar", "black-tea", "lemon-tea", "milk-coffee", "black-coffee", "masala-chai", "filter-coffee", "haldi-doodh", "sattu-drink", "sattu-namkeen", "sattu-meetha", "sattu-milk", "toned-milk"];
+const CAFFEINE = new Set(["green-tea", "chai-no-sugar", "black-tea", "lemon-tea", "milk-coffee", "black-coffee", "masala-chai", "filter-coffee"]);
+export const SUGARY = ["soft-drink", "sugarcane-juice", "sweet-lassi", "orange-juice", "jalebi", "gulab-jamun", "rasgulla", "besan-ladoo", "kheer", "mishti-doi", "masala-chai", "sugar", "jaggery"];
 export const SWAPS = ["nimbu-pani", "chaas", "coconut-water", "guava", "orange", "roasted-chana", "roasted-makhana", "curd"];
 const HIGH_SUGAR_FRUIT = new Set(["mango", "grapes", "chikoo", "dates", "litchi", "banana", "sweet-potato", "orange-juice", "sugarcane-juice", "sweet-corn"]);
 

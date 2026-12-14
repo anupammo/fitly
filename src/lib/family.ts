@@ -2,6 +2,7 @@
 // Pure functions only (no React, no storage) so every rule is unit-tested.
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
 import type { Medicine } from "./dayplan";
+import type { DrinkHabit, Kitchen } from "./kitchen";
 import type { DayProfile } from "./meals";
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
@@ -106,6 +107,8 @@ export type Member = {
   day?: DayProfile;
   /** Daily medicines with their times (see lib/dayplan.ts). Empty list = asked, takes none. */
   meds?: Medicine[];
+  /** Usual tea and coffee: kind, sugar and when (see lib/kitchen.ts). Empty list = takes none. */
+  drinks?: DrinkHabit[];
 };
 
 /** Only Google's own picture links are kept, since the family copy is shared between phones. */
@@ -202,6 +205,8 @@ export type FamilyState = {
   /** What each person ate, drank and played, behind the checklist ticks (diary.ts). */
   diary?: Diary;
   growth?: Record<string, GrowthEntry[]>;
+  /** Foods the family usually buys and cooks (see lib/kitchen.ts). */
+  kitchen?: Kitchen;
 };
 
 /** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
@@ -1233,6 +1238,7 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
     challenges: mergeChallenges(win.challenges, lose.challenges),
     growth: mergeGrowth(win.growth, lose.growth, keep),
     diary: mergeDiary(win.diary, lose.diary, keep),
+    kitchen: (win.kitchen?.at ?? "") >= (lose.kitchen?.at ?? "") ? win.kitchen ?? lose.kitchen : lose.kitchen,
   };
 }
 

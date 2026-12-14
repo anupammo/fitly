@@ -194,6 +194,23 @@ const rows: Row[] = [
   ["pesarattu", "Pesarattu (Moong Dosa)", "पेसरट्टू", "Breakfast", "1 piece", 100, 150, 8, 20, 4, 3, "veg"],
   ["mosambi-juice", "Fresh Mosambi Juice", "मौसमी का जूस", "Drinks", "1 glass", 250, 110, 1.5, 25, 0.5, 0.5, "veg"],
   ["milk-coffee", "Coffee with Milk", "दूध वाली कॉफ़ी", "Drinks", "1 cup", 150, 70, 3, 8, 3, 0, "veg"],
+  // Everyday kitchen basics: plain vegetables, fruits, tea, and what goes into tea
+  ["potato", "Potato (boiled)", "आलू", "Vegetables & Salad", "1 medium", 150, 130, 2.9, 30, 0.1, 2.6, "veg"],
+  ["cauliflower", "Cauliflower", "फूलगोभी", "Vegetables & Salad", "1 cup", 100, 25, 1.9, 4, 0.3, 2, "veg"],
+  ["green-peas", "Green Peas", "मटर", "Vegetables & Salad", "½ cup", 80, 65, 4.3, 11.6, 0.3, 4.5, "veg"],
+  ["brinjal", "Brinjal (Baingan)", "बैंगन", "Vegetables & Salad", "1 cup", 100, 25, 1, 6, 0.2, 3, "veg"],
+  ["pumpkin", "Pumpkin (Kaddu)", "कद्दू", "Vegetables & Salad", "1 cup", 100, 26, 1, 6.5, 0.1, 0.5, "veg"],
+  ["french-beans", "French Beans", "बीन्स", "Vegetables & Salad", "1 cup", 100, 31, 1.8, 7, 0.2, 2.7, "veg"],
+  ["capsicum", "Capsicum (Shimla Mirch)", "शिमला मिर्च", "Vegetables & Salad", "1 medium", 120, 24, 1, 5.5, 0.2, 2, "veg"],
+  ["lemon", "Lemon", "नींबू", "Vegetables & Salad", "1 lemon", 58, 17, 0.6, 3, 0.2, 1.6, "veg"],
+  ["jackfruit", "Jackfruit", "कटहल", "Fruits", "1 cup", 165, 157, 2.8, 38, 1, 2.5, "veg"],
+  ["muskmelon", "Muskmelon (Kharbuja)", "खरबूजा", "Fruits", "1 cup", 160, 54, 1.3, 13, 0.3, 1.4, "veg"],
+  ["custard-apple", "Custard Apple (Sitaphal)", "सीताफल", "Fruits", "1 medium", 100, 94, 2, 24, 0.3, 4.4, "veg"],
+  ["coconut", "Fresh Coconut", "नारियल", "Fruits", "1 piece", 40, 140, 1.3, 6, 13, 3.6, "veg"],
+  ["black-tea", "Black Tea (Lal Cha), no sugar", "काली चाय", "Drinks", "1 cup", 150, 2, 0, 0.5, 0, 0, "veg"],
+  ["lemon-tea", "Lemon Tea, no sugar", "नींबू वाली चाय", "Drinks", "1 cup", 150, 4, 0.1, 1, 0, 0, "veg"],
+  ["sugar", "Sugar", "चीनी", "Sweets", "1 tsp", 4, 16, 0, 4, 0, 0, "veg"],
+  ["jaggery", "Jaggery (Gur)", "गुड़", "Sweets", "1 tsp", 6, 23, 0, 5.9, 0, 0, "veg"],
   ["mishti-doi", "Mishti Doi", "मिष्टी दोई", "Sweets", "1 katori", 100, 150, 4, 22, 4.5, 0, "veg"],
 ];
 

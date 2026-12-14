@@ -1,6 +1,7 @@
 "use client";
 // Today's meals by slot (breakfast, tiffin, lunch, snacks, dinner, drinks) with calories,
 // protein, vitamins and minerals, a one-tap "Had my usual", and local foods for what is missing.
+import { seasonalNow } from "@/lib/kitchen";
 import { useMemo, useState } from "react";
 import { FOODS, FOOD_CATEGORIES, type Food } from "@/data/foods";
 import { categoryEmoji, foodEmoji, tagEmoji } from "@/data/emoji";
@@ -35,7 +36,9 @@ export default function MealLog({ member, date, onTask }: Props) {
   const t = targets(member, date, kg);
   const budget = dayKcal(member, t, isPregnant(member));
   const proteinG = t.proteinG ?? Math.round(kg * (t.age < 18 ? 1 : 0.83));
-  const gaps = useMemo(() => dayGaps(day.total, member, date, s.region, proteinG), [day.total, member, date, s.region, proteinG]);
+  // The family's own kitchen and what's in season come first when filling a gap.
+  const prefer = useMemo(() => new Set([...(s.kitchen?.items ?? []), ...seasonalNow(s, Number(date.slice(5, 7)))]), [s, date]);
+  const gaps = useMemo(() => dayGaps(day.total, member, date, s.region, proteinG, prefer), [day.total, member, date, s.region, proteinG, prefer]);
   const need = dailyNeeds(member, date);
   const nowSlot = slotAt(member.day, new Date());
   const usualSlots = SLOTS.filter((x) => (member.day?.usual?.[x.id]?.length ?? 0) > 0);

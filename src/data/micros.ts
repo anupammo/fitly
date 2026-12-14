@@ -129,6 +129,22 @@ const rows: Record<string, M> = {
   pesarattu: [5, 20, 2, 30, 300, 80],
   "mosambi-juice": [50, 10, 0.4, 30, 400, 40],
   "milk-coffee": [0, 30, 0.1, 100, 150, 5],
+  potato: [11, 0, 0.5, 8, 570, 15],
+  cauliflower: [48, 0, 0.4, 22, 299, 57],
+  "green-peas": [32, 30, 1.2, 20, 195, 52],
+  brinjal: [2, 1, 0.2, 9, 229, 22],
+  pumpkin: [9, 426, 0.8, 21, 340, 16],
+  "french-beans": [12, 35, 1, 37, 211, 33],
+  capsicum: [96, 22, 0.4, 12, 210, 12],
+  lemon: [31, 1, 0.3, 15, 80, 6],
+  jackfruit: [23, 8, 0.4, 40, 739, 40],
+  muskmelon: [59, 270, 0.3, 14, 427, 34],
+  "custard-apple": [19, 0, 0.3, 30, 247, 14],
+  coconut: [1, 0, 0.9, 6, 142, 10],
+  "black-tea": [0, 0, 0, 0, 55, 8],
+  "lemon-tea": [3, 0, 0, 2, 60, 8],
+  sugar: [0, 0, 0, 0, 0, 0],
+  jaggery: [0, 0, 0.7, 5, 63, 0],
 };
 
 export const MICROS: Record<string, Micros> = Object.fromEntries(
@@ -137,6 +153,8 @@ export const MICROS: Record<string, Micros> = Object.fromEntries(
 
 /** Bengali names, so the pickers and voice log read naturally in Bengali. */
 export const BENGALI: Record<string, string> = {
+  potato: "আলু", cauliflower: "ফুলকপি", "green-peas": "মটরশুঁটি", brinjal: "বেগুন", pumpkin: "কুমড়ো", "french-beans": "বিনস", capsicum: "ক্যাপসিকাম", lemon: "পাতিলেবু",
+  jackfruit: "কাঁঠাল", muskmelon: "খরমুজ", "custard-apple": "আতা", coconut: "নারকেল", "black-tea": "লাল চা", "lemon-tea": "লেবু চা", sugar: "চিনি", jaggery: "গুড়",
   roti: "রুটি", "white-rice": "ভাত", "brown-rice": "ব্রাউন রাইস", khichdi: "খিচুড়ি", puri: "লুচি", "plain-paratha": "পরোটা",
   "dal-tadka": "ডাল", "moong-dal": "মুগ ডাল", "fish-curry": "মাছের ঝোল", "chicken-curry": "মুরগির ঝোল", "egg-curry": "ডিমের কারি", "mutton-curry": "মাংসের ঝোল",
   "boiled-egg": "সেদ্ধ ডিম", omelette: "অমলেট", paneer: "পনির", curd: "দই", "toned-milk": "দুধ", chaas: "ঘোল", "sweet-lassi": "লস্যি",

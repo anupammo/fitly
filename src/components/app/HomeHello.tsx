@@ -163,6 +163,7 @@ export function FamilyToday() {
         <Link href="/tracker"><Icon3D name="water" size={22} /> {t("Food and water tracker")}</Link>
         <Link href="/checkin"><Icon3D name="calendar" size={22} /> {t("Check-in")}</Link>
         <Link href="/shopping"><Icon3D name="cart" size={22} /> {t("Shopping list")}</Link>
+        <Link href="/kitchen"><Icon3D name="apple" size={22} /> {t("Family kitchen")}</Link>
         {s.members.some((m) => Number(today.slice(0, 4)) - m.birthYear < 19) && <Link href="/growth"><Icon3D name="ruler" size={22} /> {t("Child growth")}</Link>}
         <Link href="/settings"><Icon3D name="gear" size={22} /> {t("Settings")}</Link>
       </nav>
