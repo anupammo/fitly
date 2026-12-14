@@ -3,6 +3,7 @@
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
 import type { Medicine } from "./dayplan";
 import type { DrinkHabit, Kitchen } from "./kitchen";
+import type { Commute } from "./daylog";
 import type { DayProfile } from "./meals";
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
@@ -109,6 +110,8 @@ export type Member = {
   meds?: Medicine[];
   /** Usual tea and coffee: kind, sugar and when (see lib/kitchen.ts). Empty list = takes none. */
   drinks?: DrinkHabit[];
+  /** How they get to work, school or college (see lib/daylog.ts). */
+  commute?: Commute;
 };
 
 /** Only Google's own picture links are kept, since the family copy is shared between phones. */

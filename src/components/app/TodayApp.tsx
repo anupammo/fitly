@@ -29,6 +29,10 @@ import MorningSleep from "./MorningSleep";
 import DayPlan from "./DayPlan";
 import MedsCard from "./MedsCard";
 import TeaCard from "./TeaCard";
+import StepsCard from "./StepsCard";
+import RestCard from "./RestCard";
+import NutritionCard from "./NutritionCard";
+import SyncNudge from "./SyncNudge";
 import { markDose, parseDoseReminder, doseId, dosesToday } from "@/lib/dayplan";
 
 /** What tapping a checklist card offers. */
@@ -305,6 +309,11 @@ export default function TodayApp() {
           />
         </div>
       </section>
+
+      <StepsCard key={`steps-${active.id}`} member={active} today={today} />
+      <NutritionCard key={`nutri-${active.id}`} member={active} today={today} />
+      <RestCard key={`rest-${active.id}`} member={active} today={today} />
+      <SyncNudge />
 
       <section className="section-tight" id="checklist">
         <div className="section-head">

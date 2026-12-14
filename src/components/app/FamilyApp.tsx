@@ -14,6 +14,7 @@ import { useSync } from "@/lib/sync";
 import { locale, t as tr, useLang } from "@/lib/i18n";
 import { formatHeight, useLengthUnit } from "@/lib/units";
 import { GoogleButton } from "./AccountApp";
+import AccountsCard from "./AccountsCard";
 import Avatar from "./Avatar";
 import { DayCard } from "./DayProfileSheet";
 import AccountLink from "./AccountLink";
@@ -140,6 +141,7 @@ export default function FamilyApp() {
         </section>
       )}
       <CloudCard count={s.members.length} />
+      <AccountsCard />
       {s.members.length > 0 && <MovePanel />}
     </div>
   );

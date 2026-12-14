@@ -1291,3 +1291,46 @@ details.intake .meal-log { margin-top: 8px; }
 .tea-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
 .tea-btn.plus { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .tea-btn:disabled { opacity: .4; }
+
+/* Steps, rest, nutrition, accounts */
+.steps-card, .rest-card, .nutri-card, .accounts-card { display: grid; gap: 10px; }
+.steps-card { border: 2px solid color-mix(in srgb, #f0642a 28%, var(--border)); }
+.steps-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.steps-big b { font-size: 2.2rem; font-weight: 850; letter-spacing: -0.02em; line-height: 1; }
+.steps-big span { font-weight: 650; color: var(--muted); }
+.steps-card .bar, .nutri-card > .bar { margin-top: 0; }
+.steps-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps-quick .chip-btn[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); }
+.steps-form { display: flex; gap: 8px; align-items: end; }
+.steps-form .field { flex: 1; margin: 0; }
+.commute-row { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.commute-sum { font-weight: 650; font-size: .92rem; }
+.commute-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.commute-stats li { display: grid; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.commute-stats b { font-size: 1.05rem; }
+.commute-stats small { color: var(--muted); }
+.commute-sheet { display: grid; gap: 12px; }
+.rest-card { border: 2px solid color-mix(in srgb, #7c3aed 22%, var(--border)); }
+.rest-form { display: grid; gap: 10px; }
+.rest-tip { margin: 0; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.rest-tip.warn { background: color-mix(in srgb, var(--warn) 16%, var(--bg)); }
+.rest-tip.good { background: color-mix(in srgb, var(--brand) 12%, var(--bg)); }
+.nutri-card { border: 2px solid color-mix(in srgb, #16a34a 26%, var(--border)); }
+.nutri-card .meds-count { text-decoration: none; color: inherit; }
+.kcal-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.kcal-strip li { display: grid; padding: 8px 4px; border-radius: 12px; background: var(--bg); }
+.kcal-strip b { font-size: 1.05rem; font-weight: 800; }
+.kcal-strip small { font-size: .72rem; color: var(--muted); }
+.kcal-strip li.over b { color: var(--bad); }
+.nutri-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nutri-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; font-size: .9rem; }
+.nutri-row .bar { grid-column: 1 / -1; margin-top: 2px; height: 7px; }
+.nutri-name { font-weight: 650; }
+.nutri-val { font-weight: 800; white-space: nowrap; }
+.nutri-val small { font-weight: 600; color: var(--muted); }
+.acct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.acct-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: var(--bg); }
+.acct-list li .dose-name { flex: 1; min-width: 0; }
+.acct-list li .dose-name small { overflow-wrap: anywhere; }
+.acct-list li .dose-name small.ok { color: var(--brand); font-weight: 650; }
+.acct-list li .acct-invite { flex-basis: 100%; }

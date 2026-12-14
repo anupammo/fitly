@@ -98,7 +98,7 @@ export default function AccountLink({ m }: { m: Member }) {
 }
 
 /** "Invite Priya": a link that, when Priya opens it and signs in with Google, links her account to this profile. */
-function ProfileInvite({ m }: { m: Member }) {
+export function ProfileInvite({ m }: { m: Member }) {
   const [state, setState] = useState<"idle" | "busy" | "ready" | "failed">("idle");
   const [url, setUrl] = useState("");
   const make = async () => {
