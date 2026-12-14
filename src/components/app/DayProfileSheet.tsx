@@ -1,6 +1,7 @@
 "use client";
 // The "daily routine and usual meals" questionnaire: sleep and work hours, workout, rest and
 // breaks, sport days, meal times, which non-veg foods they eat, and what they usually have.
+import { searchFoods } from "@/lib/foodSearch";
 import { useMemo, useState } from "react";
 import { FOODS, type Food } from "@/data/foods";
 import { foodEmoji } from "@/data/emoji";
@@ -17,6 +18,34 @@ import { t as tr, useLang } from "@/lib/i18n";
 import { foodName } from "./TaskSheet";
 
 const STEPS = ["Your day", "Meal times", "What you eat", "Usual meals"];
+const mins = (t?: string) => (t && /^\d\d:\d\d$/.test(t) ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) : null);
+/** Minutes from a to b, across midnight if needed. */
+const span = (a?: string, b?: string) => {
+  const x = mins(a), y = mins(b);
+  if (x === null || y === null) return null;
+  return (y - x + 1440) % 1440;
+};
+const hrs = (n: number) => (n < 60 ? tr("{n} min", { n }) : n % 60 ? tr("{h} h {m} min", { h: Math.floor(n / 60), m: n % 60 }) : tr("{n} hours", { n: n / 60 }));
+
+/** Start and end time side by side, with the length underneath. */
+function TimeRange({ label, start, end, onStart, onEnd, max }: { label: string; start?: string; end?: string; onStart: (v?: string) => void; onEnd: (v?: string) => void; max: number }) {
+  const n = span(start, end);
+  return (
+    <div className="field">
+      <span className="label">{label}</span>
+      <div className="time-range">
+        <input type="time" aria-label={`${label}: ${tr("Starts")}`} value={start ?? ""} onChange={(e) => onStart(e.target.value || undefined)} />
+        <span aria-hidden>→</span>
+        <input type="time" aria-label={`${label}: ${tr("Ends")}`} value={end ?? ""} onChange={(e) => onEnd(e.target.value || undefined)} />
+      </div>
+      {n !== null && (
+        <small className={`range-note ${n === 0 || n > max ? "is-bad" : "muted"}`}>
+          {n === 0 || n > max ? `⚠️ ${tr("{len}: please check the start and end times (AM or PM).", { len: hrs(n) })}` : hrs(n)}
+        </small>
+      )}
+    </div>
+  );
+}
 const qtyText = (q: number) => (q === 1 ? "" : ` ×${q}`);
 
 export default function DayProfileSheet({ member, onClose, start = 0 }: { member: Member; onClose: () => void; start?: number }) {
@@ -44,9 +73,7 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
     setUsual(have ? usual.map((u) => (u.slug === f.slug ? { ...u, qty: Math.min(5, u.qty + 1) } : u)) : [...usual, { slug: f.slug, qty: 1 }]);
   };
   const common = useMemo(() => commonFor(slot, me, getFamily().region), [slot, diet, d.eats]); // eslint-disable-line react-hooks/exhaustive-deps
-  const found = q.trim().length > 1
-    ? FOODS.filter((f) => [f.name, f.hindi, f.bengali ?? ""].some((n) => n.toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 8)
-    : [];
+  const found = searchFoods(q, FOODS, 12);
   const slotsShown = SLOTS.filter((s) => s.id === "drinks" || d.meals[s.id as TimedSlot]);
 
   const save = () => {
@@ -100,6 +127,16 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
                 <input type="time" value={r.bed} onChange={(e) => setR({ ...r, bed: e.target.value })} />
               </label>
             </div>
+            {(() => {
+              const n = span(r.bed, r.wake);
+              if (n === null) return null;
+              const bad = n < 4 * 60 || n > 12 * 60;
+              return (
+                <small className={`range-note ${bad ? "is-bad" : "muted"}`}>
+                  {bad ? `⚠️ ${tr("That is {len} of sleep. Please check your wake-up time and bedtime (AM or PM).", { len: hrs(n) })}` : `😴 ${tr("{len} of sleep", { len: hrs(n) })}`}
+                </small>
+              );
+            })()}
             <label className="field">
               <span className="label">💼 {tr("Work or study")}</span>
               <select value={r.work} onChange={(e) => setR({ ...r, work: e.target.value as WorkType })}>
@@ -111,27 +148,39 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
               </select>
             </label>
             {(isWorking(r) || r.work === "student") && (
-              <div className="field-row">
-                <label className="field">
-                  <span className="label">{tr("Starts")}</span>
-                  <input type="time" value={r.workStart} onChange={(e) => setR({ ...r, workStart: e.target.value })} />
-                </label>
-                <label className="field">
-                  <span className="label">{tr("Ends")}</span>
-                  <input type="time" value={r.workEnd} onChange={(e) => setR({ ...r, workEnd: e.target.value })} />
-                </label>
-              </div>
+              <TimeRange
+                label={`🕘 ${tr(r.work === "student" ? "School or college hours" : "Work hours")}`}
+                start={r.workStart}
+                end={r.workEnd}
+                onStart={(v) => v && setR({ ...r, workStart: v })}
+                onEnd={(v) => v && setR({ ...r, workEnd: v })}
+                max={12 * 60}
+              />
             )}
-            <div className="field-row">
-              <label className="field">
-                <span className="label">🏋️ {tr("Workout time")}</span>
-                <input type="time" value={d.workoutAt ?? ""} onChange={(e) => setD({ ...d, workoutAt: e.target.value || undefined })} />
-              </label>
-              <label className="field">
-                <span className="label">🛋️ {tr("Rest or nap")}</span>
-                <input type="time" value={d.restAt ?? ""} onChange={(e) => setD({ ...d, restAt: e.target.value || undefined })} />
-              </label>
-            </div>
+            <TimeRange
+              label={`🏋️ ${tr("Workout time")}`}
+              start={d.workoutAt}
+              end={d.workoutEnd}
+              onStart={(v) => {
+                // Moving the start keeps the same length.
+                const len = span(d.workoutAt, d.workoutEnd) || 45;
+                const m = mins(v);
+                setD({ ...d, workoutAt: v, workoutEnd: m === null ? undefined : `${String(Math.floor(((m + len) % 1440) / 60)).padStart(2, "0")}:${String((m + len) % 60).padStart(2, "0")}` });
+              }}
+              onEnd={(v) => setD({ ...d, workoutEnd: v })}
+              max={4 * 60}
+            />
+            <TimeRange
+              label={`🛋️ ${tr("Rest or nap")}`}
+              start={d.restAt}
+              end={d.restEnd}
+              onStart={(v) => {
+                const m = mins(v);
+                setD({ ...d, restAt: v, restEnd: d.restEnd ?? (m === null ? undefined : `${String(Math.floor(((m + 30) % 1440) / 60)).padStart(2, "0")}:${String((m + 30) % 60).padStart(2, "0")}`) });
+              }}
+              onEnd={(v) => setD({ ...d, restEnd: v })}
+              max={3 * 60}
+            />
             <div className="field">
               <span className="label">☕ {tr("Short break every")}</span>
               <div className="chips">
@@ -179,8 +228,10 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
                 return (
                   <li key={id} className={on ? undefined : "is-off"}>
                     <label>
-                      <input type="checkbox" checked={on} onChange={(e) => setMeal(id, e.target.checked ? s.time : null)} />
-                      <span aria-hidden>{s.emoji}</span> {tr(s.label)}
+                      <input type="checkbox" role="switch" checked={on} onChange={(e) => setMeal(id, e.target.checked ? s.time : null)} />
+                      <span className="meal-label">
+                        <span aria-hidden>{s.emoji}</span> {tr(s.label)}
+                      </span>
                     </label>
                     <input type="time" value={d.meals[id] ?? ""} disabled={!on} aria-label={tr("{meal} time", { meal: tr(s.label) })} onChange={(e) => setMeal(id, e.target.value || s.time)} />
                   </li>
@@ -258,15 +309,7 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
                 })}
               </ul>
             )}
-            <h3 className="ts-h">{tr("Popular near you")}</h3>
-            <div className="food-chips">
-              {common.map((f) => (
-                <button key={f.slug} type="button" onClick={() => addUsual(f)}>
-                  <span aria-hidden>{foodEmoji(f)}</span> {foodName(f)}
-                </button>
-              ))}
-            </div>
-            <input type="search" className="day-search" placeholder={tr("Search any food or drink")} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input type="search" className="day-search" placeholder={tr("Search any food or drink: dal, sabzi, fry, tea…")} value={q} onChange={(e) => setQ(e.target.value)} />
             {found.length > 0 && (
               <div className="food-chips">
                 {found.map((f) => (
@@ -276,6 +319,15 @@ export default function DayProfileSheet({ member, onClose, start = 0 }: { member
                 ))}
               </div>
             )}
+            {q.trim().length > 1 && !found.length && <p className="small muted">{tr("No match for “{q}”. Try a shorter word, like dal, aloo, sabzi or fry.", { q: q.trim() })}</p>}
+            <h3 className="ts-h">{tr("Popular near you")}</h3>
+            <div className="food-chips">
+              {common.map((f) => (
+                <button key={f.slug} type="button" onClick={() => addUsual(f)}>
+                  <span aria-hidden>{foodEmoji(f)}</span> {foodName(f)}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -329,8 +381,8 @@ export function DayCard({ m }: { m: Member }) {
           </li>
           {(d.workoutAt || d.restAt || d.breakEvery) && (
             <li>
-              {d.workoutAt && `🏋️ ${d.workoutAt}  `}
-              {d.restAt && `🛋️ ${d.restAt}  `}
+              {d.workoutAt && `🏋️ ${d.workoutAt}${d.workoutEnd ? `–${d.workoutEnd}` : ""}  `}
+              {d.restAt && `🛋️ ${d.restAt}${d.restEnd ? `–${d.restEnd}` : ""}  `}
               {!!d.breakEvery && `☕ ${tr("break every {n} min", { n: d.breakEvery })}`}
             </li>
           )}

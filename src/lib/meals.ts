@@ -36,8 +36,11 @@ export type DayProfile = {
   /** When each meal is eaten; a missing slot means they usually skip it. */
   meals: Partial<Record<TimedSlot, string>>;
   workoutAt?: string;
+  /** When the workout usually ends. */
+  workoutEnd?: string;
   /** Afternoon rest or nap. */
   restAt?: string;
+  restEnd?: string;
   /** Minutes between short breaks while working or studying (0 = none). */
   breakEvery?: number;
   /** Days of the week with a game or sport (0 = Sunday). */
@@ -58,6 +61,7 @@ export function defaultDay(m: Member): DayProfile {
   return {
     meals,
     workoutAt: m.routine?.when === "morning" ? "06:30" : "18:30",
+    workoutEnd: m.routine?.when === "morning" ? "07:15" : "19:15",
     breakEvery: m.routine?.work === "desk" || m.routine?.work === "student" ? 60 : 0,
     sportDays: [],
     eats: m.diet === "veg" ? [] : m.diet === "egg" ? ["egg"] : ["egg", "fish", "chicken"],

@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { dailyTasks, isDone, targets, type Member } from "@/lib/family";
 import { addMove, liveEntries, removeEntry } from "@/lib/diary";
-import { COMMUTE_MODES, addSteps, cleanCommute, commuteDay, daySteps, kmToSteps, type Commute, type CommuteMode } from "@/lib/daylog";
+import { COMMUTE_MODES, addSteps, cleanCommute, commuteDay, daySteps, kmToSteps, stepsToKm, strideM, type Commute, type CommuteMode } from "@/lib/daylog";
 import { getFamily, haptic, updateFamily, useFamily } from "@/lib/useFamily";
 import { t as tr } from "@/lib/i18n";
 
@@ -72,6 +72,9 @@ export default function StepsCard({ member, today }: { member: Member; today: st
           {tr("{km} km", { km: d.km.toFixed(d.km < 10 ? 2 : 1) })} · {tr("{n} kcal", { n: d.kcal })}
         </span>
       </div>
+      <p className="steps-scale">
+        📏 {tr("1 km ≈ {n} steps for you (your step is about {cm} cm)", { n: fmt(kmToSteps(1, member)), cm: Math.round(strideM(member) * 100) })}
+      </p>
       <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={d.goal} aria-valuenow={d.total} aria-label={tr("Steps today")}>
         <div style={{ width: `${pct * 100}%` }} className={pct < 0.35 ? "low" : pct < 0.75 ? "mid" : ""} />
       </div>
@@ -84,8 +87,9 @@ export default function StepsCard({ member, today }: { member: Member; today: st
 
       <div className="steps-quick">
         {QUICK.map((n) => (
-          <button key={n} type="button" className="chip-btn" onClick={() => add(n)}>
-            +{fmt(n)}
+          <button key={n} type="button" className="chip-btn step-chip" onClick={() => add(n)}>
+            <b>+{fmt(n)}</b>
+            <small>{tr("{km} km", { km: stepsToKm(n, member).toFixed(1) })}</small>
           </button>
         ))}
         <button type="button" className="chip-btn" aria-pressed={mode === "total"} onClick={() => setMode(mode === "total" ? null : "total")}>
@@ -106,6 +110,15 @@ export default function StepsCard({ member, today }: { member: Member; today: st
           <label className="field">
             <span>{mode === "total" ? tr("Total steps on your phone or watch") : tr("Distance walked (km)")}</span>
             <input autoFocus inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} placeholder={mode === "total" ? "6500" : "1.5"} />
+            {(() => {
+              const x = Number(val.replace(/,/g, ""));
+              if (!val || !Number.isFinite(x) || x <= 0) return <small className="muted">{mode === "total" ? tr("We work out the km for you") : tr("We work out the steps for you")}</small>;
+              return (
+                <small className="steps-convert">
+                  = {mode === "total" ? tr("{km} km", { km: stepsToKm(Math.min(100000, x), member).toFixed(2) }) : tr("about {n} steps", { n: fmt(kmToSteps(Math.min(80, x), member)) })}
+                </small>
+              );
+            })()}
           </label>
           <button type="submit" className="btn small-btn">
             {tr("Save")}
@@ -132,9 +145,12 @@ export default function StepsCard({ member, today }: { member: Member; today: st
               🧭 {tr("How do you get to work?")}
             </button>
           ) : member.commute.mode === "home" ? (
-            <button type="button" className="chip-btn" onClick={() => setCommuteOpen(true)}>
-              🏠 {tr("Work from home")} · {tr("Change")}
-            </button>
+            <div className="commute-home">
+              <span className="commute-sum">🏠 {tr("Work from home")}</span>
+              <button type="button" className="link-button small" onClick={() => setCommuteOpen(true)}>
+                {tr("Change")}
+              </button>
+            </div>
           ) : (
             <>
               <span className="commute-sum">

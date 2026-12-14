@@ -1,5 +1,6 @@
 "use client";
 
+import { searchFoods } from "@/lib/foodSearch";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FOODS, FOOD_CATEGORIES } from "@/data/foods";
@@ -9,10 +10,8 @@ export default function FoodSearch() {
   const [q, setQ] = useState("");
   const [diet, setDiet] = useState<"all" | "veg">("all");
   const matches = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return FOODS.filter(
-      (f) => (diet === "all" || f.diet === "veg") && (!s || f.name.toLowerCase().includes(s) || f.hindi.includes(s) || Boolean(f.bengali?.includes(s)) || f.slug.includes(s)),
-    );
+    const pool = FOODS.filter((f) => diet === "all" || f.diet === "veg");
+    return q.trim() ? searchFoods(q, pool, pool.length) : pool;
   }, [q, diet]);
 
   return (

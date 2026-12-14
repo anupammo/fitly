@@ -7,19 +7,13 @@ import { useEffect } from "react";
 import { useFamily, useHydrated } from "@/lib/useFamily";
 import { useSync } from "@/lib/sync";
 import { useT } from "@/lib/i18n";
-import { familyDay, familyStats, localIso, mainMember, MAX_MEMBERS, memberStats, nextBadge } from "@/lib/family";
+import { dayPhase, GREETING, familyDay, familyStats, localIso, mainMember, MAX_MEMBERS, memberStats, nextBadge } from "@/lib/family";
 import Avatar from "./Avatar";
 import { ProgressRing } from "./Rings";
 import Icon3D from "@/components/Icon3D";
 import SetupMeter from "./SetupMeter";
 import WhoAmICard from "./WhoAmICard";
 
-function greeting(h: number) {
-  if (h < 5) return "Good night";
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
 
 /** Mirrors "has a family on this phone" onto <html data-family> for the CSS that swaps the homepage. */
 export function FamilyFlag() {
@@ -50,7 +44,7 @@ export function HomeGreeting() {
   const streak = familyStats(h.s, h.today).streak;
   return (
     <span className="pill for-returning">
-      {t(greeting(new Date().getHours()))}
+      {t(GREETING[dayPhase(h.me)])}
       {h.me.name ? `, ${h.me.name}` : ""}
       {streak > 1 ? ` · 🔥 ${t("{n}-day streak", { n: streak })}` : ""}
     </span>

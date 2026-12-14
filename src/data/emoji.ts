@@ -20,7 +20,7 @@ const BY_SLUG: Record<string, string> = {
   samosa: "🥟", pakora: "🧆", "pav-bhaji": "🍞", "vada-pav": "🍔", "pani-puri": "🫧", "bhel-puri": "🥗", "instant-noodles": "🍜", muri: "🍚",
   "gulab-jamun": "🍮", jalebi: "🍥", rasgulla: "⚪", kheer: "🍮", "besan-ladoo": "🟡", "mishti-doi": "🍮",
   potato: "🥔", cauliflower: "🥦", "green-peas": "🫛", brinjal: "🍆", pumpkin: "🎃", "french-beans": "🫛", capsicum: "🫑", lemon: "🍋",
-  jackfruit: "🍈", muskmelon: "🍈", "custard-apple": "🍏", coconut: "🥥", "black-tea": "🍵", "lemon-tea": "🍋", sugar: "🍬", jaggery: "🟫",
+  jackfruit: "🍈", muskmelon: "🍈", "custard-apple": "🍏", coconut: "🥥", "black-tea": "🍵", "lemon-tea": "🍋", "masoor-dal": "🍲", "chana-dal": "🍲", "dal-fry": "🍲", "urad-dal": "🍲", "aloo-fry": "🍟", "aloo-sabzi": "🥔", "dum-aloo": "🥔", "mixed-veg-fry": "🥘", "begun-bhaja": "🍆", "cabbage-sabzi": "🥬", "parwal-sabzi": "🥒", "bhindi-fry": "🫛", "gobi-sabzi": "🥦", "matar-paneer": "🧀", "veg-pulao": "🍚", "brown-bread": "🍞", raita: "🥒", papad: "🫓", "ginger-tea": "☕", "chicken-kosha": "🍗", sugar: "🍬", jaggery: "🟫",
   cucumber: "🥒", onion: "🧅", tomato: "🍅", carrot: "🥕", beetroot: "🟣", radish: "🥕", cabbage: "🥬", kachumber: "🥗", "sweet-corn": "🌽", "sweet-potato": "🍠",
   "palak-sabzi": "🥬", "lauki-sabzi": "🥒", "karela-sabzi": "🥒", "baingan-bharta": "🍆", "sarson-saag": "🥬", shukto: "🥘", "aloo-posto": "🥔",
   "drumstick-sabzi": "🌿", "lal-shak": "🥬", "methi-sabzi": "🌿",

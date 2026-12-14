@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Member } from "@/lib/family";
 import { addMove, moveKcal } from "@/lib/diary";
-import { addPlan, afterSession, planMinutes, planName, planPhase, plansFor, PLAN_SPORTS, setPlan, SPORT_EMOJI, suggestStart, warmUp, type PlanEntry, type PlanSport } from "@/lib/dayplan";
+import { addPlan, afterSession, planMinutes, planName, planPhase, plansFor, PLAN_SPORTS, setPlan, SPORT_EMOJI, suggestStart, suggestEnd, warmUp, type PlanEntry, type PlanSport } from "@/lib/dayplan";
 import { fx, haptic, updateFamily, useFamily } from "@/lib/useFamily";
 import { t as tr } from "@/lib/i18n";
 
@@ -88,7 +88,7 @@ function Planner({ member, today, taken, onDone, onLater }: { member: Member; to
   const [sport, setSport] = useState<PlanSport | null>(null);
   const lastEnd = taken.filter((p) => p.sport !== "rest").at(-1)?.end;
   const [start, setStart] = useState(lastEnd ? hhmm(toMin(lastEnd) + 60) : suggestStart(member));
-  const [end, setEnd] = useState(hhmm(toMin(lastEnd ? hhmm(toMin(lastEnd) + 60) : suggestStart(member)) + 60));
+  const [end, setEnd] = useState(lastEnd ? hhmm(toMin(lastEnd) + 120) : suggestEnd(member, suggestStart(member)));
   const mins = planMinutes({ start, end });
 
   const changeStart = (v: string) => {

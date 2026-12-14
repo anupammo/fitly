@@ -56,6 +56,13 @@ export function suggestStart(m: Member): string {
   return m.routine?.when === "evening" ? "18:30" : "06:30";
 }
 
+/** The usual end time: their workout end, else an hour after the start. */
+export function suggestEnd(m: Member, start: string): string {
+  const e = m.day?.workoutEnd;
+  if (validTime(e) && m.day?.workoutAt === start && toMin(e) > toMin(start)) return e;
+  return hhmm(toMin(start) + 60);
+}
+
 export function addPlan(d: Diary | undefined, date: string, memberId: string, sport: PlanSport, start: string, end: string, now = new Date().toISOString()): Diary {
   const day = d?.[date]?.[memberId] ?? {};
   // A rest day replaces any sessions; a session replaces a rest day.

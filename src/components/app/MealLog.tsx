@@ -1,6 +1,7 @@
 "use client";
 // Today's meals by slot (breakfast, tiffin, lunch, snacks, dinner, drinks) with calories,
 // protein, vitamins and minerals, a one-tap "Had my usual", and local foods for what is missing.
+import { searchFoods } from "@/lib/foodSearch";
 import { seasonalNow } from "@/lib/kitchen";
 import { useMemo, useState } from "react";
 import { FOODS, FOOD_CATEGORIES, type Food } from "@/data/foods";
@@ -269,7 +270,9 @@ function AddFoodSheet({ member, slot, onAdd, onClose }: { member: Member; slot: 
   const list =
     !term && !cat
       ? commonFor(slot, member, region).filter((f) => !usual.includes(f))
-      : FOODS.filter((f) => eatsOk(member, f) && (term ? [f.name, f.hindi, f.bengali ?? ""].some((n) => n.toLowerCase().includes(term)) : f.category === cat)).slice(0, 60);
+      : term
+        ? searchFoods(term, FOODS.filter((f) => eatsOk(member, f)), 40)
+        : FOODS.filter((f) => eatsOk(member, f) && f.category === cat).slice(0, 60);
 
   const row = (f: Food) => {
     const isOpen = open === f.slug;

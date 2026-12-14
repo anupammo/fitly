@@ -1095,13 +1095,58 @@ export function reportText(r: ReturnType<typeof weeklyReport>, url: string): str
 
 export type Mood = "wave" | "cheer" | "proud" | "sleepy" | "worried";
 
-export function coachLine(m: Member, pct: number, streak: number, hour: number, waterLeft: number): { mood: Mood; text: string } {
+export type DayPhase = "morning" | "afternoon" | "evening" | "night" | "working";
+
+/**
+ * Where someone is in their own day, from their routine rather than the clock alone: a night
+ * shift at 3 am is "working", and someone who wakes at noon gets "morning" at 1 pm.
+ */
+export function dayPhase(m: Pick<Member, "routine"> | null | undefined, now: Date = new Date()): DayPhase {
+  const t = now.getHours() * 60 + now.getMinutes();
+  const within = (a: number, b: number) => (a <= b ? t >= a && t < b : t >= a || t < b);
+  const r = m?.routine;
+  const ok = (x?: string) => !!x && /^\d\d:\d\d$/.test(x);
+  if (r && (isWorking(r) || r.work === "student") && ok(r.workStart) && ok(r.workEnd)) {
+    const ws = toMin(r.workStart), we = toMin(r.workEnd);
+    // Late or overnight hours at work: not "good night".
+    if (ws !== we && within(ws, we) && (t >= 21 * 60 || t < 6 * 60)) return "working";
+  }
+  if (r && ok(r.wake) && ok(r.bed)) {
+    const wake = toMin(r.wake), bed = toMin(r.bed);
+    const awake = (bed - wake + 1440) % 1440;
+    // Only trust a routine with a sensible 12 to 20 waking hours.
+    if (awake >= 12 * 60 && awake <= 20 * 60) {
+      if (!within(wake, bed)) return "night";
+      const since = (t - wake + 1440) % 1440;
+      if (since < 5 * 60) return "morning";
+      if (since < 9 * 60) return "afternoon";
+      return awake - since <= 60 ? "night" : "evening";
+    }
+  }
+  const h = now.getHours();
+  if (h < 5 || h >= 23) return "night";
+  if (h < 12) return "morning";
+  if (h < 17) return "afternoon";
+  return "evening";
+}
+
+export const GREETING: Record<DayPhase, string> = {
+  morning: "Good morning",
+  afternoon: "Good afternoon",
+  evening: "Good evening",
+  night: "Good night",
+  working: "Working late",
+};
+
+export function coachLine(m: Member, pct: number, streak: number, hour: number, waterLeft: number, phase?: DayPhase): { mood: Mood; text: string } {
+  const ph = phase ?? (hour >= 22 || hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening");
   if (pct >= 1) return { mood: "proud", text: `Perfect day, ${m.name}! Every task done. See you tomorrow.` };
-  if (hour >= 22) return { mood: "sleepy", text: pct > 0 ? "Great effort today. Tick what you finished, then off to bed!" : "Quick: tick anything you did today before bed." };
+  if (ph === "working") return { mood: "cheer", text: "Working late? Keep water nearby and stand up for 2 minutes every hour." };
+  if (ph === "night") return { mood: "sleepy", text: pct > 0 ? "Great effort today. Tick what you finished, then off to bed!" : "Quick: tick anything you did today before bed." };
   if (hour >= 19 && streak >= 3 && pct < 0.4) return { mood: "worried", text: `Your ${streak}-day streak needs 3 tasks today. You can do it!` };
   if (pct >= 0.5) return { mood: "cheer", text: waterLeft > 0 ? `Halfway there! ${waterLeft} more glass${waterLeft === 1 ? "" : "es"} of water to go.` : "More than halfway. Keep going!" };
   if (pct > 0) return { mood: "cheer", text: "Nice start! Every tick earns XP." };
-  if (hour < 12) return { mood: "wave", text: `Good morning, ${m.name}! Start with a glass of water.` };
+  if (ph === "morning") return { mood: "wave", text: `Good morning, ${m.name}! Start with a glass of water.` };
   return { mood: "wave", text: "Let's tick off the first task. A glass of water counts!" };
 }
 

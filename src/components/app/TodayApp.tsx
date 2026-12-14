@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { addDays } from "@/lib/calculators";
 import {
-  analyze, blankMember, coachLine, mainMember, SPORTS, retimeReminders, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
+  analyze, blankMember, coachLine, dayPhase, GREETING, mainMember, SPORTS, retimeReminders, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
   type Member, type Task,
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
@@ -48,12 +48,6 @@ const TASK_MORE: Record<string, string> = {
   balance: "How to do it",
 };
 
-function greeting(h: number) {
-  if (h < 5) return "Good night";
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
 
 export default function TodayApp() {
   useLang();
@@ -159,7 +153,8 @@ export default function TodayApp() {
   const move = p.tasks.find((t) => t.id === "steps" || t.id === "play");
   const next = nextReminder(s.reminders, new Date());
   const tip = scope.focus[0] ?? scope.care[0];
-  const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, water.target - (p.values.water ?? 0)));
+  const phase = dayPhase(active);
+  const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, water.target - (p.values.water ?? 0)), phase);
   const hab = s.habits?.[today]?.[active.id];
   const checkins = hab ? [hab.bed, hab.meals, (p.values.water ?? 0) > 0 || undefined, hab.work, hab.minutes].filter((x) => x !== undefined).length : (p.values.water ?? 0) > 0 ? 1 : 0;
   const freezeUsed = stats.frozen.find((d) => d >= addDays(today, -6));
@@ -206,7 +201,7 @@ export default function TodayApp() {
         <div>
           <p className="eyebrow">{new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
           <h1>
-            {tr(greeting(new Date().getHours()))}, {me.name.split(" ")[0]}
+            {tr(GREETING[dayPhase(me)])}, {me.name.split(" ")[0]}
           </h1>
         </div>
         <div className="head-chips">

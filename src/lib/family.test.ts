@@ -295,3 +295,30 @@ describe("push schedule", () => {
     expect(validEndpoint("http://fcm.googleapis.com/x")).toBe(false);
   });
 });
+
+describe("dayPhase", () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 15, h, m);
+  const r = (x: Partial<f.Routine>) => ({ routine: { ...f.defaultRoutine("adult"), ...x } });
+  it("knows a late or overnight shift", () => {
+    const shift = r({ work: "desk", workStart: "14:00", workEnd: "03:30", wake: "01:00", bed: "05:00" });
+    expect(f.dayPhase(shift, at(3, 5))).toBe("working");
+    expect(f.dayPhase(shift, at(4, 0))).toBe("night");
+  });
+  it("follows the person's own wake-up time", () => {
+    const late = r({ work: "home", wake: "11:00", bed: "03:00" });
+    expect(f.dayPhase(late, at(13))).toBe("morning");
+    expect(f.dayPhase(late, at(1))).toBe("evening");
+    expect(f.dayPhase(late, at(2, 30))).toBe("night");
+    expect(f.dayPhase(late, at(6))).toBe("night");
+  });
+  it("falls back to the clock", () => {
+    expect(f.dayPhase(null, at(3))).toBe("night");
+    expect(f.dayPhase(null, at(9))).toBe("morning");
+    expect(f.dayPhase(null, at(19))).toBe("evening");
+  });
+  it("greeting and mascot agree", () => {
+    const m = { ...f.blankMember("self", "2026-12-15", 0), name: "Anu" };
+    expect(f.coachLine(m, 0, 0, 3, 8, "working").text).toMatch(/Working late/);
+    expect(f.coachLine(m, 0, 0, 3, 8, "night").text).not.toMatch(/Good morning/);
+  });
+});
