@@ -63,7 +63,7 @@ export default function MorningSleep({ member, today }: { member: Member; today:
           ☀️
         </span>
         <div>
-          <h2 id="ms-title">{tr("Good morning, {name}!", { name: member.name })}</h2>
+          <h2 id="ms-title">{hour < 12 ? tr("Good morning, {name}!", { name: member.name }) : tr("How did you sleep, {name}?", { name: member.name })}</h2>
           <p className="muted small">{tr("When did you wake up? Log last night's sleep.")}</p>
         </div>
       </div>

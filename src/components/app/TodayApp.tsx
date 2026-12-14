@@ -26,6 +26,9 @@ import Tour from "./Tour";
 import ProfileBar, { pickMe } from "./ProfileBar";
 import { useSync } from "@/lib/sync";
 import MorningSleep from "./MorningSleep";
+import DayPlan from "./DayPlan";
+import MedsCard from "./MedsCard";
+import { markDose, parseDoseReminder, doseId, dosesToday } from "@/lib/dayplan";
 
 /** What tapping a checklist card offers. */
 const TASK_MORE: Record<string, string> = {
@@ -83,6 +86,26 @@ export default function TodayApp() {
       window.history.replaceState(null, "", "/today");
       // Warnings and follow-up notifications open the task they are about.
       window.setTimeout(() => window.dispatchEvent(new CustomEvent("fitly:open-task", { detail: want })), 0);
+      return;
+    }
+    // "Taken ✅" on a medicine notification: /today?took=m-<medicine>-<HHMM>.
+    const took = parseDoseReminder(url.searchParams.get("took") ?? "");
+    if (took) {
+      handledAdd.current = true;
+      window.history.replaceState(null, "", "/today#meds");
+      const st = getFamily();
+      const who = st.members.find((x) => x.meds?.some((md) => md.id === took.medId));
+      const med = who?.meds?.find((md) => md.id === took.medId);
+      if (!who || !med) return;
+      const d = localIso();
+      updateFamily((x) => {
+        const diary = markDose(x.diary, d, who.id, doseId(med.id, took.time), "taken");
+        const m = x.members.find((y) => y.id === who.id) ?? who;
+        const all = dosesToday(m, diary, d).every((y) => y.status === "taken");
+        const hasTask = dayProgress(m, x.logs[d], d).tasks.some((tk) => tk.id === "meds");
+        return { ...x, diary, logs: hasTask ? { ...x.logs, [d]: { ...x.logs[d], [who.id]: { ...x.logs[d]?.[who.id], meds: all ? 1 : 0 } } } : x.logs };
+      });
+      fx({ kind: "toast", text: tr("{med} taken ✅", { med: med.name }) });
       return;
     }
     if (url.searchParams.get("add") !== "water") return;
@@ -197,6 +220,8 @@ export default function TodayApp() {
       <WhoAmICard />
       <Tour />
       <MorningSleep key={active.id} member={active} today={today} />
+      <MedsCard key={`meds-${active.id}`} member={active} today={today} />
+      <DayPlan key={`plan-${active.id}`} member={active} today={today} />
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">

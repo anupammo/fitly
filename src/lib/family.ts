@@ -1,6 +1,7 @@
 // Family profiles, health scope, daily checklist, rewards and milestones.
 // Pure functions only (no React, no storage) so every rule is unit-tested.
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
+import type { Medicine } from "./dayplan";
 import type { DayProfile } from "./meals";
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
@@ -103,6 +104,8 @@ export type Member = {
   guardianConsentAt?: string;
   /** Meal times, workout, rest and breaks, sport days and usual foods (see lib/meals.ts). */
   day?: DayProfile;
+  /** Daily medicines with their times (see lib/dayplan.ts). Empty list = asked, takes none. */
+  meds?: Medicine[];
 };
 
 /** Only Google's own picture links are kept, since the family copy is shared between phones. */
@@ -140,6 +143,8 @@ export type Reminder = {
   auto?: boolean;
   /** 1 = sent on every notification level, 2 = Balanced and Coach, 3 = Coach only. */
   tier?: 1 | 2 | 3;
+  /** Only on this date (YYYY-MM-DD), for one-off reminders such as today's planned workout. */
+  date?: string;
 };
 
 /** How many reminders a day: Light about 4, Balanced about 8, Coach about 12. */
@@ -992,8 +997,9 @@ export function remindersIcs(reminders: Reminder[], todayIso: string, url: strin
 /** Reminders due now: time reached within the last `windowMin` minutes and not yet fired today. */
 export function dueReminders(reminders: Reminder[], now: Date, fired: Set<string>, windowMin = 30): Reminder[] {
   const mins = now.getHours() * 60 + now.getMinutes();
+  const today = localIso(now);
   return reminders.filter((r) => {
-    if (!r.enabled || fired.has(r.id)) return false;
+    if (!r.enabled || fired.has(r.id) || (r.date && r.date !== today)) return false;
     const [h, m] = r.time.split(":").map(Number);
     const at = h * 60 + m;
     return mins >= at && mins - at < windowMin;

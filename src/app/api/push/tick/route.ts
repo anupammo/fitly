@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const gone: string[] = [];
   await Promise.all(
     subs.map(async (s) => {
-      for (const e of s.schedule.filter((x) => x.slot === slot)) {
+      for (const e of s.schedule.filter((x) => x.slot === slot && (!x.on || x.on === key.slice(0, 10)))) {
         try {
           await wp.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

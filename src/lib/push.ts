@@ -2,7 +2,7 @@
 // that the scheduled sender can look up quickly.
 import type { Member, Reminder } from "./family";
 
-export type PushEntry = { slot: string; id: string; title: string; body: string; url: string };
+export type PushEntry = { slot: string; id: string; title: string; body: string; url: string; on?: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const toSlot = (mins: number) => {
@@ -16,6 +16,13 @@ export function utcSlot(time: string, tzOffsetMin: number): string {
   return toSlot(h * 60 + m - tzOffsetMin);
 }
 
+/** The UTC date of a local date and time. */
+export function utcDate(date: string, time: string, tzOffsetMin: number): string {
+  const [y, mo, d] = date.split("-").map(Number);
+  const [h, m] = time.split(":").map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, h, m) - tzOffsetMin * 60_000).toISOString().slice(0, 10);
+}
+
 /** The quarter hour a sender run at `now` is responsible for. */
 export function currentSlot(now: Date): string {
   return toSlot(now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60);
@@ -27,7 +34,9 @@ export function buildSchedule(reminders: Reminder[], members: Pick<Member, "id" 
     .slice(0, 40)
     .map((r) => {
       const who = r.memberId ? members.find((m) => m.id === r.memberId)?.name : null;
-      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: typeof r.url === "string" && /^\/[a-z?=&/-]*$/.test(r.url) ? r.url : "/today" };
+      // A one-day reminder carries the UTC date it fires on, so it never repeats the next day.
+      const on = r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? utcDate(r.date, r.time, tzOffsetMin) : undefined;
+      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: typeof r.url === "string" && /^\/[a-z?=&/#-]*$/.test(r.url) ? r.url : "/today", ...(on ? { on } : {}) };
     });
 }
 

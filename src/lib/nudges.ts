@@ -66,6 +66,7 @@ export const NUDGE_TEXT: Record<string, string[]> = {
   "act.water": ["+1 glass 💧"],
   "act.done": ["Log it ✅"],
   "act.sleep": ["Log my sleep 😴"],
+  "act.took": ["Taken ✅"],
 };
 
 /** Which reminders get smart text. */
@@ -135,6 +136,9 @@ export function nudgeActions(id: string, snap: Snap | null): { action: string; t
   if (id === "q-sleep") return [{ action: "/today#ms-title", title: label("act.sleep", "Log my sleep 😴") }];
   if (id === "q-move" || id === "q-meals") return [{ action: `/checkin?q=${id.slice(2)}`, title: label("act.done", "Log it ✅") }];
   if (id === "n-lunch" || id === "n-dinner") return [{ action: "/tracker", title: label("act.done", "Log it ✅") }];
+  // A medicine dose: one tap marks it taken. Today's planned session: open its card.
+  if (/^m-[a-z0-9]+-\d{4}$/.test(id)) return [{ action: `/today?took=${id}`, title: label("act.took", "Taken ✅") }];
+  if (id.startsWith("p-c-")) return [{ action: "/today#plan", title: label("act.done", "Log it ✅") }];
   return [];
 }
 

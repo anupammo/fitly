@@ -7,10 +7,11 @@ import { stageOf, ageOf, isPregnant, type Member, type Sport } from "./family";
 import { eatsOk, type MealSlot } from "./meals";
 
 /** One thing eaten or drunk. `task` is the checklist task it was picked for ("" from the meal log); `qty` is servings. */
+import type { DoseEntry, PlanEntry } from "./dayplan";
 export type FoodEntry = { id: string; slug: string; task: string; at: string; gone?: boolean; slot?: MealSlot; qty?: number };
 export type MoveKind = Sport | "play" | "skipping" | "stretching";
 export type MoveEntry = { id: string; sport: MoveKind; minutes: number; at: string; gone?: boolean };
-export type DiaryDay = { food?: FoodEntry[]; moves?: MoveEntry[] };
+export type DiaryDay = { food?: FoodEntry[]; moves?: MoveEntry[]; plans?: PlanEntry[]; doses?: DoseEntry[] };
 /** date -> memberId -> that day's entries */
 export type Diary = Record<string, Record<string, DiaryDay>>;
 
@@ -231,7 +232,7 @@ export function removeEntry(d: Diary | undefined, date: string, memberId: string
   const day = d?.[date]?.[memberId];
   if (!day) return d ?? {};
   const drop = <T extends { id: string; at: string; gone?: boolean }>(xs?: T[]) => xs?.map((x) => (x.id === id ? { ...x, gone: true, at: now } : x));
-  return { ...d, [date]: { ...d?.[date], [memberId]: { food: drop(day.food), moves: drop(day.moves) } } };
+  return { ...d, [date]: { ...d?.[date], [memberId]: { ...day, food: drop(day.food), moves: drop(day.moves) } } };
 }
 
 const KEEP_DAYS = 45;
@@ -257,7 +258,10 @@ export function mergeDiary(a: Diary | undefined, b: Diary | undefined, keep: Set
       const y = b?.[date]?.[mid];
       const food = pick(x?.food, y?.food);
       const moves = pick(x?.moves, y?.moves);
-      if (food || moves) (out[date] ??= {})[mid] = { ...(food ? { food } : {}), ...(moves ? { moves } : {}) };
+      const plans = pick(x?.plans, y?.plans);
+      const doses = pick(x?.doses, y?.doses);
+      if (food || moves || plans || doses)
+        (out[date] ??= {})[mid] = { ...(food ? { food } : {}), ...(moves ? { moves } : {}), ...(plans ? { plans } : {}), ...(doses ? { doses } : {}) };
     }
   }
   return Object.keys(out).length ? out : undefined;

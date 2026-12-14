@@ -1192,3 +1192,51 @@ details.intake .meal-log { margin-top: 8px; }
 .remind-status.warn { background: color-mix(in srgb, #e8833a 16%, transparent); }
 .remind-actions { display: grid; gap: 8px; }
 .remind-actions .btn { width: 100%; justify-content: center; }
+
+/* Today's activity plan */
+.day-plan { display: grid; gap: 12px; border: 2px solid color-mix(in srgb, #10b981 40%, var(--border)); background: linear-gradient(135deg, color-mix(in srgb, #a7f3d0 30%, var(--surface)), var(--surface)); }
+.planner { display: grid; gap: 12px; }
+.sport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.sport-opt { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: transform .15s var(--ease-spring), border-color .15s, background .15s; }
+.sport-opt span { font-size: 1.7rem; line-height: 1; }
+.sport-opt small { font-size: .74rem; font-weight: 650; text-align: center; line-height: 1.15; }
+.sport-opt[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); transform: scale(1.04); }
+.session { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+.session.is-now { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+.session.is-soon { border-color: #f59e0b; }
+.session.is-skipped { opacity: .7; }
+.session-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.session-head > div { display: grid; }
+.session-emoji { font-size: 1.6rem; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--brand-soft); }
+.session-badge { font-size: .8rem; font-weight: 750; padding: 4px 10px; border-radius: 999px; background: var(--bg); white-space: nowrap; }
+.session.is-done .session-badge { background: var(--brand-soft); color: var(--brand); }
+.plan-tips { border-radius: 12px; background: var(--bg); padding: 8px 12px; }
+.plan-tips summary { cursor: pointer; font-weight: 700; }
+.plan-tips ul { margin: 8px 0 2px; padding-left: 20px; display: grid; gap: 4px; font-size: .92rem; }
+
+/* Medicines */
+.meds-ask { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+.meds-ask p { margin: 0; display: grid; }
+.meds-ask .btn-row { grid-column: 1 / -1; align-items: center; }
+.meds-pill { font-size: 1.8rem; }
+.meds-card { display: grid; gap: 10px; border: 2px solid color-mix(in srgb, #ec4899 30%, var(--border)); }
+.meds-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.meds-top h2 { margin: 0; font-size: 1.1rem; }
+.meds-count { font-size: .82rem; font-weight: 750; padding: 4px 10px; border-radius: 999px; background: var(--bg); }
+.dose-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dose { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); }
+.dose-time { font-weight: 800; font-size: .9rem; }
+.dose-name { display: grid; min-width: 0; }
+.dose-name b { overflow-wrap: anywhere; }
+.dose.missed { border-color: #e8833a; background: color-mix(in srgb, #e8833a 10%, var(--surface)); }
+.dose-missed { color: #c2410c; font-weight: 650; }
+.dose.taken { opacity: .8; }
+.dose-actions { display: grid; justify-items: center; gap: 2px; }
+.dose-state { border: 0; background: none; font: inherit; font-weight: 700; font-size: .85rem; color: var(--text); cursor: pointer; }
+.dose-state.taken { color: var(--brand); }
+.med-edit { border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin: 0; display: grid; gap: 10px; }
+.med-times { display: flex; flex-wrap: wrap; gap: 8px; }
+.med-time { display: inline-flex; align-items: center; gap: 4px; }
+.icon-x { border: 0; background: var(--bg); color: var(--text); width: 28px; height: 28px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
+.warn-text { color: #c2410c; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

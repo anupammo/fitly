@@ -15,6 +15,8 @@ export function notifyIcon(tag: string, body?: string): string | null {
     : /streak|checklist|task|✅/.test(s) ? "checklist"
     : null;
   // The reminder's own id decides first (its text may be in Hindi or mention other things).
-  const topic = (tag.startsWith("fam-") ? null : find(tag.toLowerCase())) ?? find((body ?? "").toLowerCase()) ?? (tag.startsWith("fam-") ? "family" : null);
+  // Medicine doses ("m-…") and planned sessions ("p-…") carry random ids, so their prefix decides.
+  const fixed = /^m-/.test(tag) ? "meds" : /^p-/.test(tag) ? "move" : null;
+  const topic = fixed ?? (tag.startsWith("fam-") ? null : find(tag.toLowerCase())) ?? find((body ?? "").toLowerCase()) ?? (tag.startsWith("fam-") ? "family" : null);
   return topic ? `/icons/notify/${topic}.png` : null;
 }

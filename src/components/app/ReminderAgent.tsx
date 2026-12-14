@@ -10,6 +10,7 @@ import { dailyTip } from "@/lib/tip";
 import { buildSnap, pickNudge, saveSnap } from "@/lib/nudges";
 import { notifyBase } from "@/lib/brand";
 import { notifyIcon } from "@/lib/notifyIcon";
+import { allReminders } from "@/lib/dayplan";
 import { getAlertPrefs, PATTERNS, subscribeAlertPrefs } from "@/lib/alerts";
 
 const firedKey = (d: string) => `fitly:reminders-fired:${d}`;
@@ -43,7 +44,7 @@ export default function ReminderAgent() {
   const family = useFamily();
   // Keep the server's copy of reminder times current so they arrive even when Fitly is closed.
   const lang = useLang();
-  const pushKey = JSON.stringify([family.reminders, family.members.map((m) => [m.id, m.name]), lang, dailyTip(family)]);
+  const pushKey = JSON.stringify([allReminders(family, localIso()), family.members.map((m) => [m.id, m.name]), lang, dailyTip(family)]);
   useEffect(() => {
     const t = window.setTimeout(() => void syncPush(getFamily()).catch(() => {}), 2000);
     return () => clearTimeout(t);
@@ -73,7 +74,7 @@ export default function ReminderAgent() {
       try {
         fired = JSON.parse(localStorage.getItem(firedKey(today)) ?? "[]");
       } catch {}
-      const due = dueReminders(s.reminders, new Date(), new Set(fired));
+      const due = dueReminders(allReminders(s, today), new Date(), new Set(fired));
       if (!due.length) return;
       for (const r of due) {
         const who = r.memberId ? s.members.find((m) => m.id === r.memberId)?.name : null;
