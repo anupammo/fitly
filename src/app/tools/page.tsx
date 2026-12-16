@@ -21,6 +21,13 @@ export default function ToolsPage() {
       <h1>Free health &amp; fitness tools</h1>
       <p className="lead">{TOOLS.length} calculators built on medical formulas, with Indian guidelines where they differ.</p>
       <div className="quick-grid">
+        <Link href="/dashboard" className="quick">
+          <Icon3D name="gauge" size={36} />
+          <span>
+            <b>Insights dashboard</b>
+            <small>Your trends over 7, 30 and 90 days</small>
+          </span>
+        </Link>
         <Link href="/calories" className="quick">
           <Icon3D name="bowl" size={36} />
           <span>

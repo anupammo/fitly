@@ -13,6 +13,7 @@ import { ProgressRing } from "./Rings";
 import Icon3D from "@/components/Icon3D";
 import SetupMeter from "./SetupMeter";
 import WhoAmICard from "./WhoAmICard";
+import InsightsTeaser from "./InsightsTeaser";
 
 
 /** Mirrors "has a family on this phone" onto <html data-family> for the CSS that swaps the homepage. */
@@ -63,8 +64,11 @@ export function HomeHeroCta() {
       <Link href="/today" className="btn btn-lg">
         {finished ? t("All done today. See your day") : done > 0 ? t("Continue today's plan") : t("Start today's checklist")}
       </Link>
-      <Link href="/tools" className="btn secondary btn-lg">
-        {t("Free health tools")}
+      <Link href="/dashboard" className="btn secondary btn-lg btn-insights">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          <path d="M5 20V11M12 20V5M19 20v-6" />
+        </svg>
+        {t("My insights")}
       </Link>
     </div>
   );
@@ -134,6 +138,8 @@ export function FamilyToday() {
         </Link>
       </div>
 
+      <InsightsTeaser member={h.me} today={today} />
+
       <WhoAmICard />
       <SetupMeter compact />
 
@@ -152,6 +158,7 @@ export function FamilyToday() {
       )}
 
       <nav className="ft-links" aria-label={t("Shortcuts")}>
+        <Link href="/dashboard"><Icon3D name="gauge" size={22} /> {t("Insights dashboard")}</Link>
         <Link href="/reminders"><Icon3D name="bell" size={22} /> {t("Reminders")}</Link>
         <Link href="/rewards"><Icon3D name="trophy" size={22} /> {t("Rewards")}</Link>
         <Link href="/tracker"><Icon3D name="water" size={22} /> {t("Food and water tracker")}</Link>

@@ -2036,4 +2036,9 @@ export const HI: Record<string, string> = {
   "Logged food is {n} kcal a day under the need. Log every meal for a true picture.": "दर्ज खाना ज़रूरत से रोज़ {n} kcal कम है। सही तस्वीर के लिए हर भोजन दर्ज करें।",
   "Nothing logged in this period yet. Tick tasks on Today to fill this page.": "इस अवधि में अभी कुछ दर्ज नहीं। यह पेज भरने के लिए Today पर काम टिक करें।",
   "Family table": "परिवार की तालिका",
+  "Your insights": "आपकी इनसाइट्स",
+  "{name} · last 7 days": "{name} · पिछले 7 दिन",
+  "Open your dashboard: trends over 7, 30 and 90 days": "अपना डैशबोर्ड खोलें: 7, 30 और 90 दिनों के रुझान",
+  "Sign in to open your full dashboard with 30 and 90-day trends": "30 और 90 दिनों के रुझानों वाला पूरा डैशबोर्ड खोलने के लिए साइन इन करें",
+  "My insights": "मेरी इनसाइट्स",
 };

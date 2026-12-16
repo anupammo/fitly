@@ -2001,4 +2001,9 @@ export const BN: Record<string, string> = {
   "Logged food is {n} kcal a day under the need. Log every meal for a true picture.": "লেখা খাবার দরকারের চেয়ে দিনে {n} kcal কম। সঠিক ছবির জন্য প্রতিটি খাবার লিখুন।",
   "Nothing logged in this period yet. Tick tasks on Today to fill this page.": "এই সময়ে এখনও কিছু লেখা নেই। পেজটি ভরাতে Today-তে কাজ টিক দিন।",
   "Family table": "পরিবারের টেবিল",
+  "Your insights": "আপনার ইনসাইটস",
+  "{name} · last 7 days": "{name} · শেষ ৭ দিন",
+  "Open your dashboard: trends over 7, 30 and 90 days": "আপনার ড্যাশবোর্ড খুলুন: ৭, ৩০ ও ৯০ দিনের প্রবণতা",
+  "Sign in to open your full dashboard with 30 and 90-day trends": "৩০ ও ৯০ দিনের প্রবণতাসহ পুরো ড্যাশবোর্ড খুলতে সাইন ইন করুন",
+  "My insights": "আমার ইনসাইটস",
 };

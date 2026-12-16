@@ -1231,7 +1231,7 @@ details.intake .meal-log { margin-top: 8px; }
 .dose-name b { overflow-wrap: anywhere; }
 .dose.missed { border-color: #e8833a; background: color-mix(in srgb, #e8833a 10%, var(--surface)); }
 .dose-missed { color: #c2410c; font-weight: 650; }
-.dose.taken { opacity: .8; }
+.dose.taken { background: var(--brand-soft); }
 .dose-actions { display: grid; justify-items: center; gap: 2px; }
 .dose-state { border: 0; background: none; font: inherit; font-weight: 700; font-size: .85rem; color: var(--text); cursor: pointer; }
 .dose-state.taken { color: var(--brand); }
@@ -1451,3 +1451,34 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .dash-private { text-align: center; }
 .dash-gate .btn { justify-self: center; }
 @media (prefers-color-scheme: dark) { .chart-bar { fill: var(--brand); } .chart-bar.is-on { fill: #7be0b8; } .chart-line, .chart-dot { stroke: var(--brand); } .chart-dot { fill: var(--brand); stroke: var(--surface); } }
+
+/* ---------- Insights preview card (Home, Today) and header shortcut ---------- */
+html:not([data-family]) .header-dash, html:not([data-family]) .nav-returning { display: none; }
+.insights-teaser { display: grid; gap: 12px; text-decoration: none; color: var(--text); background: linear-gradient(135deg, var(--brand-soft), var(--surface) 70%); border: 1px solid var(--border); transition: transform 0.2s var(--ease-spring), box-shadow 0.2s; }
+.insights-teaser:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--brand); }
+.insights-teaser:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.it-head { display: flex; align-items: center; gap: 10px; }
+.it-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: var(--brand-ink); flex: none; }
+.it-title { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.it-title b { font-size: 1.05rem; }
+.it-title small { color: var(--muted); font-size: 0.82rem; }
+.it-arrow { font-size: 1.3rem; font-weight: 700; color: var(--brand); transition: transform 0.2s; }
+.insights-teaser:hover .it-arrow { transform: translateX(3px); }
+.it-body { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; }
+.it-bars { display: flex; gap: 5px; align-items: end; flex: 1 1 9rem; min-width: 0; }
+.it-col { flex: 1; display: grid; gap: 3px; justify-items: center; }
+.it-col small { font-size: 0.68rem; color: var(--muted); }
+.it-bar { display: flex; align-items: end; width: 100%; max-width: 22px; height: 52px; background: color-mix(in srgb, var(--border) 55%, transparent); border-radius: 6px; overflow: hidden; }
+.it-bar i { display: block; width: 100%; background: var(--brand-bright); border-radius: 6px 6px 0 0; }
+.it-bar i.is-empty { background: transparent; }
+.it-stats { display: flex; gap: 14px; flex: 1 1 12rem; justify-content: space-between; }
+.it-stats > span { display: grid; gap: 1px; min-width: 0; }
+.it-stats small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.it-stats b { font-size: 1.2rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.it-trend { font-size: 0.72rem; font-weight: 700; }
+.it-stats .it-trend.is-up { color: var(--brand); }
+.it-stats .it-trend.is-down { color: var(--bad); }
+.it-cta { font-size: 0.85rem; font-weight: 600; color: var(--brand); }
+.today > .insights-teaser, .family-today .insights-teaser { margin-top: 14px; }
+@media (prefers-color-scheme: dark) { .it-bar i { background: var(--brand); } }
+.btn-insights { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

@@ -30,6 +30,7 @@ import DayPlan from "./DayPlan";
 import MedsCard from "./MedsCard";
 import TeaCard from "./TeaCard";
 import StepsCard from "./StepsCard";
+import InsightsTeaser from "./InsightsTeaser";
 import RestCard from "./RestCard";
 import NutritionCard from "./NutritionCard";
 import SyncNudge from "./SyncNudge";
@@ -305,6 +306,7 @@ export default function TodayApp() {
         </div>
       </section>
 
+      <InsightsTeaser key={`ins-${active.id}`} member={active} today={today} />
       <StepsCard key={`steps-${active.id}`} member={active} today={today} />
       <NutritionCard key={`nutri-${active.id}`} member={active} today={today} />
       <RestCard key={`rest-${active.id}`} member={active} today={today} />

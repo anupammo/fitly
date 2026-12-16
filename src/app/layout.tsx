@@ -60,11 +60,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/today"><T>Today</T></Link>
               <Link href="/family"><T>Family</T></Link>
               <Link href="/rewards"><T>Rewards</T></Link>
+              <Link href="/dashboard" className="nav-returning"><T>Insights</T></Link>
               <Link href="/tools"><T>Tools</T></Link>
               <Link href="/calories"><T>Food calories</T></Link>
               <Link href="/blog"><T>Blog</T></Link>
             </nav>
             <HeaderShare />
+            <Link href="/dashboard" className="header-settings header-dash" aria-label="Insights dashboard" title="Insights dashboard">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 20V11M12 20V5M19 20v-6" />
+              </svg>
+            </Link>
             <Link href="/settings" className="header-settings" aria-label="Settings" title="Settings">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
