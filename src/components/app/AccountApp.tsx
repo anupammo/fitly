@@ -29,6 +29,26 @@ function ago(t: number | null) {
   return tr("{n} h ago", { n: Math.round(s / 3600) });
 }
 
+/** Shown only to admins: the server answers 404 for everyone else. */
+function OwnerLink() {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    fetch("/api/admin/me", { cache: "no-store" })
+      .then((r) => setAdmin(r.ok))
+      .catch(() => {});
+  }, []);
+  if (!admin) return null;
+  return (
+    <a href="/admin" className="card card-icon settings-link-card owner-link">
+      <Icon3D name="crown" size={40} />
+      <span>
+        <h3>Owner dashboard</h3>
+        <p>Users, activity, feature use, feedback and app settings.</p>
+      </span>
+    </a>
+  );
+}
+
 export function GoogleButton({ next = "/account", label }: { next?: string; label?: string }) {
   useLang();
   const [busy, setBusy] = useState(false);
@@ -178,6 +198,8 @@ export default function AccountApp() {
       {joining && <p className="notice">{tr("Joining the family…")}</p>}
       {msg && !joining && <p className="notice">{msg}</p>}
       <ShareFamily />
+
+      <OwnerLink />
 
       <Link href="/dashboard" className="card card-icon settings-link-card">
         <Icon3D name="gauge" size={40} />

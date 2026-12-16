@@ -11,6 +11,7 @@ import Celebrations from "@/components/app/Celebrations";
 import ReminderAgent from "@/components/app/ReminderAgent";
 import AlertWatcher from "@/components/app/AlertWatcher";
 import SyncAgent from "@/components/app/SyncAgent";
+import AppNotice from "@/components/app/AppNotice";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -82,7 +83,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main>
-          <div className="container">{children}</div>
+          <div className="container">
+            <AppNotice />
+            {children}
+          </div>
         </main>
         <footer className="site-footer">
           <div className="container">

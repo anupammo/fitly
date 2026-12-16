@@ -1482,3 +1482,39 @@ html:not([data-family]) .header-dash, html:not([data-family]) .nav-returning { d
 .today > .insights-teaser, .family-today .insights-teaser { margin-top: 14px; }
 @media (prefers-color-scheme: dark) { .it-bar i { background: var(--brand); } }
 .btn-insights { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* ---------- Owner settings on every phone: notices and switched-off features ---------- */
+.app-notice { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); border: 1px solid var(--border); font-size: 0.92rem; line-height: 1.4; }
+.app-notice.is-warn { background: color-mix(in srgb, #e8833a 14%, var(--surface)); border-color: color-mix(in srgb, #e8833a 45%, var(--border)); }
+.app-notice-text { flex: 1; min-width: 0; }
+.app-notice-x { border: 0; background: none; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; min-width: 28px; min-height: 28px; }
+.feature-off { display: grid; gap: 12px; justify-items: start; margin-top: 16px; }
+html[data-off~="dashboard"] a[href="/dashboard"], html[data-off~="dashboard"] .insights-teaser,
+html[data-off~="challenges"] a[href="/challenges"],
+html[data-off~="kitchen"] a[href="/kitchen"],
+html[data-off~="shopping"] a[href="/shopping"],
+html[data-off~="growth"] a[href="/growth"] { display: none !important; }
+
+/* ---------- Owner dashboard (/admin) ---------- */
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-tabs { flex-wrap: wrap; }
+.admin-tabs button { flex: 1 1 auto; min-width: 6.5rem; }
+.admin-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
+.admin-grid > .card { margin: 0; }
+.admin-feed, .admin-people, .admin-log, .admin-toggles { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.admin-feed li { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+.admin-feed p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.fb-kind { justify-self: start; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+.fb-kind.fb-crash, .fb-kind.fb-problem { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); color: var(--bad); }
+.admin-people li { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.admin-people li span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.admin-add { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 14px; }
+.admin-add .field { flex: 1 1 14rem; margin: 0; }
+.admin-log li { font-size: 0.88rem; overflow-wrap: anywhere; }
+.admin-toggles label { display: flex; gap: 10px; align-items: center; cursor: pointer; min-height: 32px; }
+label.field { display: block; }
+label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+.admin .field-row { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+.admin-save { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.admin-settings { display: grid; gap: 14px; }
+.admin-settings .card { margin: 0; }

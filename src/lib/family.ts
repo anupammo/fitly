@@ -329,6 +329,13 @@ export function retimeReminders(reminders: Reminder[], m: Member): Reminder[] {
 /** The main user on this family: the "Me" profile, else the first one. */
 export const mainMember = (s: Pick<FamilyState, "members">) => s.members.find((x) => x.relation === "self") ?? s.members[0];
 
+/** The reminder level a brand-new family starts with; the owner sets it in /admin (appConfig). */
+let newFamilyNudge: NudgeLevel = "balanced";
+export const setDefaultNudge = (l: NudgeLevel) => {
+  newFamilyNudge = l;
+};
+export const defaultNudge = () => newFamilyNudge;
+
 export const defaultFamily = (): FamilyState => ({
   version: 1, members: [], activeId: null, logs: {}, weights: {}, habits: {}, checkins: true, nudges: true, nudgeLevel: "balanced",
   reminders: applyNudgeLevel([...defaultReminders(), ...checkinReminders(), ...nudgeReminders()], "balanced"),

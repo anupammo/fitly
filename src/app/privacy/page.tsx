@@ -50,6 +50,11 @@ export default function PrivacyPage() {
         Only to run Fitly for you: sync, sharing with your family, reminders and support. We do not sell data, show ads, or use your health data
         to train models. We do not use analytics or advertising cookies today; if that changes we will ask first.
       </p>
+      <p>
+        To decide what to improve, Fitly&apos;s owners see combined totals across all signed-in families, such as how many families were
+        active this week or how many log meals. These totals never show a name, food, medicine or any one family, and groups smaller
+        than 10 are hidden. Every time an owner opens these totals it is logged.
+      </p>
 
       <h2>Who processes it for us</h2>
       <ul>

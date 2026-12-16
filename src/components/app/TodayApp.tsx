@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { addDays } from "@/lib/calculators";
 import {
-  analyze, blankMember, coachLine, dayPhase, GREETING, mainMember, SPORTS, retimeReminders, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
+  analyze, applyNudgeLevel, blankMember, defaultNudge, coachLine, dayPhase, GREETING, mainMember, SPORTS, retimeReminders, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
   type Member, type Task,
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
@@ -132,7 +132,11 @@ export default function TodayApp() {
         onSave={(m) => {
           updateFamily((st) => {
             const members = [...st.members, m];
-            return { ...st, members, activeId: m.id, reminders: mainMember({ members })?.id === m.id ? retimeReminders(st.reminders, m) : st.reminders };
+            // A brand-new family starts on the reminder level the owner chose in /admin.
+            const first = st.members.length === 0;
+            const level = first ? defaultNudge() : st.nudgeLevel;
+            const base = first ? applyNudgeLevel(st.reminders, level ?? "balanced") : st.reminders;
+            return { ...st, members, activeId: m.id, nudgeLevel: level, reminders: mainMember({ members })?.id === m.id ? retimeReminders(base, m) : base };
           });
           setAdding(false);
           fx({ kind: "confetti" });
