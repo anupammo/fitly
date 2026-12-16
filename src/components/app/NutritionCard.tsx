@@ -9,7 +9,7 @@ import { t as tr } from "@/lib/i18n";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
-function Row({ r }: { r: NutriRow }) {
+export function Row({ r }: { r: NutriRow }) {
   const pct = r.need ? r.have / r.need : 0;
   // For limits (fat, added sugar), going over is the warning; for the rest, falling short is.
   const cls = r.limit ? (pct > 1 ? "low" : pct > 0.85 ? "mid" : "") : pct < 0.35 ? "low" : pct < 0.75 ? "mid" : "";

@@ -460,6 +460,13 @@ export default function TodayApp() {
             <small>{tr("Usual foods, tea and season")}</small>
           </span>
         </Link>
+        <Link href="/dashboard" className="quick">
+          <Icon3D name="gauge" size={36} />
+          <span>
+            <b>{tr("Insights dashboard")}</b>
+            <small>{tr("Trends over 7, 30 and 90 days")}</small>
+          </span>
+        </Link>
         <Link href="/report" className="quick">
           <Icon3D name="calendar" size={36} />
           <span>

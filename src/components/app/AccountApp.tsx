@@ -179,6 +179,14 @@ export default function AccountApp() {
       {msg && !joining && <p className="notice">{msg}</p>}
       <ShareFamily />
 
+      <Link href="/dashboard" className="card card-icon settings-link-card">
+        <Icon3D name="gauge" size={40} />
+        <span>
+          <h3>{tr("Insights dashboard")}</h3>
+          <p>{tr("Trends over 7, 30 and 90 days")}</p>
+        </span>
+      </Link>
+
       <Link href="/settings" className="card card-icon settings-link-card">
         <Icon3D name="shield" size={40} />
         <span>
