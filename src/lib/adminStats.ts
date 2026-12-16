@@ -21,6 +21,20 @@ export type StatsInput = {
   feedback: FeedbackRow[];
 };
 
+/** A Postgres timestamp as text ("2026-12-16 10:00:00.123456+00", "…+05:30" or ISO) to an ISO string;
+ *  null when it cannot be read, so one odd row never breaks the dashboard. */
+export function pgIso(t: unknown): string | null {
+  if (t instanceof Date) return Number.isNaN(t.getTime()) ? null : t.toISOString();
+  if (typeof t !== "string") return null;
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)(\.\d+)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/.exec(t.trim());
+  if (!m) return null;
+  const frac = m[3] ? m[3].slice(0, 4) : "";
+  let tz = m[4] ?? "Z";
+  if (tz !== "Z") tz = tz.length === 3 ? `${tz}:00` : tz.includes(":") ? tz : `${tz.slice(0, 3)}:${tz.slice(3)}`;
+  const d = new Date(`${m[1]}T${m[2].length === 5 ? `${m[2]}:00` : m[2]}${frac}${tz}`);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 export type Bucket = { label: string; n: number | null };
 export type Point = { date: string; value: number };
 

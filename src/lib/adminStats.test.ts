@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as f from "./family";
 import { addDays } from "./calculators";
 import { addFood } from "./diary";
-import { ageBand, buckets, computeStats, statsCsv, type FamilyRow } from "./adminStats";
+import { ageBand, buckets, computeStats, pgIso, statsCsv, type FamilyRow } from "./adminStats";
 import { cleanConfig, DEFAULT_CONFIG, liveAnnouncement, publicConfig } from "./appConfig";
 
 const today = "2026-12-16";
@@ -112,5 +112,18 @@ describe("app config", () => {
     expect(liveAnnouncement(c, today)).toBeNull();
     expect(liveAnnouncement(c, "2026-12-10")).not.toBeNull();
     expect("minGroup" in publicConfig(c)).toBe(false);
+  });
+});
+
+describe("pgIso", () => {
+  it("reads every timestamp shape Postgres sends", () => {
+    expect(pgIso("2026-12-16 10:00:00.123456+00")).toBe("2026-12-16T10:00:00.123Z");
+    expect(pgIso("2026-12-16 15:30:00+05:30")).toBe("2026-12-16T10:00:00.000Z");
+    expect(pgIso("2026-12-16 15:30:00+0530")).toBe("2026-12-16T10:00:00.000Z");
+    expect(pgIso("2026-12-16T10:00:00Z")).toBe("2026-12-16T10:00:00.000Z");
+    expect(pgIso("2026-12-16 10:00:00")).toBe("2026-12-16T10:00:00.000Z");
+    expect(pgIso(new Date("2026-12-16T10:00:00Z"))).toBe("2026-12-16T10:00:00.000Z");
+    expect(pgIso("nonsense")).toBeNull();
+    expect(pgIso(null)).toBeNull();
   });
 });

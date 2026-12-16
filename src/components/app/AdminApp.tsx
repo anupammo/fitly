@@ -3,7 +3,7 @@
 // feedback, app settings and who can open this page. Combined numbers only; small groups hidden.
 // Design: docs/handoff/16-admin-dashboard-design.md. English only (owner-facing).
 import { useState } from "react";
-import type { Bucket, Stats } from "@/lib/adminStats";
+import { pgIso, type Bucket, type Stats } from "@/lib/adminStats";
 import { FEATURES, type AppConfig, type Feature } from "@/lib/appConfig";
 import type { AdminRow, AuditRow } from "@/lib/adminData";
 import { NUDGE_LEVELS, type NudgeLevel } from "@/lib/family";
@@ -21,7 +21,10 @@ const TABS: [Tab, string][] = [
 
 const num = (n: number) => n.toLocaleString("en-IN");
 const pc = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
-const when = (iso: string) => new Date(iso.replace(" ", "T")).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const when = (t: string) => {
+  const iso = pgIso(t);
+  return iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "—";
+};
 
 async function call<T>(url: string, method: string, body?: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
