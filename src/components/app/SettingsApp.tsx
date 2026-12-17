@@ -532,6 +532,8 @@ export default function SettingsApp() {
   const [view, setView] = useState<SettingsView | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const signedIn = Boolean(sync.user);
+  // Every hook runs before the loading return below (React needs the same hooks each render).
+  const people = usePeople();
 
   useEffect(() => {
     if (!signedIn) return;
@@ -539,7 +541,6 @@ export default function SettingsApp() {
   }, [signedIn]);
 
   if (!hydrated || sync.phase === "loading") return <div className="skeleton" aria-busy="true" />;
-  const people = usePeople();
   const linked = sync.user ? family.members.find((m) => m.account === sync.user?.id) : undefined;
   const me = linked ?? (family.members.length ? mainMember(family) : null);
   const year = Number(localIso().slice(0, 4));
