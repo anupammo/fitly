@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: security },
+      // Test build of the Android app: always the newest file, downloaded rather than shown.
+      { source: "/download/fitly.apk", headers: [
+        { key: "Content-Type", value: "application/vnd.android.package-archive" },
+        { key: "Content-Disposition", value: 'attachment; filename="Fitly.apk"' },
+        { key: "Cache-Control", value: "no-cache" },
+      ] },
       // Personal API answers are never cached by a browser or CDN.
       { source: "/api/((?!assetlinks).*)", headers: [{ key: "Cache-Control", value: "no-store, private" }] },
     ];
