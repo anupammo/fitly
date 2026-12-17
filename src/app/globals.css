@@ -608,7 +608,7 @@ button.quick, label.quick { font: inherit; text-align: left; cursor: pointer; wi
 .q-card { display: grid; gap: 12px; }
 .q-head { display: flex; align-items: center; gap: 10px; }
 .q-head h2 { margin: 0; font-size: 1.1rem; flex: 1; }
-.answered { color: var(--good, #0f9d6b); font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+.answered { color: var(--brand); font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
 .q-stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 8px; }
 .q-stepper b { font-size: 1.15rem; text-align: center; flex: 1; }
 .q-stepper.small b { font-size: 1rem; }
@@ -1092,9 +1092,9 @@ html[data-family] .home-hero + .family-today, html[data-family] .family-today { 
 /* Daily check-in: sleep and meal-timing scores, weekly patterns */
 .score-view { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface-2, rgba(6,122,82,.06)); }
 .score-ring { --c: var(--brand); width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center;
-  background: radial-gradient(closest-side, var(--card, #fff) 74%, transparent 76% 100%), conic-gradient(var(--c) calc(var(--p) * 1%), rgba(127,127,127,.18) 0); }
-.score-ring b { font-size: 1.5rem; line-height: 1; }
-.score-ring small { font-size: .7rem; font-weight: 600; }
+  background: radial-gradient(closest-side, var(--surface) 74%, transparent 76% 100%), conic-gradient(var(--c) calc(var(--p) * 1%), rgba(127,127,127,.18) 0); }
+.score-ring b { font-size: 1.5rem; line-height: 1; color: var(--text); }
+.score-ring small { font-size: .7rem; font-weight: 600; color: var(--muted); }
 .grade-good .score-ring { --c: #2f855a; }
 .grade-fair .score-ring { --c: #b7791f; }
 .grade-poor .score-ring { --c: #c53030; }
