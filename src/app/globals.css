@@ -1299,6 +1299,8 @@ details.intake .meal-log { margin-top: 8px; }
 .steps-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .steps-big b { font-size: 2.2rem; font-weight: 850; letter-spacing: -0.02em; line-height: 1; }
 .steps-big span { font-weight: 650; color: var(--muted); }
+.phone-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: var(--brand-soft); font-size: .92rem; }
+.phone-steps .btn { margin-left: auto; }
 .steps-card .bar, .nutri-card > .bar { margin-top: 0; }
 .steps-quick { display: flex; flex-wrap: wrap; gap: 8px; }
 .steps-quick .chip-btn[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); }

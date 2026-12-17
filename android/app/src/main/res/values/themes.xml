@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The bridge screen is invisible: it reads Health Connect, then opens the web app. -->
+    <style name="Theme.Fitly.Bridge" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@color/brand</item>
+    </style>
+    <style name="Theme.Fitly.Launcher" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

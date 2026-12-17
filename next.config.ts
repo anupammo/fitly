@@ -34,11 +34,15 @@ const security = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    // The Android app's Digital Asset Links file (fingerprints come from an environment variable).
+    return [{ source: "/.well-known/assetlinks.json", destination: "/api/assetlinks" }];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: security },
       // Personal API answers are never cached by a browser or CDN.
-      { source: "/api/(.*)", headers: [{ key: "Cache-Control", value: "no-store, private" }] },
+      { source: "/api/((?!assetlinks).*)", headers: [{ key: "Cache-Control", value: "no-store, private" }] },
     ];
   },
 };

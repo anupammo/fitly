@@ -45,6 +45,20 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2 id="health-connect">Steps from Health Connect (Android app)</h2>
+      <p>
+        If you use the Fitly Android app and allow it, Fitly reads one thing from Health Connect: your total steps for each of the last 7
+        days. It reads them only while you open the app or tap Sync now, never in the background. It does not read any other health data,
+        and it never writes to Health Connect.
+      </p>
+      <p>
+        The totals go from the app to Fitly on the same phone and are saved as your steps for those days, like steps you type. If you sign
+        in, they sync with your family like the rest of your day. We use them only to show your steps, distance and goal; they are never
+        sold, shared for advertising, or used to train models. Fitly&apos;s use of information from Health Connect follows the Health
+        Connect Permissions policy, including its Limited Use requirements. You can stop it at any time in Health Connect, under App
+        permissions, Fitly.
+      </p>
+
       <h2>Why we use it</h2>
       <p>
         Only to run Fitly for you: sync, sharing with your family, reminders and support. We do not sell data, show ads, or use your health data

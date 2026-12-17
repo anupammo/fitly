@@ -2006,4 +2006,13 @@ export const BN: Record<string, string> = {
   "Open your dashboard: trends over 7, 30 and 90 days": "আপনার ড্যাশবোর্ড খুলুন: ৭, ৩০ ও ৯০ দিনের প্রবণতা",
   "Sign in to open your full dashboard with 30 and 90-day trends": "৩০ ও ৯০ দিনের প্রবণতাসহ পুরো ড্যাশবোর্ড খুলতে সাইন ইন করুন",
   "My insights": "আমার ইনসাইটস",
+  "Steps updated from Health Connect": "Health Connect থেকে পদক্ষেপ আপডেট হয়েছে",
+  "Let Fitly read your steps from Health Connect to count them for you.": "Fitly-কে Health Connect থেকে আপনার পদক্ষেপ পড়তে দিন, যাতে নিজেই গুনতে পারে।",
+  "Allow steps": "পদক্ষেপের অনুমতি দিন",
+  "Update Health Connect to count your steps automatically.": "পদক্ষেপ নিজে থেকে গুনতে Health Connect আপডেট করুন।",
+  "Install Health Connect to count your steps automatically.": "পদক্ষেপ নিজে থেকে গুনতে Health Connect ইনস্টল করুন।",
+  "Update": "আপডেট করুন",
+  "{n} steps from your phone (Health Connect)": "ফোন থেকে {n} পদক্ষেপ (Health Connect)",
+  "No steps from your phone yet today": "আজ ফোন থেকে এখনও কোনো পদক্ষেপ নেই",
+  "synced {time}": "{time}-এ সিঙ্ক",
 };

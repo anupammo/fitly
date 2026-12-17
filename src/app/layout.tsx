@@ -12,6 +12,7 @@ import ReminderAgent from "@/components/app/ReminderAgent";
 import AlertWatcher from "@/components/app/AlertWatcher";
 import SyncAgent from "@/components/app/SyncAgent";
 import AppNotice from "@/components/app/AppNotice";
+import HealthBridge from "@/components/app/HealthBridge";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>
           <div className="container">
             <AppNotice />
+            <HealthBridge />
             {children}
           </div>
         </main>

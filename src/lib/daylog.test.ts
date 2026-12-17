@@ -86,3 +86,22 @@ describe("nutrition dashboard", () => {
     expect(dayNutrition(undefined, d, me).empty).toBe(true);
   });
 });
+
+describe("phone steps (Health Connect)", () => {
+  it("replaces the phone total and counts the larger of phone and hand", async () => {
+    const { setPhoneSteps } = await import("./daylog");
+    let d = addSteps(undefined, "2026-12-17", me.id, 1000);
+    d = setPhoneSteps(d, "2026-12-17", me.id, 4000, "2026-12-17T08:00:00Z")!;
+    expect(daySteps(d, "2026-12-17", me).total).toBe(4000);
+    expect(daySteps(d, "2026-12-17", me).byHand).toBe(1000);
+    const same = setPhoneSteps(d, "2026-12-17", me.id, 4000);
+    expect(same).toBe(d);
+    d = setPhoneSteps(d, "2026-12-17", me.id, 6500, "2026-12-17T10:00:00Z")!;
+    const day = daySteps(d, "2026-12-17", me);
+    expect(day.phone).toBe(6500);
+    expect(day.total).toBe(6500);
+    expect(d["2026-12-17"][me.id].steps!.filter((e) => e.src === "phone" && !e.gone)).toHaveLength(1);
+    d = addSteps(d, "2026-12-17", me.id, 9000);
+    expect(daySteps(d, "2026-12-17", me).total).toBe(10000);
+  });
+});

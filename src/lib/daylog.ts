@@ -8,7 +8,8 @@ import { dayKcal, mealDay } from "./meals";
 
 // ---------- Steps and distance ----------
 
-export type StepEntry = { id: string; at: string; steps: number; src?: "manual" | "commute"; gone?: boolean };
+/** "phone" is the day's total read from Health Connect by the Android app; it replaces itself. */
+export type StepEntry = { id: string; at: string; steps: number; src?: "manual" | "commute" | "phone"; gone?: boolean };
 
 /** Step length in metres from height (about 41% of height). */
 export const strideM = (m: Pick<Member, "heightCm" | "sex">) => ((m.heightCm || 160) * (m.sex === "female" ? 0.413 : 0.415)) / 100;
@@ -23,15 +24,38 @@ export function addSteps(d: Diary | undefined, date: string, memberId: string, s
   return { ...d, [date]: { ...d?.[date], [memberId]: { ...day, steps: [...(day.steps ?? []), e] } } };
 }
 
-/** Today's steps: typed or added by hand (and the commute), plus walks and runs in the activity log. */
+/**
+ * Set the day's phone total (Health Connect). Earlier phone totals for that day are marked gone,
+ * so phones syncing through the cloud agree on the newest reading. No change if it is the same.
+ */
+export function setPhoneSteps(d: Diary | undefined, date: string, memberId: string, steps: number, now = new Date().toISOString()): Diary | undefined {
+  const n = Math.round(Math.max(0, Math.min(100000, steps)));
+  const day = d?.[date]?.[memberId] ?? {};
+  const list = day.steps ?? [];
+  const live = liveEntries(list).filter((e) => e.src === "phone");
+  if (live.length === 1 && live[0].steps === n) return d;
+  if (!live.length && n === 0) return d;
+  const kept = list.map((e) => (e.src === "phone" && !e.gone ? { ...e, gone: true, at: now } : e));
+  const next = n > 0 ? [...kept, { id: newId(), at: now, steps: n, src: "phone" as const }] : kept;
+  return { ...d, [date]: { ...d?.[date], [memberId]: { ...day, steps: next } } };
+}
+
+/**
+ * The day's steps. By hand: quick adds, totals, the commute, plus walks and runs in the activity
+ * log. When the phone's step counter is synced, it already counts those walks, so the day's
+ * total is the larger of the two rather than their sum.
+ */
 export function daySteps(d: Diary | undefined, date: string, m: Member) {
   const day = d?.[date]?.[m.id];
   const entries = liveEntries(day?.steps);
-  const logged = Math.max(0, entries.reduce((a, e) => a + e.steps, 0));
+  const hand = entries.filter((e) => e.src !== "phone");
+  const logged = Math.max(0, hand.reduce((a, e) => a + e.steps, 0));
+  const phone = entries.filter((e) => e.src === "phone").reduce((a, e) => Math.max(a, e.steps), 0);
   const fromMoves = dayMoves(day?.moves, m.weightKg).steps;
-  const total = logged + fromMoves;
+  const byHand = logged + fromMoves;
+  const total = Math.max(phone, byHand);
   const goal = targets(m, date).steps ?? (stageOf(ageOf(m, date)) === "child" ? 10000 : 9000);
-  return { logged, fromMoves, total, goal, km: stepsToKm(total, m), kcal: stepsKcal(total, m.weightKg), commuted: entries.some((e) => e.src === "commute") };
+  return { logged, fromMoves, byHand, phone, total, goal, km: stepsToKm(total, m), kcal: stepsKcal(total, m.weightKg), commuted: hand.some((e) => e.src === "commute") };
 }
 
 // ---------- Naps and rest ----------

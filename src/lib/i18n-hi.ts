@@ -2041,4 +2041,13 @@ export const HI: Record<string, string> = {
   "Open your dashboard: trends over 7, 30 and 90 days": "अपना डैशबोर्ड खोलें: 7, 30 और 90 दिनों के रुझान",
   "Sign in to open your full dashboard with 30 and 90-day trends": "30 और 90 दिनों के रुझानों वाला पूरा डैशबोर्ड खोलने के लिए साइन इन करें",
   "My insights": "मेरी इनसाइट्स",
+  "Steps updated from Health Connect": "Health Connect से कदम अपडेट हुए",
+  "Let Fitly read your steps from Health Connect to count them for you.": "Fitly को Health Connect से आपके कदम पढ़ने दें, ताकि वह खुद गिन सके।",
+  "Allow steps": "कदम की अनुमति दें",
+  "Update Health Connect to count your steps automatically.": "कदम अपने आप गिनने के लिए Health Connect अपडेट करें।",
+  "Install Health Connect to count your steps automatically.": "कदम अपने आप गिनने के लिए Health Connect इंस्टॉल करें।",
+  "Update": "अपडेट करें",
+  "{n} steps from your phone (Health Connect)": "फ़ोन से {n} कदम (Health Connect)",
+  "No steps from your phone yet today": "आज फ़ोन से अभी कोई कदम नहीं",
+  "synced {time}": "{time} पर सिंक",
 };

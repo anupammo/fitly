@@ -26,6 +26,7 @@ Each file stands on its own, so you can share one without the others.
 | 14 | [14-launch-checklist.md](14-launch-checklist.md) | preparing a launch, a store release or a client handover | blockers and follow-ups for product, health safety, privacy and DPDP, keys and infrastructure, quality gates, Play Store, marketing, support, and a launch-day run-sheet |
 | 15 | [15-dashboard-design.md](15-dashboard-design.md) | building analytics or a dashboard over local health data | requirements, data limits (45-day diary), architecture, metric definitions, UI, trade-offs and tests for the signed-in insights dashboard |
 | 16 | [16-admin-dashboard-design.md](16-admin-dashboard-design.md) | building an owner/admin area over user data | admin access, audit log, aggregate-only metrics with small-group suppression, app settings (banner, maintenance, feature switches), metric definitions and scaling plan |
+| 17 | [17-android-app.md](17-android-app.md) | shipping the Android app or reading phone health data | Trusted Web Activity shell, Health Connect step bridge, the URL-fragment hand-off, step merge rules, Digital Asset Links, signing, CI and the Play Store health declarations |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph

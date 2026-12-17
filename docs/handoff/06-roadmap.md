@@ -27,7 +27,7 @@ Phases, blueprints and system design for each item are in **13**. Tick items her
 - [x] Kids' growth percentiles on WHO charts (13 §3.8) — M ✅ Dec 2026
 - [ ] Vaccine schedule and reminders (with records, 08 §5) — S
 - [x] One family shopping list with weekly suggestions (13 §3.9) — M ✅ Dec 2026
-- [ ] Play Store app (TWA) + Health Connect step and sleep sync (13 §3.14; was #17, #18) — L
+- [~] Play Store app (TWA) + Health Connect step and sleep sync (13 §3.14; was #17, #18) — L. Built: app + step sync (see 17-android-app.md); next: Play listing, sleep sync
 - [ ] Notify bus and rules engine (13 §4) — M
 
 **P3 · Months 4–6 · Health depth**

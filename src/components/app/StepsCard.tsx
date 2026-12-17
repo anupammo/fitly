@@ -9,12 +9,59 @@ import { addMove, liveEntries, removeEntry } from "@/lib/diary";
 import { COMMUTE_MODES, addSteps, cleanCommute, commuteDay, daySteps, kmToSteps, stepsToKm, strideM, type Commute, type CommuteMode } from "@/lib/daylog";
 import { getFamily, haptic, updateFamily, useFamily } from "@/lib/useFamily";
 import { t as tr } from "@/lib/i18n";
+import { CONNECT_URL, SYNC_URL, inAndroidApp, loadPhoneSteps, type PhoneSteps } from "@/lib/phoneSteps";
+import { useMe } from "./ProfileBar";
+
+const HC_STORE = "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata";
+
+/** What the phone's step counter said, and a way to sync again inside the Android app. */
+function PhoneRow({ phone, mine }: { phone: number; mine: boolean }) {
+  const [p, setP] = useState<PhoneSteps | null>(null);
+  const [app, setApp] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      setP(loadPhoneSteps());
+      setApp(inAndroidApp());
+    };
+    read();
+    window.addEventListener("fitly:phone-steps", read);
+    return () => window.removeEventListener("fitly:phone-steps", read);
+  }, []);
+  if (!mine || (!app && !phone)) return null;
+  const time = p?.at ? new Date(p.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null;
+  if (p?.status === "denied")
+    return (
+      <p className="phone-steps">
+        📱 {tr("Let Fitly read your steps from Health Connect to count them for you.")}{" "}
+        <a className="btn small-btn" href={CONNECT_URL}>{tr("Allow steps")}</a>
+      </p>
+    );
+  if (p?.status === "unavailable" || p?.status === "update")
+    return (
+      <p className="phone-steps">
+        📱 {p.status === "update" ? tr("Update Health Connect to count your steps automatically.") : tr("Install Health Connect to count your steps automatically.")}{" "}
+        <a className="btn small-btn" href={HC_STORE} target="_blank" rel="noopener noreferrer">{p.status === "update" ? tr("Update") : tr("Install")}</a>
+      </p>
+    );
+  return (
+    <p className="phone-steps">
+      <span>📱 {phone > 0 ? tr("{n} steps from your phone (Health Connect)", { n: fmt(phone) }) : tr("No steps from your phone yet today")}</span>
+      {time && <span className="muted small">{tr("synced {time}", { time })}</span>}
+      {app && (
+        <>
+          {" "}
+          <a className="link-button" href={SYNC_URL}>🔄 {tr("Sync now")}</a>
+        </>
+      )}
+    </p>
+  );
+}
 
 const QUICK = [500, 1000, 2000];
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
 /** Tick the steps task once today's total reaches the goal. */
-function tickSteps(member: Member, today: string) {
+export function tickSteps(member: Member, today: string) {
   const st = getFamily();
   const task = dailyTasks(member, today).find((x) => x.id === "steps");
   if (!task || isDone(task, st.logs[today]?.[member.id]?.steps)) return;
@@ -25,6 +72,7 @@ function tickSteps(member: Member, today: string) {
 
 export default function StepsCard({ member, today }: { member: Member; today: string }) {
   const s = useFamily();
+  const meId = useMe(s)?.id;
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<null | "total" | "km">(null);
   const [val, setVal] = useState("");
@@ -34,7 +82,7 @@ export default function StepsCard({ member, today }: { member: Member; today: st
 
   const d = daySteps(s.diary, today, member);
   const pct = Math.min(1, d.total / d.goal);
-  const mine = liveEntries(s.diary?.[today]?.[member.id]?.steps);
+  const mine = liveEntries(s.diary?.[today]?.[member.id]?.steps).filter((e) => e.src !== "phone");
   const last = mine.at(-1);
   const grown = targets(member, today).stage === "adult" || targets(member, today).stage === "senior";
   const c = commuteDay(member, today);
@@ -48,7 +96,8 @@ export default function StepsCard({ member, today }: { member: Member; today: st
   const save = () => {
     const x = Number(val.replace(/,/g, ""));
     if (!Number.isFinite(x) || x <= 0) return;
-    if (mode === "total") add(Math.round(Math.min(100000, x)) - d.total);
+    // A typed total sets what was counted by hand; the phone's own count stays as it is.
+    if (mode === "total") add(Math.round(Math.min(100000, x)) - d.byHand);
     else add(kmToSteps(Math.min(80, x), member));
     setMode(null);
     setVal("");
@@ -73,6 +122,7 @@ export default function StepsCard({ member, today }: { member: Member; today: st
           {tr("{km} km", { km: d.km.toFixed(d.km < 10 ? 2 : 1) })} · {tr("{n} kcal", { n: d.kcal })}
         </span>
       </div>
+      <PhoneRow phone={d.phone} mine={member.id === meId} />
       <p className="steps-scale">
         📏 {tr("1 km ≈ {n} steps for you (your step is about {cm} cm)", { n: fmt(kmToSteps(1, member)), cm: Math.round(strideM(member) * 100) })}
       </p>
