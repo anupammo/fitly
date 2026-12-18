@@ -1,0 +1,120 @@
+# 14 · Launch checklist (Fitly, and any app in this family)
+
+> Use this before a public launch, a Play Store release, or a client handover. Each item has an owner type: **Dev** (engineering), **Prod** (product owner), **Med** (clinical reviewer), **Legal**, **Mkt** (marketing) or **Ops**. Items marked ✅ are already done in Fitly (last updated 14 Dec 2026). Items marked 🔑 need a decision, an account or a key from the owner.
+>
+> Rule: launch only when every **Blocker** is ticked. **Should** items can follow in the first two weeks. **Nice** items can wait.
+
+## 1. Product readiness
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ✅ | Core loop works end to end: create profile → daily checklist → tick → XP, streak and badges → weekly report | Dev | Blocker |
+| ✅ | Every checklist card opens its details: food and drink choices, nutrition, activity log, why it matters (01 "Checklist details") | Dev | Blocker |
+| ✅ | Firm alerts: in-app warnings with tone and vibration, follow-up notifications, settings for level, tone, vibration and quiet hours | Dev | Should |
+| ✅ | Family sharing across phones (invite link, Google sign-in, sync merge) and each member's Google photo | Dev | Blocker |
+| ✅ | English, Hindi and Bengali for every app screen; the i18n test passes | Dev | Blocker |
+| ☐ | Public pages and `/s` share pages in Hindi and Bengali (06 #4) | Dev | Should |
+| ✅ | Onboarding in 60 seconds with a skippable tour (06 #8) | Dev | Should |
+| ✅ | Offline page, app error page and global error page; sync shows "Not synced yet" on failure | Dev | Blocker |
+| ☐ | Empty states and error messages checked on every screen with no data, no network and a slow 3G connection | Dev | Blocker |
+| ✅ | Accessibility pass: axe (WCAG 2.2 AA) clean on 23 pages in light and dark; every sheet moves focus in, keeps Tab inside, closes on Escape and returns focus (`lib/useDialog.ts`); no sideways scroll at 200% text; reduced motion honoured | Dev | Blocker |
+| ☐ | Spot-check with TalkBack on Android and VoiceOver on iPhone | Dev | Should |
+| ☐ | Tested on real low-end Android (2 GB RAM, Android 10), a mid-range Android, an iPhone (Safari, installed PWA) and desktop Chrome | Dev | Blocker |
+
+## 2. Health and content safety
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ☐ 🔑 | Named clinical reviewer (doctor or registered dietitian) signs off the targets, task wording, warnings and condition advice | Med | Blocker |
+| ☐ | Food values verified against IFCT 2017 (NIN); set `verified: true` per row in `src/data/foods.ts` and `src/data/micros.ts`. Until then the app says "approximate" | Med | Should |
+| ☐ | Daily-needs table (`dailyNeeds` in `src/lib/diary.ts`, ICMR-NIN 2020) reviewed | Med | Should |
+| ✅ | Disclaimers: medical-advice notice in the site footer, tool pages and blog posts; pregnancy and medicine tasks say "as your doctor advised". Check the health score and food pages carry it too | Prod | Blocker |
+| ✅ | No weight-loss target for children or pregnant women; children get growth percentiles (WHO), not BMI goals | Med | Blocker |
+| ☐ | Warning wording reviewed so it motivates without shaming; quiet hours on by default (22:30–07:00) ✅ | Med | Should |
+| ✅ | Emergency guidance: a "Call 108 / 112" line wherever chest pain, fainting or very high sugar could come up | Med | Should |
+
+## 3. Privacy, legal and compliance (India first)
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ✅ | Data stays on the phone until the person signs in; sign-in backs up and shares the family | Dev | Blocker |
+| ✅ | "Download my data" and "Remove my contact details" in Settings | Dev | Blocker |
+| ✅ | Account deletion that removes the family copy, push subscriptions and settings from the database (Play Store requires an in-app path **and** a web link) | Dev | Blocker |
+| ☐ 🔑 | Privacy policy (exists; needs DPDP details) and a terms page (missing) written for the DPDP Act 2023: purpose, data list, retention, children's data with parental consent, grievance officer name and email | Legal | Blocker |
+| ✅ | Consent screen for children's profiles (a parent adds them; no child signs in) | Legal | Blocker |
+| ☐ | Cookie and analytics notice once analytics is added | Legal | Should |
+| ✅ | Third-party list (Vercel, Neon, Google, Twilio when enabled, push services) on the privacy page | Legal | Should |
+| ☐ | Data processing terms of each third party saved | Legal | Should |
+| ✅ | Security review: run `/security-review`, dependency audit (`npm audit`), headers (CSP, HSTS), rate limits on `/api/*`, secrets only in Vercel env | Dev | Blocker |
+
+## 4. Accounts, keys and infrastructure
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ☐ 🔑 | Own Google OAuth app with the Fitly name and logo on the consent screen (06 #1) | Ops | Blocker |
+| ☐ 🔑 | Custom domain (for example fitly.in) with HTTPS; update `SITE.url`, OAuth redirect URIs, trusted domains in Neon Auth | Ops | Blocker |
+| ✅ | Web push keys (VAPID) and the 15-minute scheduled sender (Neon function → `/api/push/tick`) | Dev | Blocker |
+| ☐ 🔑 | Twilio keys for mobile and WhatsApp verification (12 §3) | Ops | Should |
+| ✅ | Database: point-in-time restore on and a daily snapshot schedule | Ops | Blocker |
+| ☐ | Database restore drill done once (restore a snapshot to a branch, check the data) | Ops | Blocker |
+| ✅ | `/api/health` route that pings the database (06 #6) | Dev | Blocker |
+| ☐ | Monitoring and alerts: runtime errors, `/api/sync` 409/5xx, push send failures, uptime check on `/` and `/api/health` | Ops | Blocker |
+| ☐ 🔑 | Analytics choice (Vercel Web Analytics or Plausible) and the funnel: install, push opt-in, first tick, D1/D7/D30 (06 #2) | Prod | Should |
+| ☐ | Load test the sync and push endpoints at 10× expected launch traffic | Dev | Should |
+| ✅ | Production deploys from the release branch via Vercel; previews per commit | Dev | Blocker |
+
+## 5. Quality gates (run for every release)
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ✅ | `npx tsc --noEmit` clean | Dev | Blocker |
+| ✅ | `npx vitest run` all green (232 tests at the time of writing) | Dev | Blocker |
+| ✅ | `npx next build` passes | Dev | Blocker |
+| ☐ | End-to-end smoke test in CI with Playwright: new family → tick → share card → sign in → second phone joins → sync | Dev | Should |
+| ☐ | Lighthouse on `/` and `/today` (mobile): Performance ≥ 85, Accessibility ≥ 95, PWA installable | Dev | Should |
+| ✅ | No horizontal overflow at 360 px on every app screen (checked with Playwright per feature) | Dev | Blocker |
+
+## 6. Store and distribution
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ✅ | Installable PWA: manifest, maskable icons, screenshots, shortcuts, offline page, update banner | Dev | Blocker |
+| ☐ 🔑 | Play Store developer account; app built as a Trusted Web Activity (Bubblewrap) with Digital Asset Links on the domain | Ops | Should |
+| ☐ | Play listing in English, Hindi and Bengali: short and long description, 8 screenshots, feature graphic, category Health & Fitness | Mkt | Should |
+| ☐ | Play Data safety form and Health apps declaration filled in from section 3 | Legal | Should |
+| ☐ | Content rating questionnaire; target audience includes children only through parents | Legal | Should |
+
+## 7. Marketing and launch
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ✅ | Share cards (4:5 post and 9:16 story), link previews per page, UTM tags on every shared link | Dev | Should |
+| ☐ | Launch page copy and a 30-second demo video (Hindi and Bengali voice-over) | Mkt | Should |
+| ☐ | 20–50 beta families for two weeks; collect bugs and quotes; fix blockers | Prod | Blocker |
+| ☐ | WhatsApp community or channel for early users (the feedback form is already in Help) | Mkt | Nice |
+| ☐ | Blog: 10 posts on Indian food and family health for search (food calorie pages already live) | Mkt | Nice |
+| ☐ | Press and partner list (schools, housing societies, clinics, gyms) | Mkt | Nice |
+
+## 8. Support and operations after launch
+
+| ✓ | Item | Owner | Level |
+|---|---|---|---|
+| ✅ | In-app "Help and feedback" page with a feedback form | Dev | Blocker |
+| ☐ 🔑 | Support email shown in Help, with replies within 24 hours | Ops | Blocker |
+| ✅ | FAQ: sync across phones, notifications not arriving (battery saver), changing language, deleting data | Ops | Should |
+| ☐ | Incident playbook: who is paged, how to roll back (Vercel instant rollback to the last READY deploy), how to tell users | Ops | Blocker |
+| ☐ | Weekly metrics review: installs, activation (first tick), D7 retention, push opt-in, alert snooze rate, share rate | Prod | Should |
+| ☐ | Monthly review of warnings: if snoozes or notification opt-outs climb, soften the default level | Prod | Should |
+
+## 9. Launch day run-sheet
+
+1. Freeze the release branch; run the quality gates (section 5).
+2. Deploy to production; confirm the deploy is READY and the domain alias has no error.
+3. Smoke test on a real phone: install, create a family, tick, receive a test notification, share a card.
+4. Turn on monitoring alerts and watch errors for 2 hours.
+5. Post the launch message to beta families and channels with UTM-tagged links.
+6. Day 1, 3 and 7: review metrics and the support inbox; fix the top 3 issues.
+
+## 10. Reusing this checklist for a sister app or a client
+
+Copy this file, keep sections 3–9 as they are (they are domain-neutral), and rewrite sections 1–2 for the field: for finance, swap the clinical reviewer for a SEBI-registered adviser and the food data for rate tables; for astrology, swap for a panchang data licence and content rules (11); for motor, swap for the road-tax and insurance tables (10).

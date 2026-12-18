@@ -1,0 +1,877 @@
+{
+  "$comment": "Machine-readable feature catalog for Fitly and its sister apps. status: live | partial | planned. neutral: true = works in any field after renaming. module: where it lives in the Fitly repo.",
+  "app": "Fitly",
+  "url": "https://fitly-virid-phi.vercel.app",
+  "updated": "2026-12-13",
+  "features": [
+    {
+      "id": "profiles",
+      "area": "core",
+      "name": "Profiles for up to 8 people per group",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts, src/components/app/MemberForm.tsx"
+    },
+    {
+      "id": "daily-actions",
+      "area": "core",
+      "name": "Daily actions generated from the profile (tick and counter)",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#dailyTasks",
+      "adapt": "replace action list and rules"
+    },
+    {
+      "id": "score",
+      "area": "core",
+      "name": "0–100 score with parts and top focus areas",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#analyze",
+      "adapt": "replace parts"
+    },
+    {
+      "id": "xp-levels",
+      "area": "rewards",
+      "name": "XP, 10 named levels (50·L·(L−1))",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#levelFor"
+    },
+    {
+      "id": "bonuses",
+      "area": "rewards",
+      "name": "Perfect day +20, whole group +30",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts"
+    },
+    {
+      "id": "streak-freeze",
+      "area": "rewards",
+      "name": "Streaks with one forgiven day in seven",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#streakInfo"
+    },
+    {
+      "id": "badges",
+      "area": "rewards",
+      "name": "14 badges with progress and next-badge goal",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#badges"
+    },
+    {
+      "id": "celebrations",
+      "area": "rewards",
+      "name": "Confetti, +XP chips, level-up card, haptics",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/Celebrations.tsx"
+    },
+    {
+      "id": "mascot",
+      "area": "brand",
+      "name": "Mascot coach with moods and daily tip",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/Mascot.tsx, src/lib/tip.ts"
+    },
+    {
+      "id": "checkin",
+      "area": "engagement",
+      "name": "Daily 20-second check-in that retunes the plan",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/CheckinApp.tsx, src/lib/habits.ts"
+    },
+    {
+      "id": "insights",
+      "area": "engagement",
+      "name": "Ranked insights and daily tip rotation",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/habits.ts#insights, src/lib/tip.ts"
+    },
+    {
+      "id": "weekly-report",
+      "area": "engagement",
+      "name": "Weekly group report, share as text or image",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#weeklyReport, src/components/app/ReportApp.tsx"
+    },
+    {
+      "id": "weekly-report-reminder",
+      "area": "engagement",
+      "name": "Sunday reminder for the weekly report",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "day-plan",
+      "area": "notifications",
+      "name": "Tiered day plan with Light / Balanced / Coach levels",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#nudgeReminders, applyNudgeLevel"
+    },
+    {
+      "id": "smart-text",
+      "area": "notifications",
+      "name": "Notification text built on the device from a live snapshot",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/nudges.ts#pickNudge",
+      "adapt": "replace templates"
+    },
+    {
+      "id": "notification-actions",
+      "area": "notifications",
+      "name": "Action buttons (+1, Log it) with deep links",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/nudges.ts#nudgeActions"
+    },
+    {
+      "id": "web-push",
+      "area": "notifications",
+      "name": "Web push when the app is closed (15-minute scheduler)",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/push.ts, src/app/api/push/*, src/app/sw.js/route.ts"
+    },
+    {
+      "id": "in-app-reminders",
+      "area": "notifications",
+      "name": "In-app reminder toasts without permission",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/ReminderAgent.tsx"
+    },
+    {
+      "id": "calendar-export",
+      "area": "notifications",
+      "name": "Google Calendar links and ICS download",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/family.ts#googleCalendarLink, remindersIcs"
+    },
+    {
+      "id": "notification-brand",
+      "area": "brand",
+      "name": "Logo icon and white status-bar badge on every notification",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/brand.ts, public/icons/notify-badge-96.png"
+    },
+    {
+      "id": "regions",
+      "area": "regional",
+      "name": "Country, 36 Indian states, city; location without storing coordinates",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/regions.ts, src/components/app/RegionCard.tsx",
+      "adapt": "replace attributes and tips"
+    },
+    {
+      "id": "festival-tips",
+      "area": "regional",
+      "name": "Season and festival tips by region and month",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/regions.ts#regionTips"
+    },
+    {
+      "id": "i18n",
+      "area": "language",
+      "name": "English, Hindi, Bengali with placeholder-aware runtime",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/i18n.ts"
+    },
+    {
+      "id": "i18n-public",
+      "area": "language",
+      "name": "Translated public and SEO pages with hreflang",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "google-signin",
+      "area": "account",
+      "name": "Optional Google sign-in (Neon Auth)",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/auth/*, src/proxy.ts"
+    },
+    {
+      "id": "own-oauth",
+      "area": "account",
+      "name": "Own Google OAuth app (brand on consent screen)",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "cloud-sync",
+      "area": "account",
+      "name": "Local-first data with cloud merge",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/sync.ts, src/app/api/sync/route.ts, src/lib/family.ts#mergeFamily"
+    },
+    {
+      "id": "shared-group",
+      "area": "account",
+      "name": "Share one group across accounts by invite",
+      "status": "live",
+      "neutral": true,
+      "module": "src/app/api/family/*, src/lib/familyAccess.ts"
+    },
+    {
+      "id": "offline-link",
+      "area": "account",
+      "name": "Offline group link and backup code",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/JoinApp.tsx"
+    },
+    {
+      "id": "share-cards",
+      "area": "growth",
+      "name": "Branded 1080×1080 achievement images",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/share.ts#shareImage"
+    },
+    {
+      "id": "link-share",
+      "area": "growth",
+      "name": "Share sheet: native menu, WhatsApp, Telegram, Facebook, X, LinkedIn, Email, SMS, Copy, QR",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/LinkShare.tsx"
+    },
+    {
+      "id": "header-share",
+      "area": "growth",
+      "name": "Share button on every page (invite on personal pages)",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/app/LinkShare.tsx#HeaderShare"
+    },
+    {
+      "id": "utm",
+      "area": "growth",
+      "name": "UTM tags on every shared link",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/share.ts#tagLink"
+    },
+    {
+      "id": "previews",
+      "area": "growth",
+      "name": "Rich link previews (default and per achievement)",
+      "status": "live",
+      "neutral": true,
+      "module": "src/app/og.png/route.tsx, src/app/s/*"
+    },
+    {
+      "id": "analytics",
+      "area": "growth",
+      "name": "Privacy-friendly analytics and funnels",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "challenges",
+      "area": "growth",
+      "name": "Group and family challenges",
+      "status": "done",
+      "neutral": true,
+      "phase": "P2",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.7",
+      "note": "In-family done; cross-family join codes planned",
+      "module": "src/lib/challenges.ts"
+    },
+    {
+      "id": "referrals",
+      "area": "growth",
+      "name": "Referral codes with rewards",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "public-profile",
+      "area": "growth",
+      "name": "Opt-in public profile with linked social handles",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "pwa-install",
+      "area": "platform",
+      "name": "Installable PWA with install help for every browser",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/pwaInstall.ts, src/components/PwaManager.tsx, src/components/HeaderInstall.tsx"
+    },
+    {
+      "id": "offline",
+      "area": "platform",
+      "name": "Offline pages and per-deploy cache versioning",
+      "status": "live",
+      "neutral": true,
+      "module": "src/app/sw.js/route.ts"
+    },
+    {
+      "id": "update-banner",
+      "area": "platform",
+      "name": "New-version banner with reliable Update",
+      "status": "live",
+      "neutral": true,
+      "module": "src/components/PwaManager.tsx"
+    },
+    {
+      "id": "seo",
+      "area": "platform",
+      "name": "Sitemap, robots, JSON-LD, canonical, OG",
+      "status": "live",
+      "neutral": true,
+      "module": "src/app/sitemap.ts, src/app/robots.ts, src/components/JsonLd.tsx"
+    },
+    {
+      "id": "play-store",
+      "area": "platform",
+      "name": "Play Store app (TWA) with widget",
+      "status": "planned",
+      "neutral": true
+    },
+    {
+      "id": "ai-coach",
+      "area": "platform",
+      "name": "AI coach chat grounded in profile and content",
+      "status": "planned",
+      "neutral": true,
+      "phase": "P4",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.15"
+    },
+    {
+      "id": "calculators",
+      "area": "content",
+      "name": "16 health calculators",
+      "status": "live",
+      "neutral": false,
+      "module": "src/lib/calculators.ts, src/lib/tools.ts"
+    },
+    {
+      "id": "food-db",
+      "area": "content",
+      "name": "Calories in 77+ Indian foods",
+      "status": "live",
+      "neutral": false,
+      "module": "src/data/foods.ts"
+    },
+    {
+      "id": "tracker",
+      "area": "content",
+      "name": "Food, water, steps, sleep and mood log",
+      "status": "live",
+      "neutral": false,
+      "module": "src/components/Tracker.tsx, src/lib/tracker.ts"
+    },
+    {
+      "id": "blog",
+      "area": "content",
+      "name": "Markdown blog with review gate (noindex until reviewed)",
+      "status": "live",
+      "neutral": true,
+      "module": "src/lib/blog.ts, content/blog"
+    },
+    {
+      "id": "grandparent-mode",
+      "area": "ux",
+      "name": "Simplified large-text mode with voice reminders",
+      "status": "planned",
+      "neutral": true,
+      "phase": "P4",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.18"
+    },
+    {
+      "id": "step-sync",
+      "area": "content",
+      "name": "Steps from Health Connect / Apple Health",
+      "status": "planned",
+      "neutral": false,
+      "phase": "P2",
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.14"
+    },
+    {
+      "id": "medical-records",
+      "area": "records",
+      "name": "Family medical records: allergies, conditions, medicines, vaccines, vitals, visits, family history",
+      "status": "planned",
+      "neutral": false,
+      "spec": "docs/handoff/08-medical-records-spec.md#4",
+      "phase": "P3"
+    },
+    {
+      "id": "vaccine-schedule",
+      "area": "records",
+      "name": "Child vaccination schedule (UIP + IAP) with due reminders",
+      "status": "planned",
+      "neutral": false,
+      "spec": "docs/handoff/08-medical-records-spec.md#5"
+    },
+    {
+      "id": "emergency-card",
+      "area": "records",
+      "name": "Emergency or quick card (lock screen, wallet, QR) with chosen fields",
+      "status": "planned",
+      "neutral": true,
+      "spec": "docs/handoff/08-medical-records-spec.md#6",
+      "phase": "P3"
+    },
+    {
+      "id": "print-summary",
+      "area": "records",
+      "name": "Printable A4 summary and PDF",
+      "status": "planned",
+      "neutral": true,
+      "spec": "docs/handoff/08-medical-records-spec.md#6"
+    },
+    {
+      "id": "records-vault",
+      "area": "records",
+      "name": "Records vault: encrypted documents and expiring view-only share links with PIN, revoke and access log",
+      "status": "planned",
+      "neutral": true,
+      "spec": "docs/handoff/08-medical-records-spec.md#12"
+    },
+    {
+      "id": "app-lock",
+      "area": "records",
+      "name": "App lock (passkey or PIN) for sensitive sections",
+      "status": "planned",
+      "neutral": true,
+      "spec": "docs/handoff/08-medical-records-spec.md#8"
+    },
+    {
+      "id": "abdm",
+      "area": "records",
+      "name": "ABHA / ABDM linked health records and FHIR export",
+      "status": "planned",
+      "neutral": false,
+      "spec": "docs/handoff/08-medical-records-spec.md#10"
+    },
+    {
+      "id": "returning-home",
+      "area": "app",
+      "name": "Returning-family homepage with greeting, continue button and today card",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/HomeHello.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "settings",
+      "area": "account",
+      "name": "Settings page: profile, language, contact, location, social, privacy",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/SettingsApp.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "lang-sync",
+      "area": "account",
+      "name": "Language saved to the account and applied on every phone",
+      "status": "done",
+      "neutral": true,
+      "module": "src/app/api/settings/route.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "phone-verify",
+      "area": "account",
+      "name": "Mobile and WhatsApp verification by code (Twilio Verify) with SQL rate limit",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/verifyPhone.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "location-profile",
+      "area": "account",
+      "name": "Detailed location: PIN lookup, GPS, district and block, per member",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/LocationForm.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "social-profiles",
+      "area": "account",
+      "name": "Social profile handles with brand marks",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/settings.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "data-export",
+      "area": "account",
+      "name": "Download all data as JSON and remove contact details",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/SettingsApp.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "og-previews",
+      "area": "sharing",
+      "name": "Per-page static link previews from one template",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/og.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "achievement-card-v2",
+      "area": "sharing",
+      "name": "4:5 achievement share card with icon, gradient number and QR",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/share.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "icons-ext",
+      "area": "design",
+      "name": "Account icons and icons served as SVG files at /i3d",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/Icon3D.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "water-units",
+      "area": "health",
+      "name": "Water shown in ml and litres beside glasses",
+      "status": "done",
+      "neutral": false,
+      "module": "src/lib/water.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "photo-meal-log",
+      "area": "health",
+      "name": "Photo meal log with portion confirm",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.1"
+    },
+    {
+      "id": "voice-log",
+      "area": "health",
+      "name": "Voice logging in Indian languages",
+      "status": "done",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.2",
+      "module": "src/lib/voiceLog.ts"
+    },
+    {
+      "id": "whatsapp-channel",
+      "area": "notifications",
+      "name": "WhatsApp reminders and weekly report (opt-in)",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.3"
+    },
+    {
+      "id": "profile-meter",
+      "area": "account",
+      "name": "Profile completeness meter with XP",
+      "status": "done",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.4",
+      "module": "src/lib/setup.ts"
+    },
+    {
+      "id": "story-card",
+      "area": "sharing",
+      "name": "9:16 story-size achievement card",
+      "status": "done",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.5",
+      "module": "src/lib/share.ts"
+    },
+    {
+      "id": "caregiver",
+      "area": "records",
+      "name": "Caregiver mode with alerts across cities",
+      "status": "planned",
+      "phase": "P2",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.6"
+    },
+    {
+      "id": "kids-growth",
+      "area": "health",
+      "name": "Kids' growth percentiles and vaccine reminders",
+      "status": "done",
+      "phase": "P2",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.8",
+      "module": "src/lib/growth.ts"
+    },
+    {
+      "id": "shopping-list",
+      "area": "health",
+      "name": "One family shopping list from meal plans",
+      "status": "done",
+      "phase": "P2",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.9",
+      "module": "src/lib/shopping.ts"
+    },
+    {
+      "id": "pregnancy",
+      "area": "health",
+      "name": "Pregnancy and new-mother track",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.10"
+    },
+    {
+      "id": "lab-ocr",
+      "area": "records",
+      "name": "Lab-report reading with user confirm",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.11"
+    },
+    {
+      "id": "doctor-share",
+      "area": "records",
+      "name": "Doctor share PDF and expiring link",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.12"
+    },
+    {
+      "id": "condition-programs",
+      "area": "health",
+      "name": "Condition programs (diabetes, BP, PCOS, thyroid, fatty liver)",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.13"
+    },
+    {
+      "id": "context-nudges",
+      "area": "engagement",
+      "name": "Festival, weather and AQI nudges by district",
+      "status": "planned",
+      "phase": "P4",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.16"
+    },
+    {
+      "id": "more-languages",
+      "area": "language",
+      "name": "Tamil, Telugu, Marathi, Gujarati, Kannada",
+      "status": "planned",
+      "phase": "P4",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.17"
+    },
+    {
+      "id": "lite-mode",
+      "area": "platform",
+      "name": "Lite mode and SMS fallback",
+      "status": "planned",
+      "phase": "P4",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.18"
+    },
+    {
+      "id": "wearables",
+      "area": "content",
+      "name": "Wearables through Health Connect",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.14"
+    },
+    {
+      "id": "partner-dashboards",
+      "area": "growth",
+      "name": "Partner dashboards with k-anonymity",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.19"
+    },
+    {
+      "id": "family-plus",
+      "area": "platform",
+      "name": "Paid plan per family with UPI autopay and entitlements",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.20"
+    },
+    {
+      "id": "partner-commerce",
+      "area": "growth",
+      "name": "Lab-test and pharmacy partners",
+      "status": "planned",
+      "phase": "P5",
+      "neutral": false,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#3.20"
+    },
+    {
+      "id": "ai-gateway",
+      "area": "platform",
+      "name": "AI gateway: prompts, schemas, caps, cost log",
+      "status": "planned",
+      "phase": "P1",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
+    },
+    {
+      "id": "notify-bus",
+      "area": "notifications",
+      "name": "Notify bus and rules engine",
+      "status": "planned",
+      "phase": "P2",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
+    },
+    {
+      "id": "consent-ledger",
+      "area": "platform",
+      "name": "Consent ledger",
+      "status": "planned",
+      "phase": "P3",
+      "neutral": true,
+      "spec": "docs/handoff/13-competitive-plan-and-feature-blueprints.md#4"
+    },
+    {
+      "id": "google-photo",
+      "area": "account",
+      "name": "Google profile picture on linked family profiles",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/family.ts",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "task-details",
+      "area": "engagement",
+      "name": "Checklist card details: choices, why it matters, nutrition per pick",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/TaskSheet.tsx",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "food-recommendations",
+      "area": "health",
+      "name": "Personal food and drink recommendations with vitamins and minerals (ICMR-NIN daily needs)",
+      "status": "done",
+      "neutral": false,
+      "module": "src/lib/diary.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "activity-log",
+      "area": "health",
+      "name": "Sports, games and workout log with MET calories, step estimate and task credit",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/diary.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "firm-alerts",
+      "area": "engagement",
+      "name": "Firm alerts: overdue-task warnings with tone, vibration, escalation, follow-up push and quiet hours",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/alerts.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "launch-checklist",
+      "area": "process",
+      "name": "Launch checklist and launch-day run-sheet",
+      "status": "done",
+      "neutral": true,
+      "module": "docs/handoff/14-launch-checklist.md",
+      "spec": "docs/handoff/14-launch-checklist.md"
+    },
+    {
+      "id": "meal-log",
+      "area": "nutrition",
+      "name": "Meal log by slot with emoji, calories, macros, vitamins and minerals",
+      "status": "done",
+      "module": "src/components/app/MealLog.tsx",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "day-profile",
+      "area": "profile",
+      "name": "Daily routine and usual meals questionnaire (work, workout, rest, breaks, sport days, meal times, non-veg types)",
+      "status": "done",
+      "module": "src/components/app/DayProfileSheet.tsx",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "local-nutrition-gaps",
+      "area": "nutrition",
+      "name": "Local foods that fill the day's nutrition gaps",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/meals.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "account-link-per-profile",
+      "area": "account",
+      "name": "Link, unlink and relink Google accounts per profile; live Google photos",
+      "status": "done",
+      "neutral": true,
+      "module": "src/components/app/AccountLink.tsx",
+      "spec": "docs/handoff/12-account-profile-and-sharing-kit.md"
+    },
+    {
+      "id": "locked-backup",
+      "area": "account",
+      "name": "Encrypted .fitly backup locked to the family account or a passphrase",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/backup.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    },
+    {
+      "id": "social-quick-connect",
+      "area": "account",
+      "name": "Paste or share a social profile into Fitly",
+      "status": "done",
+      "neutral": true,
+      "module": "src/lib/settings.ts",
+      "spec": "docs/handoff/01-product-fitly.md"
+    }
+  ]
+}

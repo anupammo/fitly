@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Fitly mark from public/icons/icon.svg, scaled into the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.177" android:scaleY="0.177" android:translateX="8.7" android:translateY="6.9">
+        <path android:fillColor="#FFFFFF" android:pathData="M190,96h164v52H252v50h90v52h-90v84h-62z" />
+        <path android:strokeColor="#C9F7E3" android:strokeWidth="20" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M108,400h88l24,-38 32,74 28,-56h124" />
+    </group>
+</vector>
