@@ -2,6 +2,8 @@
 // One shared family store backed by localStorage, synced across components and browser tabs.
 import { useSyncExternalStore } from "react";
 import { defaultFamily, parseFamily, STORAGE_KEY, type FamilyState } from "./family";
+import { serverNow, stampChanges } from "./stamps";
+import { t as tr } from "./i18n";
 
 const SERVER_STATE = defaultFamily();
 let cache: FamilyState | null = null;
@@ -32,8 +34,14 @@ function subscribe(fn: () => void) {
   };
 }
 
+/** Change the family on this phone. Every changed item is stamped so syncing keeps the newest change. */
 export function updateFamily(fn: (s: FamilyState) => FamilyState) {
-  cache = { ...fn(read()), savedAt: new Date().toISOString() };
+  const prev = read();
+  const next = fn(prev);
+  if (next === prev) return;
+  const now = serverNow();
+  const stamps = stampChanges(prev, next, Math.floor(now.getTime() / 1000));
+  cache = { ...next, savedAt: now.toISOString(), ...(stamps ? { stamps } : {}) };
   write();
 }
 
@@ -43,11 +51,18 @@ export function replaceFamily(next: FamilyState) {
   write();
 }
 
+let warnedFull = false;
 function write() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
-  } catch {
-    // Storage full or blocked (private mode): keep working in memory for this visit.
+  } catch (e) {
+    // Storage full or blocked (private mode): keep working in memory for this visit, and say so
+    // once, because changes will be gone after the app is closed unless they reach the cloud.
+    if (!warnedFull && typeof window !== "undefined") {
+      warnedFull = true;
+      const full = e instanceof DOMException && (e.name === "QuotaExceededError" || e.code === 22);
+      window.setTimeout(() => fx({ kind: "toast", text: full ? tr("This phone's storage for Fitly is full. Sign in to keep your changes safe in the cloud.") : tr("Fitly can't save on this phone (private browsing?). Changes last until you close the app."), href: "/account" }), 0);
+    }
   }
   listeners.forEach((l) => l());
 }

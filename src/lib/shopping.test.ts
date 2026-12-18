@@ -26,7 +26,7 @@ describe("shopping list", () => {
     const b = updateShop(a, id, { gone: true }, "2026-12-13T11:00:00.000Z");
     const m = mergeFamily(a, { ...b, savedAt: "2026-12-13T08:00:00.000Z" });
     expect(shopItems(m)).toHaveLength(0);
-    expect(mergeShopping([{ id: "x", name: "y", cat: "other", done: true, gone: true, at: "2026-01-01" }], [], new Date("2026-12-13"))).toBeUndefined();
+    expect(mergeShopping([{ id: "x", name: "y", cat: "other", done: true, gone: true, at: "2025-06-01" }], [], new Date("2026-12-13"))).toBeUndefined();
   });
   it("suggests for diet and conditions", () => {
     const veg = { ...blankMember("self", "2026-01-01"), name: "Asha", conditions: ["diabetes" as const] };

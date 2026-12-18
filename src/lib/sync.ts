@@ -2,9 +2,10 @@
 // Keeps this phone's family in step with the signed-in user's cloud copy.
 import { useSyncExternalStore } from "react";
 import { authClient } from "./auth/client";
-import { setLang } from "./i18n";
+import { setLang, t as tr } from "./i18n";
 import { linkAccount, safePhoto, sameFamily, type FamilyState } from "./family";
-import { getFamily, replaceFamily, updateFamily } from "./useFamily";
+import { fx, getFamily, replaceFamily, updateFamily } from "./useFamily";
+import { setClockOffset } from "./stamps";
 
 export type SyncUser = { id: string; name: string; email: string; image?: string | null };
 export type SyncState = {
@@ -155,6 +156,11 @@ async function applySavedLang() {
 /** True when this phone has changes the cloud has not seen yet. */
 export const hasLocalChanges = (s: FamilyState) => state.user !== null && (!lastSynced || !sameFamily(s, lastSynced));
 
+/** Must match MAX_BYTES in app/api/sync/route.ts. */
+const SYNC_MAX_BYTES = 4_000_000;
+class SyncTooBig extends Error {}
+let warnedTooBig = false;
+
 export function syncNow(): Promise<void> {
   if (!state.user) return Promise.resolve();
   if (inFlight) return inFlight;
@@ -162,18 +168,23 @@ export function syncNow(): Promise<void> {
     set({ phase: "syncing", error: null });
     try {
       const local = getFamily();
+      const body = JSON.stringify({ data: local });
+      if (new Blob([body]).size > SYNC_MAX_BYTES) throw new SyncTooBig();
+      const sentAt = Date.now();
       const res = await fetch("/api/sync", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: local }),
+        body,
         cache: "no-store",
       });
+      if (res.status === 413) throw new SyncTooBig();
       if (res.status === 401) {
         lastSynced = null;
         return set({ phase: "signed-out", user: null });
       }
       if (!res.ok) throw new Error(String(res.status));
-      const { data } = (await res.json()) as { data: FamilyState };
+      const { data, now } = (await res.json()) as { data: FamilyState; now?: number };
+      if (typeof now === "number") setClockOffset(now, sentAt, Date.now());
       // If the family changed on this phone while the request was out, keep it: the agent
       // pushes again shortly and the server merges both.
       if (getFamily() === local) {
@@ -184,8 +195,17 @@ export function syncNow(): Promise<void> {
         lastSynced = data;
       }
       set({ phase: "synced", lastSync: Date.now() });
-    } catch {
-      set({ phase: "error", error: "Sync failed. It will try again when you are online." });
+    } catch (e) {
+      if (e instanceof SyncTooBig && !warnedTooBig) {
+        warnedTooBig = true;
+        fx({ kind: "toast", text: tr("Your family's data is too large to sync. Download a backup in Settings and write to us from Help, so nothing is lost."), href: "/help" });
+      }
+      set({
+        phase: "error",
+        error: e instanceof SyncTooBig
+          ? "Your family's data is too large to sync. Download a backup in Settings and write to us from Help, so nothing is lost."
+          : "Sync failed. It will try again when you are online.",
+      });
     } finally {
       inFlight = null;
     }

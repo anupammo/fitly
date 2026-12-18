@@ -76,13 +76,15 @@ content/blog/*.md           articles (gray-matter + marked)
 ## 4. Local-first data and cloud merge
 
 1. **Single document per group.** All state is one JSON object (`FamilyState`). It is validated and migrated by `parseFamily()` every time it is read, from storage or from the network.
-2. **Store:** `useFamily()` reads `localStorage` through `useSyncExternalStore`. `updateFamily(fn)` writes and notifies.
-3. **Merge, don't overwrite.** `mergeFamily(local, remote)` is a field-by-field CRDT-lite:
-   - Lists of entities: union by id, minus tombstones (`removed`).
-   - Counters per day: `max(a, b)`.
-   - Time series: union by date (the newer side wins a clash).
-   - Answers with timestamps: latest `at` wins.
-   - Settings: from the copy with the newer `savedAt`.
+2. **Store:** `useFamily()` reads `localStorage` through `useSyncExternalStore`. `updateFamily(fn)` diffs the old and new family, **stamps every changed item** (`stampChanges`, `lib/stamps.ts`), then writes and notifies. If storage is full or blocked it warns once instead of failing silently.
+3. **Merge per item, newest change wins** (`mergeFamily(local, remote)`, `lib/stamps.ts`):
+   - `FamilyState.stamps` records when each item last changed, in whole seconds: `l[date][member][task]` for ticks; `k["m:<id>"]`, `k["r:<id>"]`, `k["w:<member>:<date>"]`, `k["g:<member>:<date>"]`, `k.region`, `k.nudge` for profiles, reminders, weigh-ins, growth entries and settings.
+   - For each item the side with the later stamp wins. **A deletion is the newer side not having the item**, so deleted weigh-ins, growth entries and reminders stay deleted, and an untick (or a lower count) is not undone by the other side's higher number.
+   - Stamps use the **server's clock**: every sync response carries `now`, and the phone keeps its offset (`setClockOffset`), so a phone with a wrong clock cannot win every conflict.
+   - Items neither side has stamped (data from before stamps, or written by an old app version) keep the old rules: ticks `max(a, b)`, everything else from the copy with the newer `savedAt`.
+   - Unchanged as before: members are united by id minus `removed`; diary entries, shopping items and challenges carry their own `at` (+ `gone` tombstone); check-in answers are latest `at` per member-day; Google links travel on `linkedAt`.
+   - Housekeeping: tick stamps older than 60 days are dropped (those days fall back to `max`); check-in answers older than 400 days are dropped; removed shopping items are remembered for a year.
+   - Lesson: "larger number wins" and "whole copy saved last wins" both lose edits. Stamp per item from day one in any local-first app.
 4. **Server write:** read the row, merge, then `UPDATE … WHERE updated_at = <read value>`, with up to 3 retries, otherwise 409. Read `updated_at::text` (see lesson 2).
 5. **Client sync:** on open, after a 3-second pause following any change, on returning to the app (at most once every 30 seconds), and on reconnect. If the local copy changed during the request, keep it and sync again.
 6. **Migrations:** add optional fields, and migrate inside `parseFamily()` (example: `addNudges` adds the new reminders once and removes untouched old ones).
@@ -152,7 +154,7 @@ content/blog/*.md           articles (gray-matter + marked)
 - Location: only area names are kept (country, state, district, block, town, PIN), never coordinates or a street address. PIN and reverse-geocode lookups run from the phone to India Post and BigDataCloud; the server never sees the position.
 - **Personal vs shared data:** anything about one person that the family shouldn't see (phone numbers, verification state, social handles, account language) lives in `user_settings`, keyed by the user id, never in the shared family JSON. Numbers are masked on screen and in exports to other people.
 - **Verification:** codes are created, sent and checked by Twilio Verify; the app stores only `*_verified_at`. Changing a number clears it. Rate limits are enforced in one SQL `UPDATE … WHERE` (1 a minute, 6 a day per user), so two quick taps can't both pass.
-- Every API route checks the session, responses use `Cache-Control: no-store`, the request size is capped at 1 MB, and SQL uses parameters (tagged templates).
+- Every API route checks the session, responses use `Cache-Control: no-store`, the request size is capped at 4 MB (counted in bytes; above it the phone shows "too large to sync" instead of retrying silently), and SQL uses parameters (tagged templates).
 - The scheduler endpoint is protected by a secret header.
 - India's DPDP Act 2023: get clear consent at sign-in, offer delete (Account → Delete cloud copy), and collect the minimum.
 - Never print secrets in logs or tooling output.

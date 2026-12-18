@@ -218,7 +218,7 @@ FamilyState {
   // members[i].region? — same shape, for someone who lives away from home
   shares?: number                    // for the Inspiration badge
   setup?: string[]                   // setup steps done once (union on merge)
-  shopping?: ShopItem[]              // id, name, qty?, cat, done, at, gone? (newest edit wins; tombstones 30 days)
+  shopping?: ShopItem[]              // id, name, qty?, cat, done, at, gone? (newest edit wins; tombstones kept 1 year)
   challenges?: Challenge[]           // id, kind, start, days, at, stopped? (newest edit wins)
   growth?: { [memberId]: { date, cm?, kg? }[] }   // children's measurements (by date)
   diary?: { [date]: { [memberId]: { food?: { id, slug, task, at, gone?, slot?, qty? }[], moves?: { id, sport, minutes, at, gone? }[] } } }
@@ -228,7 +228,8 @@ FamilyState {
   // members[i].birthDate? for children
   // members[i].day? — DayProfile: meals {slot: "HH:MM"}, workoutAt?, restAt?, breakEvery?, sportDays?, sportAt?, eats?, usual? {slot: {slug, qty}[]}, savedAt?
   removed: string[]                  // deleted member ids (so a merge doesn't bring them back)
-  savedAt: string                    // last local save
+  savedAt: string                    // last local save (server clock)
+  stamps?: { l?: {date: {member: {task: secs}}}, k?: {key: secs} }  // when each item last changed; sync keeps the newest per item (lib/stamps.ts)
   checkins: true
 }
 ```

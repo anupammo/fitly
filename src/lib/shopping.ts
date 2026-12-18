@@ -23,7 +23,7 @@ export type ShopItem = {
   done: boolean;
   /** ISO time of the last change; the newer side wins when two phones edit the same item. */
   at: string;
-  /** Set when removed; dropped for good after 30 days. */
+  /** Set when removed; remembered for a year so an offline phone cannot bring it back. */
   gone?: boolean;
   /** Who it's for (member names), shown under suggested items. */
   why?: string;
@@ -73,8 +73,10 @@ export function mergeShopping(a: ShopItem[] = [], b: ShopItem[] = [], now = new 
     const prev = by.get(i.id);
     if (!prev || i.at > prev.at) by.set(i.id, i);
   }
-  const cutoff = new Date(now.getTime() - 30 * 86400000).toISOString();
-  const out = [...by.values()].filter((i) => !(i.gone && i.at < cutoff)).slice(-200);
+  // Removed items are remembered for a year, so a phone that was offline for weeks cannot bring
+  // them back. The newest 200 are kept.
+  const cutoff = new Date(now.getTime() - 365 * 86400000).toISOString();
+  const out = [...by.values()].filter((i) => !(i.gone && i.at < cutoff)).sort((x, y) => x.at.localeCompare(y.at)).slice(-200);
   return out.length ? out : undefined;
 }
 

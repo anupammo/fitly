@@ -2050,4 +2050,7 @@ export const HI: Record<string, string> = {
   "{n} steps from your phone (Health Connect)": "फ़ोन से {n} कदम (Health Connect)",
   "No steps from your phone yet today": "आज फ़ोन से अभी कोई कदम नहीं",
   "synced {time}": "{time} पर सिंक",
+  "This phone's storage for Fitly is full. Sign in to keep your changes safe in the cloud.": "इस फ़ोन पर Fitly की जगह भर गई है। बदलाव क्लाउड में सुरक्षित रखने के लिए साइन इन करें।",
+  "Fitly can't save on this phone (private browsing?). Changes last until you close the app.": "Fitly इस फ़ोन पर सेव नहीं कर पा रहा (प्राइवेट ब्राउज़िंग?)। बदलाव ऐप बंद करने तक ही रहेंगे।",
+  "Your family's data is too large to sync. Download a backup in Settings and write to us from Help, so nothing is lost.": "आपके परिवार का डेटा सिंक के लिए बहुत बड़ा है। सेटिंग्स से बैकअप डाउनलोड करें और सहायता से हमें लिखें, ताकि कुछ न खोए।",
 };

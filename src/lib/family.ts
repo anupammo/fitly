@@ -1,13 +1,14 @@
 // Family profiles, health scope, daily checklist, rewards and milestones.
 // Pure functions only (no React, no storage) so every rule is unit-tested.
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
+import { keyStamp, mergeStamps, newerSide, tickStamp, type Stamps } from "./stamps";
 import type { Medicine } from "./dayplan";
 import type { DrinkHabit, Kitchen } from "./kitchen";
 import type { Commute } from "./daylog";
 import type { DayProfile } from "./meals";
 import * as c from "./calculators";
 import { mergeShopping, type ShopItem } from "./shopping";
-import { mergeGrowth, type GrowthEntry } from "./growth";
+import type { GrowthEntry } from "./growth";
 import { mergeDiary, type Diary } from "./diary";
 import { CHALLENGE_XP, mergeChallenges, wonChallenges, type Challenge } from "./challenges";
 
@@ -210,6 +211,8 @@ export type FamilyState = {
   growth?: Record<string, GrowthEntry[]>;
   /** Foods the family usually buys and cooks (see lib/kitchen.ts). */
   kitchen?: Kitchen;
+  /** When each tick, profile, reminder, weigh-in and growth entry last changed (see lib/stamps.ts). */
+  stamps?: Stamps;
 };
 
 /** Where someone lives. In India: state, district, block (tehsil or taluk), city/town/village and PIN code. */
@@ -353,7 +356,9 @@ export function parseFamily(raw: string | null): FamilyState {
       weights: s.weights && typeof s.weights === "object" ? s.weights : {},
       habits: s.habits && typeof s.habits === "object" ? s.habits : {},
       reminders: Array.isArray(s.reminders) ? s.reminders : defaultReminders(),
+      stamps: s.stamps && typeof s.stamps === "object" && !Array.isArray(s.stamps) ? s.stamps : undefined,
     };
+    if (!out.stamps) delete out.stamps;
     // Families from before the daily check-ins get them once.
     if (!s.checkins) {
       const have = new Set(out.reminders.map((r) => r.id));
@@ -1205,30 +1210,53 @@ export function mergeMembers(s: FamilyState, incoming: Member[]): { state: Famil
 
 const newer = (a: FamilyState, b: FamilyState) => ((a.savedAt ?? "") >= (b.savedAt ?? "") ? a : b);
 
+/** Check-in answers older than this are dropped when syncing, to keep the family small. */
+export const HABIT_DAYS = 400;
+
 /**
- * Merge two copies of the family (this phone and the cloud, or two phones). Nothing logged on
- * either side is lost: members are united by id, each day's ticks keep the higher count, and
- * weights are united by date. Where both sides changed the same profile, reminder list or
- * weigh-in, the copy saved most recently wins. Deleted members stay deleted.
+ * Merge two copies of the family (this phone and the cloud, or two phones).
+ *
+ * Each item is decided on its own: a tick, a profile, a reminder, a weigh-in or a growth entry
+ * takes the side that changed it last (see lib/stamps.ts), and a deletion is just the newer side
+ * not having it. Items neither side has stamped (data from before stamps) keep the old rules:
+ * ticks keep the higher count, everything else follows the copy saved last. Deleted members stay
+ * deleted.
  */
-export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyState {
+export function mergeFamily(local: FamilyState, remote: FamilyState, today = new Date()): FamilyState {
   const win = newer(local, remote);
   const lose = win === local ? remote : local;
+  const sa = local.stamps;
+  const sb = remote.stamps;
   const removed = [...new Set([...(local.removed ?? []), ...(remote.removed ?? [])])];
   const gone = new Set(removed);
+  /** For one stamped item: the copy from the side that changed it last (undefined = deleted). */
+  const pick = <T,>(key: string, a: T | undefined, b: T | undefined, legacy: () => T | undefined): T | undefined => {
+    const side = newerSide(keyStamp(sa, key), keyStamp(sb, key));
+    return side === "a" ? a : side === "b" ? b : legacy();
+  };
 
+  // Profiles: in the saved-last copy's order, then any only the other side has.
   const members: Member[] = [];
+  const others = new Map<string, Member>();
+  const byIdA = new Map(local.members.map((m) => [m.id, m]));
+  const byIdB = new Map(remote.members.map((m) => [m.id, m]));
   const seen = new Set<string>();
   for (const m of [...win.members, ...lose.members]) {
     if (seen.has(m.id) || gone.has(m.id)) continue;
     seen.add(m.id);
-    members.push(m);
+    const a = byIdA.get(m.id);
+    const b = byIdB.get(m.id);
+    // A profile only one side has is new there (deletions travel in "removed"), so keep it.
+    const chosen = a && b ? pick(`m:${m.id}`, a, b, () => (win === local ? a : b))! : (a ?? b)!;
+    members.push(chosen);
+    const other = chosen === a ? b : a;
+    if (other) others.set(m.id, other);
   }
   members.splice(MAX_MEMBERS);
   // Who is linked to which Google account is set on that person's own phone, so it travels on its
   // own clock: an older copy of the family never wipes a newer link (or unlink) and its photo.
   for (let i = 0; i < members.length; i++) {
-    const other = (win === local ? remote : local).members.find((x) => x.id === members[i].id);
+    const other = others.get(members[i].id);
     if (other && (other.linkedAt ?? "") > (members[i].linkedAt ?? "")) {
       const { account: _a, photo: _p, linkedAt: _l, ...rest } = members[i];
       members[i] = { ...rest, ...(other.account ? { account: other.account, photo: other.photo } : {}), linkedAt: other.linkedAt };
@@ -1253,47 +1281,85 @@ export function mergeFamily(local: FamilyState, remote: FamilyState): FamilyStat
   }
   const keep = new Set(members.map((m) => m.id));
 
+  // Ticks, per cell: the side that changed it last; unstamped cells keep the higher count.
   const logs: Record<string, DayLog> = {};
-  for (const src of [local.logs, remote.logs])
-    for (const [date, day] of Object.entries(src ?? {}))
-      for (const [mid, tasks] of Object.entries(day ?? {})) {
-        if (!keep.has(mid)) continue;
-        const out = ((logs[date] ??= {})[mid] ??= {});
-        for (const [task, v] of Object.entries(tasks ?? {})) if (typeof v === "number") out[task] = Math.max(out[task] ?? 0, v);
+  for (const date of new Set([...Object.keys(local.logs ?? {}), ...Object.keys(remote.logs ?? {})])) {
+    const da = local.logs?.[date];
+    const db = remote.logs?.[date];
+    for (const mid of new Set([...Object.keys(da ?? {}), ...Object.keys(db ?? {})])) {
+      if (!keep.has(mid)) continue;
+      const ta = da?.[mid];
+      const tb = db?.[mid];
+      for (const task of new Set([...Object.keys(ta ?? {}), ...Object.keys(tb ?? {})])) {
+        const va = typeof ta?.[task] === "number" ? ta[task] : undefined;
+        const vb = typeof tb?.[task] === "number" ? tb[task] : undefined;
+        if (va === undefined && vb === undefined) continue;
+        const side = newerSide(tickStamp(sa, date, mid, task), tickStamp(sb, date, mid, task));
+        const v = side === "a" ? va ?? 0 : side === "b" ? vb ?? 0 : Math.max(va ?? 0, vb ?? 0);
+        ((logs[date] ??= {})[mid] ??= {})[task] = v;
       }
-
-  const weights: Record<string, WeightEntry[]> = {};
-  for (const mid of keep) {
-    const byDate = new Map<string, WeightEntry>();
-    for (const e of lose.weights?.[mid] ?? []) byDate.set(e.date, e);
-    for (const e of win.weights?.[mid] ?? []) byDate.set(e.date, e);
-    if (byDate.size) weights[mid] = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
   }
 
-  // Check-in answers: per member per day, the side answered most recently wins.
+  // Weigh-ins and growth entries, per member and date.
+  const byDate = <E extends { date: string }>(kind: string, a?: Record<string, E[]>, b?: Record<string, E[]>, legacy?: (x: E | undefined, y: E | undefined) => E | undefined) => {
+    const out: Record<string, E[]> = {};
+    for (const mid of keep) {
+      const x = new Map((a?.[mid] ?? []).map((e) => [e.date, e]));
+      const y = new Map((b?.[mid] ?? []).map((e) => [e.date, e]));
+      const list: E[] = [];
+      for (const date of new Set([...x.keys(), ...y.keys()])) {
+        const wx = win === local ? x.get(date) : y.get(date);
+        const lx = win === local ? y.get(date) : x.get(date);
+        const e = pick(`${kind}:${mid}:${date}`, x.get(date), y.get(date), () => (legacy ? legacy(wx, lx) : wx ?? lx));
+        if (e) list.push(e);
+      }
+      if (list.length) out[mid] = list.sort((p, q) => p.date.localeCompare(q.date));
+    }
+    return out;
+  };
+  const weights = byDate("w", local.weights, remote.weights);
+  const growthAll = byDate("g", local.growth, remote.growth, (w, l) => (w || l ? ({ ...l, ...w } as GrowthEntry) : undefined));
+  for (const mid of Object.keys(growthAll)) growthAll[mid] = growthAll[mid].slice(-200);
+
+  // Check-in answers: per member per day, the side answered most recently wins. Very old ones go.
+  const habitCutoff = new Date(today.getTime() - HABIT_DAYS * 864e5).toISOString().slice(0, 10);
   const habits: Record<string, Record<string, Habit>> = {};
   for (const src of [lose.habits, win.habits])
     for (const [date, day] of Object.entries(src ?? {}))
       for (const [mid, h] of Object.entries(day ?? {})) {
-        if (!keep.has(mid) || !h) continue;
+        if (date < habitCutoff || !keep.has(mid) || !h) continue;
         const prev = habits[date]?.[mid];
         if (!prev || (h.at ?? "") >= (prev.at ?? "")) (habits[date] ??= {})[mid] = h;
       }
 
+  // Reminders, per id, in the saved-last copy's order. Unstamped: the saved-last list decides.
+  const remA = new Map(local.reminders.map((r) => [r.id, r]));
+  const remB = new Map(remote.reminders.map((r) => [r.id, r]));
+  const remWin = win === local ? remA : remB;
+  const reminders: Reminder[] = [];
+  for (const id of new Set([...win.reminders.map((r) => r.id), ...lose.reminders.map((r) => r.id)])) {
+    const r = pick(`r:${id}`, remA.get(id), remB.get(id), () => remWin.get(id));
+    if (r) reminders.push(r.memberId && !keep.has(r.memberId) ? { ...r, memberId: null } : r);
+  }
+
   const activeId = local.activeId && keep.has(local.activeId) ? local.activeId : members[0]?.id ?? null;
-  const reminders = win.reminders.map((r) => (r.memberId && !keep.has(r.memberId) ? { ...r, memberId: null } : r));
+  const region = pick("region", local.region, remote.region, () => win.region ?? lose.region);
+  const nudgeLevel = pick("nudge", local.nudgeLevel, remote.nudgeLevel, () => win.nudgeLevel ?? lose.nudgeLevel);
+  const stamps = mergeStamps(sa, sb, today);
   return {
     version: 1, members, activeId, logs, weights, reminders, savedAt: win.savedAt, removed, habits, checkins: true,
     nudges: win.nudges || lose.nudges ? true : undefined,
-    nudgeLevel: win.nudgeLevel ?? lose.nudgeLevel,
-    region: win.region ?? lose.region,
+    nudgeLevel: nudgeLevel ?? win.nudgeLevel ?? lose.nudgeLevel,
+    region,
     shares: Math.max(win.shares ?? 0, lose.shares ?? 0) || undefined,
     setup: union(win.setup, lose.setup),
     shopping: mergeShopping(win.shopping, lose.shopping),
     challenges: mergeChallenges(win.challenges, lose.challenges),
-    growth: mergeGrowth(win.growth, lose.growth, keep),
+    growth: Object.keys(growthAll).length ? growthAll : undefined,
     diary: mergeDiary(win.diary, lose.diary, keep),
     kitchen: (win.kitchen?.at ?? "") >= (lose.kitchen?.at ?? "") ? win.kitchen ?? lose.kitchen : lose.kitchen,
+    ...(stamps ? { stamps } : {}),
   };
 }
 

@@ -7,7 +7,8 @@ import { familyIdFor } from "@/lib/familyAccess";
 import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
 
 export const dynamic = "force-dynamic";
-const MAX_BYTES = 1_000_000;
+/** Vercel accepts request bodies up to 4.5 MB; stay under it. Counted in bytes, not characters. */
+const MAX_BYTES = 4_000_000;
 
 type Row = { data: FamilyState; updated_at: string };
 
@@ -31,7 +32,7 @@ export async function GET() {
   const userId = await family();
   if (!userId) return unauthorized();
   const row = await load(userId);
-  return Response.json({ data: row ? parseFamily(JSON.stringify(row.data)) : null, updatedAt: row?.updated_at ?? null }, { headers: noStore });
+  return Response.json({ data: row ? parseFamily(JSON.stringify(row.data)) : null, updatedAt: row?.updated_at ?? null, now: Date.now() }, { headers: noStore });
 }
 
 export async function PUT(req: Request) {
@@ -39,7 +40,7 @@ export async function PUT(req: Request) {
   if (!userId) return unauthorized();
   if (await limited(req, "sync", 120, 60, userId)) return tooMany();
   const text = await req.text();
-  if (text.length > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
+  if (Buffer.byteLength(text, "utf8") > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
   let body: unknown;
   try {
     body = JSON.parse(text);
@@ -56,7 +57,8 @@ export async function PUT(req: Request) {
     const saved = row
       ? ((await sql()`UPDATE family_data SET data = ${json}::jsonb, updated_at = now() WHERE user_id = ${userId} AND updated_at = ${row.updated_at}::timestamptz RETURNING updated_at`) as { updated_at: string }[])
       : ((await sql()`INSERT INTO family_data (user_id, data) VALUES (${userId}, ${json}::jsonb) ON CONFLICT (user_id) DO NOTHING RETURNING updated_at`) as { updated_at: string }[]);
-    if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at }, { headers: noStore });
+    // "now" lets the phone measure its clock against the server's (see lib/stamps.ts).
+    if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at, now: Date.now() }, { headers: noStore });
   }
   return Response.json({ error: "Busy, try again" }, { status: 409, headers: noStore });
 }

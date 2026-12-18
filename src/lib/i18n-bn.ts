@@ -2015,4 +2015,7 @@ export const BN: Record<string, string> = {
   "{n} steps from your phone (Health Connect)": "ফোন থেকে {n} পদক্ষেপ (Health Connect)",
   "No steps from your phone yet today": "আজ ফোন থেকে এখনও কোনো পদক্ষেপ নেই",
   "synced {time}": "{time}-এ সিঙ্ক",
+  "This phone's storage for Fitly is full. Sign in to keep your changes safe in the cloud.": "এই ফোনে Fitly-র জায়গা ভরে গেছে। পরিবর্তন ক্লাউডে নিরাপদ রাখতে সাইন ইন করুন।",
+  "Fitly can't save on this phone (private browsing?). Changes last until you close the app.": "Fitly এই ফোনে সেভ করতে পারছে না (প্রাইভেট ব্রাউজিং?)। অ্যাপ বন্ধ করা পর্যন্ত পরিবর্তন থাকবে।",
+  "Your family's data is too large to sync. Download a backup in Settings and write to us from Help, so nothing is lost.": "আপনার পরিবারের ডেটা সিঙ্কের জন্য খুব বড়। সেটিংস থেকে ব্যাকআপ ডাউনলোড করুন এবং সাহায্য থেকে আমাদের লিখুন, যাতে কিছু না হারায়।",
 };
