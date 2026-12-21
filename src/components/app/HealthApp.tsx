@@ -8,6 +8,10 @@ import { useFamily, useHydrated } from "@/lib/useFamily";
 import { t as tr, useLang } from "@/lib/i18n";
 import Avatar from "./Avatar";
 import EmergencyCard from "./EmergencyCard";
+import { Checkups, History } from "./HealthRecords";
+import HealthReadings from "./HealthReadings";
+import RiskInsights from "./RiskInsights";
+import type { HealthEntry } from "@/lib/medical";
 
 export default function HealthApp() {
   useLang();
@@ -15,6 +19,7 @@ export default function HealthApp() {
   const ready = useHydrated();
   const [pick, setPick] = useState<string | null>(null);
   const [edit, setEdit] = useState<boolean | null>(null);
+  const [draft, setDraft] = useState<Partial<HealthEntry> | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get("m")) setPick(q.get("m"));
@@ -32,6 +37,7 @@ export default function HealthApp() {
   const choose = (id: string) => {
     setPick(id);
     setEdit(null);
+    setDraft(null);
     window.history.replaceState(null, "", `/health?m=${id}`);
   };
   return (
@@ -51,7 +57,24 @@ export default function HealthApp() {
           ))}
         </div>
       )}
+      <nav className="health-nav chips" aria-label={tr("Sections")}>
+        <a href="#emergency">🆘 {tr("Emergency card")}</a>
+        <a href="#risks">🧭 {tr("Risks")}</a>
+        <a href="#checkups">📋 {tr("Check-ups")}</a>
+        <a href="#readings">📊 {tr("Readings")}</a>
+        <a href="#history">🗂️ {tr("History")}</a>
+      </nav>
       <EmergencyCard key={m.id} member={m} edit={edit} onEdit={setEdit} />
+      <RiskInsights key={`r-${m.id}`} s={s} member={m} />
+      <Checkups
+        member={m}
+        onDone={(d) => {
+          setDraft(d);
+          window.setTimeout(() => document.getElementById("history")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+        }}
+      />
+      <HealthReadings key={`rd-${m.id}`} member={m} />
+      <History key={`h-${m.id}`} member={m} draft={draft} setDraft={setDraft} />
       <p className="muted small">{tr("General information only, not medical advice. Always follow your doctor.")}</p>
     </div>
   );

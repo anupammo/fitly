@@ -3,6 +3,7 @@
 // family side by side. Everything is computed on this phone from the synced family copy.
 // Design: docs/handoff/15-dashboard-design.md
 import PendingLogs from "./PendingLogs";
+import RiskInsights from "./RiskInsights";
 import { DASH_DAYS } from "@/lib/pending";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -163,6 +164,7 @@ export default function DashboardApp() {
       )}
 
       <PendingLogs key={`log-${m.id}`} member={m} days={DASH_DAYS} todaySleep id="dash-to-log" />
+      <RiskInsights s={s} member={m} compact />
 
       {insights.length > 0 && (
         <section className="card dash-insights" aria-labelledby="dash-ins">

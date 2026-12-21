@@ -23,6 +23,7 @@ import WhoAmICard from "./WhoAmICard";
 import TaskSheet from "./TaskSheet";
 import MealLog from "./MealLog";
 import PendingLogs from "./PendingLogs";
+import HealthNudge from "./HealthNudge";
 import { nowTime, recordMeal } from "@/lib/mealCheck";
 import { TODAY_DAYS } from "@/lib/pending";
 import Tour from "./Tour";
@@ -264,6 +265,7 @@ export default function TodayApp() {
       <WhoAmICard />
       <Tour />
       <PendingLogs key={`log-${active.id}`} member={active} days={TODAY_DAYS} />
+      <HealthNudge key={`hn-${active.id}`} member={active} />
       <MorningSleep key={active.id} member={active} today={today} />
       <MedsCard key={`meds-${active.id}`} member={active} today={today} />
       <DayPlan key={`plan-${active.id}`} member={active} today={today} />
