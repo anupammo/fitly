@@ -75,6 +75,11 @@ site opened later in a normal Chrome tab does not show Sync now.
 
 ### App behaviour notes
 
+* **Release builds must keep androidbrowserhelper's class names** (`proguard-rules.pro`) and the
+  manifest must declare `ManageDataLauncherActivity` and `WebViewFallbackActivity`. LauncherActivity
+  enables ManageDataLauncherActivity by name on every launch; v1.1.0 shipped with it renamed by R8
+  and crashed on start ("Component class j2.e does not exist"). Found on an emulator; v1.1.1 fixes it.
+
 * The permission dialog and the settings screen survive a rotation or process death: a `waiting`
   flag in the saved state stops the flow starting twice, and the result is delivered as usual.
 * The Health Connect "why" screen (RationaleActivity) opens the privacy page in a Custom Tab of a

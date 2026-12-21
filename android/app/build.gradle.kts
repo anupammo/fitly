@@ -23,8 +23,8 @@ android {
         applicationId = "app.fitly.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = (System.getenv("FITLY_VERSION_CODE") ?: "2").toInt()
-        versionName = System.getenv("FITLY_VERSION_NAME") ?: "1.1.0"
+        versionCode = (System.getenv("FITLY_VERSION_CODE") ?: "3").toInt()
+        versionName = System.getenv("FITLY_VERSION_NAME") ?: "1.1.1"
         manifestPlaceholders["fitlyHost"] = fitlyHost
         buildConfigField("String", "FITLY_HOST", "\"$fitlyHost\"")
         resValue(
@@ -38,7 +38,8 @@ android {
         val store = signing("storeFile", "FITLY_KEYSTORE")
         if (store != null) {
             create("release") {
-                storeFile = file(store)
+                // A relative path is read from the android/ folder, next to keystore.properties.
+                storeFile = rootProject.file(store)
                 storePassword = signing("storePassword", "FITLY_KEYSTORE_PASSWORD")
                 keyAlias = signing("keyAlias", "FITLY_KEY_ALIAS")
                 keyPassword = signing("keyPassword", "FITLY_KEY_PASSWORD")

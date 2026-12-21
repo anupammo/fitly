@@ -20,6 +20,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:supportsRtl="true">
 
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
@@ -78,6 +79,20 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The TWA library switches this on at launch and opens it from Settings → Manage
+             space; it must be declared or the app crashes on start. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://${fitlyHost}/settings" />
+        </activity>
+
+        <!-- Shown instead of a Trusted Web Activity when no browser on the phone supports one. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
 
         <!-- Android 13+: lets the site ask for notification permission for this app. -->
         <activity
