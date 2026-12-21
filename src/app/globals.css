@@ -1535,3 +1535,42 @@ label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-
 .admin-save { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .admin-settings { display: grid; gap: 14px; }
 .admin-settings .card { margin: 0; }
+
+/* Health file and emergency card */
+.health { display: grid; gap: 16px; }
+.ice { display: grid; gap: 12px; scroll-margin-top: 72px; }
+.ice-card { border-radius: 20px; overflow: hidden; background: #fff; color: #14141a; border: 2px solid #c8102e; box-shadow: 0 6px 24px rgba(200, 16, 46, 0.15); }
+.ice-band { background: #c8102e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.ice-band h2 { margin: 0; font-size: 1.1rem; color: #fff; letter-spacing: 0.02em; }
+.ice-blood { background: #fff; color: #c8102e; border-radius: 14px; padding: 4px 12px; font-weight: 900; font-size: 1.6rem; line-height: 1; display: grid; justify-items: center; }
+.ice-blood small { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ice-body { padding: 14px 16px 16px; display: grid; gap: 10px; }
+.ice-body .muted { color: #555; }
+.ice-name { margin: 0; font-size: 1.4rem; font-weight: 800; }
+.ice-facts { margin: 0; display: grid; gap: 8px; }
+.ice-fact dt { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #6b6b76; }
+.ice-fact dd { margin: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.ice-allergies dt { color: #c8102e; }
+.ice-allergies dd { font-weight: 700; }
+.ice-contacts dd a, .ice-doctor dd a { color: #0b5d3b; font-weight: 700; }
+.ice-contacts dd a { font-size: 1.1rem; }
+.ice-qr { display: flex; align-items: center; gap: 12px; border-top: 1px dashed #ddd; padding-top: 10px; }
+.ice-qr img { width: 96px; height: 96px; image-rendering: pixelated; }
+.ice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ice-actions .btn { min-height: 44px; }
+.ice-form { display: grid; gap: 4px; }
+.ice-form input:not([type="checkbox"]) { width: 100%; }
+.ice-form fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.ice-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ice-contact input[type="tel"] { grid-column: 1 / -1; }
+.ice-contact .link-button { justify-self: start; }
+.ice-form .error { color: var(--bad); display: block; }
+.profile-ice { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border-left: 4px solid #c8102e; }
+.profile-ice b { display: block; }
+.profile-ice .ice-blood { background: #c8102e; color: #fff; font-size: 1.2rem; }
+@media print {
+  body * { visibility: hidden !important; }
+  .ice-card, .ice-card * { visibility: visible !important; }
+  .ice-card { position: absolute; left: 0; top: 0; width: 90mm; box-shadow: none; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ice-qr img { width: 22mm; height: 22mm; }
+}

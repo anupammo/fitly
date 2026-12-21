@@ -21,6 +21,7 @@ import AccountLink from "./AccountLink";
 import { ProgressRing } from "./Rings";
 import MemberForm from "./MemberForm";
 import RegionCard from "./RegionCard";
+import { emergencyGaps } from "@/lib/medical";
 
 const QUICK: Relation[] = ["self", "spouse", "mother", "father", "son", "daughter", "grandmother", "grandfather"];
 
@@ -213,6 +214,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
       </header>
 
       <AccountLink m={m} />
+      <HealthLink m={m} />
       <DayCard m={m} />
 
       <section className={`scope-card tone-${label.tone}`}>
@@ -518,5 +520,36 @@ function CloudCard({ count }: { count: number }) {
         <GoogleButton next="/account?signedin=1" label={tr("Sign in with Google")} />
       </span>
     </div>
+  );
+}
+
+/** The profile's emergency details at a glance, linking to the health file. */
+function HealthLink({ m }: { m: Member }) {
+  const md = m.medical ?? {};
+  const gaps = emergencyGaps(m);
+  const calls = md.contacts?.length ?? 0;
+  return (
+    <Link href={`/health?m=${m.id}${gaps.length === 3 ? "&edit=1" : ""}`} className="card profile-ice">
+      {md.blood ? (
+        <span className="ice-blood" aria-hidden>
+          {md.blood}
+        </span>
+      ) : (
+        <span aria-hidden style={{ fontSize: "1.8rem" }}>
+          🆘
+        </span>
+      )}
+      <span>
+        <b>{tr("Emergency card and health file")}</b>
+        <small className="muted">
+          {gaps.length
+            ? tr("Add: {list}", { list: gaps.map((g) => tr(g)).join(", ") })
+            : [md.blood && tr("Blood group {g}", { g: md.blood }), md.allergies && tr("Allergies: {a}", { a: md.allergies }), tr("{n} emergency contacts", { n: calls })].filter(Boolean).join(" · ")}
+        </small>
+      </span>
+      <span aria-hidden style={{ marginLeft: "auto" }}>
+        ›
+      </span>
+    </Link>
   );
 }

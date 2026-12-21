@@ -1,6 +1,7 @@
 // Family profiles, health scope, daily checklist, rewards and milestones.
 // Pure functions only (no React, no storage) so every rule is unit-tested.
 // Everything is derived from the profile and the check-in log, so XP and badges can never drift.
+import { mergeMedical, type Medical } from "./medical";
 import { keyStamp, mergeStamps, newerSide, tickStamp, type Stamps } from "./stamps";
 import type { Medicine } from "./dayplan";
 import type { DrinkHabit, Kitchen } from "./kitchen";
@@ -113,6 +114,8 @@ export type Member = {
   drinks?: DrinkHabit[];
   /** How they get to work, school or college (see lib/daylog.ts). */
   commute?: Commute;
+  /** Health file: emergency details, history of diagnoses and check-ups, home readings (see lib/medical.ts). */
+  medical?: Medical;
 };
 
 /** Only Google's own picture links are kept, since the family copy is shared between phones. */
@@ -1183,7 +1186,8 @@ function fromBase64Url(code: string): string {
 
 /** Profiles only (no check-ins), for the link that copies a family onto another phone. */
 export function encodeMembers(members: Member[]): string {
-  return SHARE_PREFIX + toBase64Url(JSON.stringify(members));
+  // Health files stay out of links: they can be long and are private (sync carries them).
+  return SHARE_PREFIX + toBase64Url(JSON.stringify(members.map(({ medical: _m, ...rest }) => rest)));
 }
 
 export function decodeMembers(code: string): Member[] | null {
@@ -1250,8 +1254,9 @@ export function mergeFamily(local: FamilyState, remote: FamilyState, today = new
     const b = byIdB.get(m.id);
     // A profile only one side has is new there (deletions travel in "removed"), so keep it.
     const chosen = a && b ? pick(`m:${m.id}`, a, b, () => (win === local ? a : b))! : (a ?? b)!;
-    members.push(chosen);
     const other = chosen === a ? b : a;
+    const md = other ? mergeMedical(chosen.medical, other.medical) : chosen.medical;
+    members.push(md && md !== chosen.medical ? { ...chosen, medical: md } : chosen);
     if (other) others.set(m.id, other);
   }
   members.splice(MAX_MEMBERS);

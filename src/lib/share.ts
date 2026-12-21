@@ -37,7 +37,7 @@ export function shareLink(spec: ShareSpec, origin = window.location.origin): str
   return `${origin}/s?${q}`;
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max = 3): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max = 3): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let line = "";
@@ -66,7 +66,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -77,7 +77,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 const FONT = `"Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif`;
-const font = (w: number, px: number) => `${w} ${px}px ${FONT}`;
+export const font = (w: number, px: number) => `${w} ${px}px ${FONT}`;
 
 export type ShareFormat = "post" | "story";
 

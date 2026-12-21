@@ -1,0 +1,58 @@
+"use client";
+// Health file for each family member: the emergency card first, then routine check-ups, health
+// history (diagnoses, tests, visits), home readings and lifestyle risks.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { localIso, mainMember } from "@/lib/family";
+import { useFamily, useHydrated } from "@/lib/useFamily";
+import { t as tr, useLang } from "@/lib/i18n";
+import Avatar from "./Avatar";
+import EmergencyCard from "./EmergencyCard";
+
+export default function HealthApp() {
+  useLang();
+  const s = useFamily();
+  const ready = useHydrated();
+  const [pick, setPick] = useState<string | null>(null);
+  const [edit, setEdit] = useState<boolean | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("m")) setPick(q.get("m"));
+    if (q.get("edit")) setEdit(true);
+  }, []);
+  if (!ready) return null;
+  const m = s.members.find((x) => x.id === pick) ?? mainMember(s);
+  if (!m)
+    return (
+      <p className="notice">
+        {tr("Create a profile on the Today screen first.")} <Link href="/today">{tr("Open Today")}</Link>
+      </p>
+    );
+  const year = Number(localIso().slice(0, 4));
+  const choose = (id: string) => {
+    setPick(id);
+    setEdit(null);
+    window.history.replaceState(null, "", `/health?m=${id}`);
+  };
+  return (
+    <div className="health">
+      <header className="dash-head">
+        <div>
+          <p className="eyebrow">{tr("Health file")}</p>
+          <h1>{tr("{name}'s health", { name: m.name })}</h1>
+        </div>
+      </header>
+      {s.members.length > 1 && (
+        <div className="chips dash-who" role="group" aria-label={tr("Family member")}>
+          {s.members.map((x) => (
+            <button key={x.id} type="button" aria-pressed={x.id === m.id} onClick={() => choose(x.id)}>
+              <Avatar member={x} size={24} year={year} /> {x.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <EmergencyCard key={m.id} member={m} edit={edit} onEdit={setEdit} />
+      <p className="muted small">{tr("General information only, not medical advice. Always follow your doctor.")}</p>
+    </div>
+  );
+}

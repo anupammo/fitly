@@ -28,6 +28,13 @@ export default function ToolsPage() {
             <small>Your trends over 7, 30 and 90 days</small>
           </span>
         </Link>
+        <Link href="/health" className="quick">
+          <Icon3D name="heart" size={36} />
+          <span>
+            <b>Health file and emergency card</b>
+            <small>Blood group, allergies, check-ups, history</small>
+          </span>
+        </Link>
         <Link href="/calories" className="quick">
           <Icon3D name="bowl" size={36} />
           <span>
