@@ -109,6 +109,11 @@ works, but shows a thin URL bar.
 * Release key: `fitly-release.jks`, alias `fitly`, RSA 4096, valid ~27 years. Never commit it
   (`.gitignore` covers `*.jks` and `keystore.properties`). Losing it means sideloaded installs
   cannot update; on Play, use it as the **upload key** so Google can reset it if lost.
+* Key history: the first key (SHA-256 `50:54:CA:…:FA:52`, v1.0.0) was lost with a build machine
+  on 21 Dec 2026. v1.1.0 onwards is signed with a new key (`99:1C:61:…:1E:EA`); phones with v1.0.0
+  must uninstall it once. `ANDROID_CERT_SHA256` lists both so v1.0.0 keeps working meanwhile; drop
+  the old one later. Keep the owner's backup of the new key (zip with the .jks and
+  keystore.properties) somewhere safe, plus a second copy.
 * Local build: put `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword) in `android/`.
 * CI (`.github/workflows/android.yml`): add secrets `FITLY_KEYSTORE_B64`, `FITLY_KEYSTORE_PASSWORD`,
   `FITLY_KEY_ALIAS`, `FITLY_KEY_PASSWORD`. Each run tests, lints and uploads the APK + AAB, and
