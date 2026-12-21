@@ -1,16 +1,19 @@
 // Steps from the phone's step counter. The Fitly Android app reads daily step totals from
-// Health Connect and opens the web app with them in the URL fragment (never sent to a server):
+// Health Connect and opens the web app with them in the URL fragment, which the browser does not
+// send to the server in the request:
 //   /today#hc=ok&d=2026-12-17.5234~2026-12-16.8120
-// Other states: hc=denied (permission not given), hc=unavailable (no Health Connect on this
-// phone), hc=update (Health Connect needs an update). The page stores the last hand-off here and
-// writes each day's total into the diary as the "phone" steps for this phone's own person.
+// Other states: hc=denied (permission not given), hc=unavailable (this phone cannot run Health
+// Connect), hc=update (Health Connect must be installed or updated), hc=error (Health Connect
+// failed; "Try again"). The page stores the last hand-off here and writes each day's total into the
+// diary as the "phone" steps for this phone's own person. Like the rest of the diary, that is
+// backed up and shared with the family once the person signs in (privacy policy, #health-connect).
 
-export type HealthStatus = "ok" | "denied" | "unavailable" | "update";
+export type HealthStatus = "ok" | "denied" | "unavailable" | "update" | "error";
 export type PhoneSteps = { status: HealthStatus; at: string; days: Record<string, number> };
 
 const KEY = "fitly:phone-steps";
 const APP = "fitly:android-app";
-const STATUSES: HealthStatus[] = ["ok", "denied", "unavailable", "update"];
+const STATUSES: HealthStatus[] = ["ok", "denied", "unavailable", "update", "error"];
 const MAX_DAYS = 31;
 
 const dayMs = 864e5;
@@ -57,17 +60,21 @@ export function loadPhoneSteps(): PhoneSteps | null {
 export function savePhoneSteps(p: PhoneSteps) {
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
-    localStorage.setItem(APP, "1");
+    sessionStorage.setItem(APP, "1");
   } catch {}
 }
 
-/** True once the Android app has opened this page at least once on this phone. */
+/**
+ * True when this page is running inside the Android app, so "Sync now" has an app to answer it.
+ * Kept per tab session: the same site opened later in a normal Chrome tab does not show it.
+ */
 export function inAndroidApp() {
   try {
-    if (localStorage.getItem(APP) === "1") return true;
-    // A Trusted Web Activity reports the app as the referrer on its first page.
-    if (document.referrer.startsWith("android-app://")) {
-      localStorage.setItem(APP, "1");
+    if (sessionStorage.getItem(APP) === "1") return true;
+    // A Trusted Web Activity reports the app as the referrer on its first page; the app also adds
+    // ?source=android to the first page it opens.
+    if (document.referrer.startsWith("android-app://") || new URLSearchParams(location.search).get("source") === "android") {
+      sessionStorage.setItem(APP, "1");
       return true;
     }
   } catch {}
@@ -77,3 +84,8 @@ export function inAndroidApp() {
 /** Links the Android app answers: read the step counter again, or ask for permission. */
 export const SYNC_URL = "fitly-health://sync";
 export const CONNECT_URL = "fitly-health://connect";
+
+/** An app link that brings the person back to `path` (this page) afterwards. */
+export function appLink(base: string, path: string) {
+  return `${base}?to=${encodeURIComponent(path)}`;
+}

@@ -9,7 +9,7 @@ import { addMove, liveEntries, removeEntry } from "@/lib/diary";
 import { COMMUTE_MODES, addSteps, cleanCommute, commuteDay, daySteps, kmToSteps, stepsToKm, strideM, type Commute, type CommuteMode } from "@/lib/daylog";
 import { getFamily, haptic, updateFamily, useFamily } from "@/lib/useFamily";
 import { t as tr } from "@/lib/i18n";
-import { CONNECT_URL, SYNC_URL, inAndroidApp, loadPhoneSteps, type PhoneSteps } from "@/lib/phoneSteps";
+import { CONNECT_URL, SYNC_URL, appLink, inAndroidApp, loadPhoneSteps, type PhoneSteps } from "@/lib/phoneSteps";
 import { useMe } from "./ProfileBar";
 
 const HC_STORE = "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata";
@@ -18,10 +18,12 @@ const HC_STORE = "https://play.google.com/store/apps/details?id=com.google.andro
 function PhoneRow({ phone, mine }: { phone: number; mine: boolean }) {
   const [p, setP] = useState<PhoneSteps | null>(null);
   const [app, setApp] = useState(false);
+  const [here, setHere] = useState("/today");
   useEffect(() => {
     const read = () => {
       setP(loadPhoneSteps());
       setApp(inAndroidApp());
+      setHere(location.pathname + location.search);
     };
     read();
     window.addEventListener("fitly:phone-steps", read);
@@ -33,14 +35,23 @@ function PhoneRow({ phone, mine }: { phone: number; mine: boolean }) {
     return (
       <p className="phone-steps">
         📱 {tr("Let Fitly read your steps from Health Connect to count them for you.")}{" "}
-        <a className="btn small-btn" href={CONNECT_URL}>{tr("Allow steps")}</a>
+        <a className="btn small-btn" href={appLink(CONNECT_URL, here)}>{tr("Allow steps")}</a>
       </p>
     );
-  if (p?.status === "unavailable" || p?.status === "update")
+  if (p?.status === "update")
     return (
       <p className="phone-steps">
-        📱 {p.status === "update" ? tr("Update Health Connect to count your steps automatically.") : tr("Install Health Connect to count your steps automatically.")}{" "}
-        <a className="btn small-btn" href={HC_STORE} target="_blank" rel="noopener noreferrer">{p.status === "update" ? tr("Update") : tr("Install")}</a>
+        📱 {tr("Get Health Connect from the Play Store to count your steps automatically.")}{" "}
+        <a className="btn small-btn" href={HC_STORE} target="_blank" rel="noopener noreferrer">{tr("Get Health Connect")}</a>
+      </p>
+    );
+  if (p?.status === "unavailable")
+    return <p className="phone-steps">📱 {tr("This phone can't share steps with Fitly (Health Connect needs Android 9 or newer). Add your steps below.")}</p>;
+  if (p?.status === "error")
+    return (
+      <p className="phone-steps">
+        📱 {tr("Couldn't read steps from Health Connect just now.")}{" "}
+        {app && <a className="btn small-btn" href={appLink(SYNC_URL, here)}>{tr("Try again")}</a>}
       </p>
     );
   return (
@@ -50,7 +61,7 @@ function PhoneRow({ phone, mine }: { phone: number; mine: boolean }) {
       {app && (
         <>
           {" "}
-          <a className="link-button" href={SYNC_URL}>🔄 {tr("Sync now")}</a>
+          <a className="link-button" href={appLink(SYNC_URL, here)}>🔄 {tr("Sync now")}</a>
         </>
       )}
     </p>

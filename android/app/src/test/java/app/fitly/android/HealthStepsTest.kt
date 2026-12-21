@@ -21,4 +21,14 @@ class HealthStepsTest {
     fun emptyWhenNoSteps() {
         assertEquals("hc=ok&d=", HealthSteps.handoff(emptyList()))
     }
+
+    @Test
+    fun weekFillsMissingDaysWithZero() {
+        val today = LocalDate.of(2026, 12, 17)
+        val out = HealthSteps.week(today, mapOf(today to 500L, LocalDate.of(2026, 12, 12) to 9000L))
+        assertEquals(7, out.size)
+        assertEquals(LocalDate.of(2026, 12, 11) to 0L, out.first())
+        assertEquals(LocalDate.of(2026, 12, 12) to 9000L, out[1])
+        assertEquals(today to 500L, out.last())
+    }
 }

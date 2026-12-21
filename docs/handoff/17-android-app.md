@@ -16,14 +16,17 @@ step totals from **Health Connect**. The code is in `android/`.
 ## How steps get from Health Connect into Fitly
 
 ```
-Launcher icon / "Sync now" link (fitly-health://sync)
+Launcher icon / "Sync now" link (fitly-health://sync?to=/current/page)
         │
 MainActivity (invisible)
+  0. Icon tapped while Fitly is already open (not task root, no link) → just finish: the page
+     shows as it was, nothing half typed is lost. Steps are read on a fresh open or Sync now.
   1. Health Connect available?        no  → #hc=unavailable / #hc=update
   2. READ_STEPS granted?               no  → ask once (first open, or "Allow steps"), else #hc=denied
-  3. aggregateGroupByPeriod(steps, last 7 days, 1-day slices)
+  3. aggregateGroupByPeriod(steps, last 7 days, 1-day slices); every day sent, 0 when empty
+     Health Connect failure → #hc=error ("Try again"); SecurityException → #hc=denied
         │
-WebLauncherActivity (TWA)  →  https://<host>/today?source=android#hc=ok&d=2026-12-16.8120~2026-12-17.6234
+WebLauncherActivity (TWA)  →  https://<host><to or /today?source=android>#hc=ok&d=2026-12-16.8120~2026-12-17.6234
         │
 HealthBridge (src/components/app/HealthBridge.tsx, in the root layout)
   parse + validate (src/lib/phoneSteps.ts) → save last hand-off (localStorage fitly:phone-steps)
@@ -31,8 +34,10 @@ HealthBridge (src/components/app/HealthBridge.tsx, in the root layout)
   → remove the fragment from the URL, toast "Steps updated from Health Connect"
 ```
 
-* The data travels in the **URL fragment**, which browsers never send to a server, so step counts
-  do not appear in any server log. Validation drops malformed parts, future days, days older than
+* The data travels in the **URL fragment**, which browsers do not send in the request, so step
+  counts do not appear in any server log on the way in. They are then part of the family diary:
+  stored on the phone, and backed up and shared with the family through `/api/sync` once the person
+  signs in, as the privacy policy says (`/privacy#health-connect`). Validation drops malformed parts, future days, days older than
   31 days and values over 100,000.
 * **No background reads.** Steps are read when the app is opened or Sync now is tapped. Health
   Connect needs an extra permission for background reads, and a web page cannot receive data while
@@ -58,10 +63,23 @@ Shown only for this phone's own person, and only inside the app or when a phone 
 |---|---|
 | ok | "6,234 steps from your phone (Health Connect) · synced 2:00 PM · 🔄 Sync now" |
 | denied | "Let Fitly read your steps…" + **Allow steps** (`fitly-health://connect`) |
-| unavailable / update | Install / Update Health Connect (Play Store link) |
+| update | "Get Health Connect from the Play Store…" + **Get Health Connect**. On Android 9–13 the SDK reports "update required" also when it is not installed yet. |
+| unavailable | "This phone can't share steps with Fitly (needs Android 9 or newer)…", no button (Android 8, or a profile that cannot run Health Connect) |
+| error | "Couldn't read steps from Health Connect just now." + **Try again** (in the app) |
 
 After two refusals Android stops showing the permission dialog, so the second "Allow steps" opens
-Health Connect's own settings screen instead.
+Health Connect's own settings screen instead; coming back from it re-checks the permission and
+reads the steps. The app links carry `?to=<path>` (same-site paths only) so the person lands on
+the page they tapped from. "In the app" is remembered per tab session (`sessionStorage`), so the
+site opened later in a normal Chrome tab does not show Sync now.
+
+### App behaviour notes
+
+* The permission dialog and the settings screen survive a rotation or process death: a `waiting`
+  flag in the saved state stops the flow starting twice, and the result is delivered as usual.
+* The Health Connect "why" screen (RationaleActivity) opens the privacy page in a Custom Tab of a
+  named browser (or the app's TWA if none), never a plain https VIEW: the app's verified link
+  filter would catch that and lose the `#health-connect` anchor.
 
 ## Android project
 
@@ -110,7 +128,9 @@ Needs JDK 17+ and the Android SDK (platform 36). Outputs: `app/build/outputs/apk
 1. Privacy policy section on Health Connect: done (`/privacy#health-connect`).
 2. Play Console → App content → **Health apps** declaration, and the **Health Connect** permissions
    form: declare READ_STEPS, purpose "show daily steps, distance and step goal".
-3. Data safety: Health and fitness → Fitness info, collected, not shared, optional, encrypted in transit.
+3. Data safety: Health and fitness → Fitness info, collected (kept on the phone; stored on Fitly's
+   server only after sign-in), not shared with third parties, optional, encrypted in transit,
+   deletable (Settings → Delete account).
 4. Store listing, screenshots and a short video of the permission flow (Google asks for it).
 
 ## Tests
@@ -118,7 +138,7 @@ Needs JDK 17+ and the Android SDK (platform 36). Outputs: `app/build/outputs/apk
 * Web: `src/lib/phoneSteps.test.ts` (parse, validate, strip), `src/lib/daylog.test.ts` (phone
   replace, max rule). Browser check: hand-off writes only to "me", URL fragment removed,
   hashchange re-sync, denied state, axe clean.
-* Android: `HealthStepsTest` (hand-off format and capping); `lintRelease` 0 errors.
+* Android: `HealthStepsTest` (hand-off format, capping, 7 days with zeros); `lintRelease` 0 errors.
 * Not yet done: a run on a real phone with Health Connect (no emulator in the build machine).
 
 ## Later

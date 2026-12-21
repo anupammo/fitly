@@ -24,6 +24,11 @@ object HealthSteps {
 
     enum class Availability { READY, UNAVAILABLE, UPDATE }
 
+    /**
+     * READY, UPDATE (on Android 9 to 13 this also means "not installed yet": the web app offers
+     * "Get Health Connect" for both) or UNAVAILABLE (Android 8, or a phone or work profile that
+     * cannot run Health Connect: nothing to install, steps are added by hand).
+     */
     fun availability(context: Context): Availability =
         when (HealthConnectClient.getSdkStatus(context)) {
             HealthConnectClient.SDK_AVAILABLE -> Availability.READY
@@ -45,8 +50,16 @@ object HealthSteps {
                 timeRangeSlicer = Period.ofDays(1),
             ),
         )
-        return handoff(groups.mapNotNull { g -> g.result[StepsRecord.COUNT_TOTAL]?.let { g.startTime.toLocalDate() to it } })
+        val totals = groups.mapNotNull { g -> g.result[StepsRecord.COUNT_TOTAL]?.let { g.startTime.toLocalDate() to it } }.toMap()
+        return handoff(week(today, totals))
     }
+
+    /**
+     * Every day of the last week, oldest first, with 0 where Health Connect has no steps. Sending
+     * the 0 matters: if steps were deleted in Health Connect, Fitly drops the old phone reading too.
+     */
+    fun week(today: LocalDate, totals: Map<LocalDate, Long>): List<Pair<LocalDate, Long>> =
+        (DAYS - 1 downTo 0).map { back -> today.minusDays(back.toLong()).let { it to (totals[it] ?: 0L) } }
 
     /** The URL fragment for a list of (day, steps). Steps are capped like the web app caps them. */
     fun handoff(days: List<Pair<LocalDate, Long>>): String =

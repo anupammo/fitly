@@ -23,8 +23,8 @@ android {
         applicationId = "app.fitly.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = (System.getenv("FITLY_VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("FITLY_VERSION_NAME") ?: "1.0.0"
+        versionCode = (System.getenv("FITLY_VERSION_CODE") ?: "2").toInt()
+        versionName = System.getenv("FITLY_VERSION_NAME") ?: "1.1.0"
         manifestPlaceholders["fitlyHost"] = fitlyHost
         buildConfigField("String", "FITLY_HOST", "\"$fitlyHost\"")
         resValue(
@@ -74,7 +74,7 @@ kotlin {
 dependencies {
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.8.0")
     implementation("androidx.health.connect:connect-client:1.1.0")
-    implementation("androidx.activity:activity-ktx:1.13.0")
+    implementation("androidx.activity:activity-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation("androidx.core:core-ktx:1.17.0")
     testImplementation("junit:junit:4.13.2")
