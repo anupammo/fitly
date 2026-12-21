@@ -4,6 +4,8 @@
 // per phone in Settings.
 import { dailyTasks, isDone, localIso, type FamilyState, type Member } from "./family";
 import { addDays } from "./calculators";
+import { followUpTimes, mealsToConfirm } from "./mealCheck";
+import { morningAskAt, stepsAskAt } from "./pending";
 
 export type AlertLevel = "gentle" | "firm" | "strict";
 export type Tone = "chime" | "bell" | "beep" | "alarm";
@@ -124,6 +126,14 @@ export function warnings(s: FamilyState, m: Member, now: Date): Warning[] {
     push(move.id, "No movement logged today. A 20-minute walk now still counts.", {}, mins >= 20 * 60 + 30 ? 2 : 1);
   if (tasks.some((t) => t.id === "meds") && !v.meds && mins >= 11 * 60) push("meds", "Medicines not ticked yet. Take them exactly as prescribed.", {}, mins >= 21 * 60 ? 2 : 1);
   if (tasks.some((t) => t.id === "sugar") && !v.sugar && mins >= 19 * 60) push("sugar", "Blood sugar not noted today. Check it and note the reading.", {}, 1);
+  // Lunch and dinner keep asking until the time is recorded or marked skipped.
+  for (const due of mealsToConfirm(s, m, now))
+    out.push({
+      task: due.slot,
+      text: due.slot === "lunch" ? "Lunch not recorded yet. When did you eat? Or mark it skipped." : "Dinner not recorded yet. When did you eat? Or mark it skipped.",
+      vars: {},
+      severity: due.late >= 180 ? 2 : 1,
+    });
   const toBed = bed - (mins < wake ? mins + 24 * 60 : mins);
   if (toBed > 0 && toBed <= 30 && !v.sleep) out.push({ task: "sleep", text: "Bedtime in {n} minutes. Screens off and lights low.", vars: { n: toBed }, severity: 1 });
   return out.sort((a, b) => b.severity - a.severity);
@@ -142,9 +152,27 @@ export type CheckReminder = { id: string; time: string; label: string; memberId:
 /** Extra "are you on track?" notifications at firm and strict levels. Text is picked on the phone
  *  when they arrive, from that moment's numbers. */
 export function followUps(p: AlertPrefs, m: Member | undefined): CheckReminder[] {
-  if (p.level === "gentle") return [];
   const r = (id: string, time: string, label: string, url: string): CheckReminder => ({ id, time, label, memberId: null, enabled: true, url });
+  // Lunch, dinner, sleep and steps are asked about at every level (meals once when gentle, twice
+  // otherwise); the phone stays quiet when they are already logged.
+  const [l1, l2] = followUpTimes(m, "lunch");
+  const [d1, d2] = followUpTimes(m, "dinner");
+  const meals = [
+    r("w-lunch", l1, "Did you have lunch?", "/today?meal=lunch"),
+    r("w-dinner", d1, "Did you have dinner?", "/today?meal=dinner"),
+    // Morning: last night's sleep and anything left from yesterday. Evening: the day's steps.
+    r("w-morning", morningAskAt(m), "Logs to fill in", "/today?log=pending"),
+    ...(m ? [r("w-steps", stepsAskAt(m), "How many steps today?", "/today?log=steps")] : []),
+  ];
+  if (p.level !== "gentle") meals.push(r("w-lunch2", l2, "Lunch not recorded yet", "/today?meal=lunch"), r("w-dinner2", d2, "Dinner not recorded yet", "/today?meal=dinner"));
+  const at0 = (t: string) => {
+    const d = new Date();
+    d.setHours(Number(t.slice(0, 2)), Number(t.slice(3, 5)), 0, 0);
+    return d;
+  };
+  if (p.level === "gentle") return meals.filter((x) => !inQuiet(p, at0(x.time)));
   const list = [
+    ...meals,
     r("w-water", "15:30", "Are you keeping up with water?", "/today?task=water"),
     r("w-fruit", "19:45", "Fruit and vegetables check", "/today?task=fruitveg"),
     r("w-move", "19:00", "Have you moved today?", "/today?task=steps"),

@@ -22,6 +22,9 @@ import { ShareButton } from "./ShareSheet";
 import WhoAmICard from "./WhoAmICard";
 import TaskSheet from "./TaskSheet";
 import MealLog from "./MealLog";
+import PendingLogs from "./PendingLogs";
+import { nowTime, recordMeal } from "@/lib/mealCheck";
+import { TODAY_DAYS } from "@/lib/pending";
 import Tour from "./Tour";
 import ProfileBar, { pickMe } from "./ProfileBar";
 import { useSync } from "@/lib/sync";
@@ -86,6 +89,42 @@ export default function TodayApp() {
       window.history.replaceState(null, "", "/today");
       // Warnings and follow-up notifications open the task they are about.
       window.setTimeout(() => window.dispatchEvent(new CustomEvent("fitly:open-task", { detail: want })), 0);
+      return;
+    }
+    // Lunch and dinner notifications: /today?meal=lunch (show the question), with &ate=now
+    // ("Ate just now ✅") or &ate=skip ("Skipped") answering it in one tap.
+    const meal = url.searchParams.get("meal");
+    if (meal === "lunch" || meal === "dinner") {
+      handledAdd.current = true;
+      window.history.replaceState(null, "", "/today");
+      const ate = url.searchParams.get("ate");
+      const st = getFamily();
+      const who = mainMember(st);
+      // The notification's own day: "Ate just now" from yesterday's notification would put the
+      // wrong time on today, so it opens the list instead; "Skipped" is right for any day.
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("d") ?? "") ? url.searchParams.get("d")! : localIso();
+      const fresh = day === localIso();
+      if (who && ((ate === "now" && fresh) || ate === "skip")) {
+        const value = ate === "skip" ? "skip" : nowTime();
+        updateFamily((x) => recordMeal(x, day, who.id, meal, value));
+        const time = new Date(`2000-01-01T${value}:00`).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        fx({
+          kind: "toast",
+          text: value === "skip"
+            ? tr(meal === "lunch" ? "Lunch marked as skipped" : "Dinner marked as skipped")
+            : tr(meal === "lunch" ? "Lunch recorded at {time} ✅" : "Dinner recorded at {time} ✅", { time }),
+        });
+        return;
+      }
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("fitly:open-task", { detail: meal })), 300);
+      return;
+    }
+    // Morning and evening reminders: /today?log=pending or /today?log=steps open the "To log" list.
+    const log = url.searchParams.get("log");
+    if (log === "pending" || log === "steps") {
+      handledAdd.current = true;
+      window.history.replaceState(null, "", "/today");
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("fitly:open-task", { detail: log })), 300);
       return;
     }
     // "Taken ✅" on a medicine notification: /today?took=m-<medicine>-<HHMM>.
@@ -224,6 +263,7 @@ export default function TodayApp() {
       <CoachBubble mood={coach.mood} text={tr(coach.text)} />
       <WhoAmICard />
       <Tour />
+      <PendingLogs key={`log-${active.id}`} member={active} days={TODAY_DAYS} />
       <MorningSleep key={active.id} member={active} today={today} />
       <MedsCard key={`meds-${active.id}`} member={active} today={today} />
       <DayPlan key={`plan-${active.id}`} member={active} today={today} />

@@ -34,8 +34,8 @@ describe("settings", () => {
     expect(inQuiet(DEFAULT_ALERTS, at(6, 30))).toBe(true);
     expect(inQuiet(DEFAULT_ALERTS, at(12))).toBe(false);
   });
-  it("adds follow-up notifications only at firm and strict levels", () => {
-    expect(followUps({ ...DEFAULT_ALERTS, level: "gentle" }, m)).toEqual([]);
+  it("adds follow-up notifications at firm and strict levels; lunch and dinner at every level", () => {
+    expect(followUps({ ...DEFAULT_ALERTS, level: "gentle" }, m).map((r) => r.id)).toEqual(["w-lunch", "w-dinner", "w-morning", "w-steps"]);
     const firm = followUps(DEFAULT_ALERTS, m).map((r) => r.id);
     const strict = followUps({ ...DEFAULT_ALERTS, level: "strict" }, m).map((r) => r.id);
     expect(firm).toContain("w-water");

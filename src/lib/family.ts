@@ -174,6 +174,8 @@ export type Habit = {
   wakes?: number; // times woken in the night (3 means 3 or more)
   /** When each meal was eaten today, "08:15", or "skip". */
   meals?: Partial<Record<"breakfast" | "tiffin" | "lunch" | "snacks" | "dinner", string>>;
+  /** Logs the person said they can't fill in for this day ("sleep", "steps"), so they stop being asked. */
+  skip?: string[];
   at?: string; // when last answered (ISO), to pick the newer side when syncing
 };
 
@@ -1322,7 +1324,8 @@ export function mergeFamily(local: FamilyState, remote: FamilyState, today = new
   const growthAll = byDate("g", local.growth, remote.growth, (w, l) => (w || l ? ({ ...l, ...w } as GrowthEntry) : undefined));
   for (const mid of Object.keys(growthAll)) growthAll[mid] = growthAll[mid].slice(-200);
 
-  // Check-in answers: per member per day, the side answered most recently wins. Very old ones go.
+  // Check-in answers: per member per day, the side answered most recently wins (meal times are
+  // combined per meal). Very old ones go.
   const habitCutoff = new Date(today.getTime() - HABIT_DAYS * 864e5).toISOString().slice(0, 10);
   const habits: Record<string, Record<string, Habit>> = {};
   for (const src of [lose.habits, win.habits])
@@ -1330,7 +1333,14 @@ export function mergeFamily(local: FamilyState, remote: FamilyState, today = new
       for (const [mid, h] of Object.entries(day ?? {})) {
         if (date < habitCutoff || !keep.has(mid) || !h) continue;
         const prev = habits[date]?.[mid];
-        if (!prev || (h.at ?? "") >= (prev.at ?? "")) (habits[date] ??= {})[mid] = h;
+        const [older, newer] = !prev || (h.at ?? "") >= (prev.at ?? "") ? [prev, h] : [h, prev];
+        // Meal times answered on different phones (lunch on one, dinner on the other) are both kept,
+        // and so are "can't fill in" marks.
+        const meals = older?.meals || newer.meals ? { ...older?.meals, ...newer.meals } : undefined;
+        const skip = older?.skip?.length || newer.skip?.length ? [...new Set([...(older?.skip ?? []), ...(newer.skip ?? [])])] : undefined;
+        // Last night's sleep answered on the other phone is kept too.
+        const sleep = !newer.bed && older?.bed ? { bed: older.bed, wake: older.wake } : {};
+        (habits[date] ??= {})[mid] = { ...newer, ...sleep, ...(meals ? { meals } : {}), ...(skip ? { skip } : {}) };
       }
 
   // Reminders, per id, in the saved-last copy's order. Unstamped: the saved-last list decides.

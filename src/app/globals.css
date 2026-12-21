@@ -1216,6 +1216,21 @@ details.intake .meal-log { margin-top: 8px; }
 .plan-tips ul { margin: 8px 0 2px; padding-left: 20px; display: grid; gap: 4px; font-size: .92rem; }
 
 /* Medicines */
+.to-log { display: grid; gap: 12px; border: 2px solid color-mix(in srgb, var(--brand) 45%, var(--border)); scroll-margin-top: 72px; }
+.to-log-head h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+.to-log-count { background: var(--brand); color: #fff; border-radius: 999px; font-size: 0.8rem; min-width: 24px; height: 24px; padding: 0 7px; display: inline-grid; place-items: center; }
+.to-log-day h3 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.to-log-day ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.to-log-row { display: grid; gap: 8px; padding: 10px 0 0; border-top: 1px solid var(--border); }
+.to-log-day ul .to-log-row:first-child { border-top: 0; padding-top: 0; }
+.card .to-log-q { margin: 0; color: var(--text); }
+.to-log-q small { display: block; margin-top: 2px; }
+.to-log-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.to-log-field { display: grid; gap: 2px; font-size: 0.8rem; color: var(--muted); }
+.to-log-actions input { min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+.to-log-actions input[type="number"] { width: 9em; }
+.to-log-actions input[type="time"] { width: auto; flex: 0 0 auto; }
+.to-log-actions .btn { min-height: 44px; }
 .meds-ask { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
 .meds-ask p { margin: 0; display: grid; }
 .meds-ask .btn-row { grid-column: 1 / -1; align-items: center; }

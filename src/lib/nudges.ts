@@ -7,6 +7,8 @@ import {
 } from "./family";
 import { regionTips } from "./regions";
 import { getAlertPrefs, PATTERNS } from "./alerts";
+import { daySteps } from "./daylog";
+import { pendingLogs, TODAY_DAYS } from "./pending";
 
 export type Snap = {
   date: string;
@@ -25,6 +27,15 @@ export type Snap = {
   fvGoal?: number;
   /** Medicines ticked today (undefined when this person has none to take). */
   meds?: boolean;
+  /** Today's lunch and dinner answers ("13:40" or "skip"); missing when not answered yet. */
+  lunch?: string;
+  dinner?: string;
+  /** Steps so far today, whether last night's sleep is logged, and logs still to fill in
+   *  ("2026-12-20|dinner") for the morning and evening reminders. */
+  steps?: number;
+  stepsDone?: boolean;
+  slept?: boolean;
+  pending?: string[];
   /** This phone's alert settings, for the follow-up notifications. */
   alert?: { level: string; sound: boolean; vibrate: number[] | null };
   /** Message templates in the app's language, several per key so days don't repeat. */
@@ -62,11 +73,23 @@ export const NUDGE_TEXT: Record<string, string[]> = {
   "warn.move": ["⚠️ No movement logged today, {name}. A 20-minute walk now still counts 🏃"],
   "warn.meds": ["⚠️ Medicines not ticked yet. Take them exactly as prescribed 💊"],
   "warn.bed": ["🌙 Bedtime in 30 minutes. Screens off, lights low"],
+  "warn.lunch": ["🍛 Did you have lunch, {name}? Tap to record the time, or mark it skipped", "🍛 Lunch isn't recorded yet. When did you eat, {name}?"],
+  "warn.dinner": ["🍽️ Did you have dinner, {name}? Tap to record the time, or mark it skipped", "🍽️ Dinner isn't recorded yet. When did you eat, {name}?"],
+  "meal.ok": ["✅ Meal recorded. Thank you!"],
+  "pending.some": ["📝 {n} logs are waiting, {name}: sleep, meals or steps. Tap to fill them in", "📝 {name}, finish {n} logs from yesterday and last night. It takes a minute"],
+  "pending.sleep": ["😴 Log last night's sleep, {name}: when did you go to bed and wake up?"],
+  "pending.none": ["✅ All logs filled in. Great going!"],
+  "pending.steps": ["👣 How many steps today, {name}? Add your total before bed", "👣 Steps not logged yet today. Check your phone or watch and add the total"],
+  "steps.ok": ["✅ Steps logged today. Well done!"],
   "warn.ok": ["✅ On track: {done} of {total} tasks done today. Keep going!"],
   "act.water": ["+1 glass 💧"],
   "act.done": ["Log it ✅"],
   "act.sleep": ["Log my sleep 😴"],
   "act.took": ["Taken ✅"],
+  "act.ate": ["Ate just now ✅"],
+  "act.skip": ["Skipped"],
+  "act.fill": ["Fill in now ✍️"],
+  "act.steps": ["Add steps 👣"],
 };
 
 /** Which reminders get smart text. */
@@ -125,6 +148,21 @@ export function pickNudge(id: string, snap: Snap | null, now: Date): string | nu
       return pick(snap.meds === undefined || (fresh && snap.meds) ? "warn.ok" : "warn.meds");
     case "w-bed":
       return pick("warn.bed");
+    case "w-morning": {
+      // Earlier days' logs still open, plus last night's sleep unless it is logged.
+      const older = (snap.pending ?? []).filter((x) => x.slice(0, 10) < today).length;
+      const sleep = fresh && snap.slept ? 0 : 1;
+      vars.n = older + sleep;
+      return pick(older + sleep === 0 ? "pending.none" : older === 0 ? "pending.sleep" : "pending.some");
+    }
+    case "w-steps":
+      return pick(fresh && (snap.stepsDone || (snap.steps ?? 0) > 0) ? "steps.ok" : "pending.steps");
+    case "w-lunch":
+    case "w-lunch2":
+      return pick(fresh && snap.lunch ? "meal.ok" : "warn.lunch");
+    case "w-dinner":
+    case "w-dinner2":
+      return pick(fresh && snap.dinner ? "meal.ok" : "warn.dinner");
   }
   return null;
 }
@@ -135,6 +173,18 @@ export function nudgeActions(id: string, snap: Snap | null): { action: string; t
   if (id === "n-water-am" || id === "n-water-pm" || id === "q-water") return [{ action: "/today?add=water", title: label("act.water", "+1 glass 💧") }];
   if (id === "q-sleep") return [{ action: "/today#ms-title", title: label("act.sleep", "Log my sleep 😴") }];
   if (id === "q-move" || id === "q-meals") return [{ action: `/checkin?q=${id.slice(2)}`, title: label("act.done", "Log it ✅") }];
+  // Lunch and dinner follow-ups: record the meal from the lock screen, or say it was skipped.
+  if (id === "w-morning") return [{ action: "/today?log=pending", title: label("act.fill", "Fill in now ✍️") }];
+  if (id === "w-steps") return [{ action: "/today?log=steps", title: label("act.steps", "Add steps 👣") }];
+  const meal = /^w-(lunch|dinner)2?$/.exec(id)?.[1];
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (meal && !(snap?.date === today && snap[meal as "lunch" | "dinner"]))
+    return [
+      // The day rides along, so tapping an old notification tomorrow answers the right day.
+      { action: `/today?meal=${meal}&ate=now&d=${today}`, title: label("act.ate", "Ate just now ✅") },
+      { action: `/today?meal=${meal}&ate=skip&d=${today}`, title: label("act.skip", "Skipped") },
+    ];
   if (id === "n-lunch" || id === "n-dinner") return [{ action: "/tracker", title: label("act.done", "Log it ✅") }];
   // A medicine dose: one tap marks it taken. Today's planned session: open its card.
   if (/^m-[a-z0-9]+-\d{4}$/.test(id)) return [{ action: `/today?took=${id}`, title: label("act.took", "Taken ✅") }];
@@ -171,6 +221,12 @@ export function buildSnap(s: FamilyState, tr: (en: string) => string, now = new 
     fv: values.fruitveg ?? 0,
     fvGoal: dailyTasks(m, today).find((x) => x.id === "fruitveg")?.target ?? 5,
     meds: dailyTasks(m, today).some((x) => x.id === "meds") ? Boolean(values.meds) : undefined,
+    steps: daySteps(s.diary, today, m).total,
+    stepsDone: Boolean(s.habits?.[today]?.[m.id]?.skip?.includes("steps")),
+    slept: Boolean(s.habits?.[today]?.[m.id]?.bed),
+    pending: pendingLogs(s, m, now, TODAY_DAYS, false).map((x) => `${x.date}|${x.kind}`),
+    lunch: s.habits?.[today]?.[m.id]?.meals?.lunch,
+    dinner: s.habits?.[today]?.[m.id]?.meals?.dinner,
     alert: (() => {
       const p = getAlertPrefs();
       return { level: p.level, sound: p.sound, vibrate: p.vibrate ? PATTERNS[p.pattern].ms : null };

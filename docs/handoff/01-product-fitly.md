@@ -180,6 +180,26 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - ✅ **Backup file** (`lib/backup.ts`, `components/app/BackupCard.tsx`, Settings → Backup and restore): a `.fitly` file, gzipped and encrypted with AES-GCM. When signed in it is locked to the family's key (`GET /api/backup/key`, table `backup_keys`), so only Fitly with a family member signed in can open it; signed out it is locked with a passphrase (PBKDF2, 250,000 rounds). Restore merges into what is on the phone. "Download my data" stays as a readable copy for the person.
 - ✅ **Quick social connect:** "Paste profile link" reads the clipboard and recognises Instagram, Facebook, X, YouTube or LinkedIn; "Open" links go to each app's profile page; the installed app is a share target, so Share → Fitly from those apps fills the handle (`share_target` in the manifest, `detectSocial` in `lib/settings.ts`). True OAuth sign-in for these networks needs developer apps and review (a product decision).
 
+### Logs to fill in: lunch, dinner, sleep and steps (Dec 2026) (`lib/pending.ts`, `lib/mealCheck.ts`, `components/app/PendingLogs.tsx`)
+
+- Every day needs an answer for **lunch and dinner** (time eaten, or skipped), **last night's sleep** (bed and wake
+  time, or "don't remember") and **steps** (a total, or "didn't track"). Answers are stored in the day's check-in
+  (`habits[date][member]`: `meals.lunch = "13:40" | "skip"`, `bed`, `wake`, `skip: ["sleep" | "steps"]`); steps go
+  into the diary as a manual entry.
+- **When asked:** lunch and dinner from 30 min after the usual time (`day.meals`, else 13:30 and 20:30); today's steps
+  from 2 h before bed (not before 7 pm); earlier days in full. A meal the routine says they skip is never asked.
+  Lunch or dinner food logged within −90 min…+3 h of its usual time also records the time.
+- **Today:** a "To log" card for the selected person (today and the 2 days before; today's sleep stays on the
+  morning card). First 3 rows, "Show all n". **Dashboard:** the same list for 7 days, today's sleep included.
+- **Nagging until done:** the in-app warning (tone and vibration) for unanswered lunch and dinner, firmer after 3 h.
+  Notifications at every alert level: `w-lunch`/`w-dinner` (+45 min; `w-lunch2`/`w-dinner2` later at firm and strict),
+  `w-morning` (wake + 75 min: last night's sleep plus open logs from earlier days) and `w-steps`. They arrive
+  silently with a ✅ when already answered (snapshot fields `lunch`, `dinner`, `slept`, `steps`, `pending`).
+  Buttons: "Ate just now ✅" / "Skipped" (`/today?meal=lunch&ate=now|skip&d=<date>`; an old notification's
+  "Ate just now" opens the list instead of stamping today), "Fill in now" (`/today?log=pending`), "Add steps".
+- **Sync:** check-in answers merge per member and day by `at`, but meal times, "can't fill in" marks and last
+  night's sleep from the other phone are kept.
+
 ### Units
 - ✅ Water is tapped in glasses and shown with millilitres or litres everywhere (`lib/water.ts`, 250 ml glass): checklist, rings legend, member targets, check-in, weekly report, tracker, toasts.
 

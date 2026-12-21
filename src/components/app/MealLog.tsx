@@ -7,6 +7,7 @@ import { seasonalNow } from "@/lib/kitchen";
 import { useMemo, useState } from "react";
 import { FOODS, FOOD_CATEGORIES, type Food } from "@/data/foods";
 import { categoryEmoji, foodEmoji, tagEmoji } from "@/data/emoji";
+import { autoRecord } from "@/lib/mealCheck";
 import { addFood, dailyNeeds, NUTRIENTS, removeEntry, setQty, type FoodEntry } from "@/lib/diary";
 import { currentWeight, isPregnant, targets, type Member } from "@/lib/family";
 import { commonFor, dayGaps, dayKcal, eatsOk, mealDay, slotAt, slotTarget, SLOTS, type MealSlot } from "@/lib/meals";
@@ -46,7 +47,8 @@ export default function MealLog({ member, date, onTask }: Props) {
   const usualSlots = SLOTS.filter((x) => (member.day?.usual?.[x.id]?.length ?? 0) > 0);
 
   const add = (f: Food, slot: MealSlot, qty = 1) => {
-    updateFamily((st) => ({ ...st, diary: addFood(st.diary, date, member.id, f.slug, "", undefined, { slot, qty }) }));
+    // Lunch or dinner logged around its usual time also records when it was eaten.
+    updateFamily((st) => autoRecord({ ...st, diary: addFood(st.diary, date, member.id, f.slug, "", undefined, { slot, qty }) }, date, member, slot));
     const b = checklistBits(f, qty);
     if (b.fruitveg) onTask("fruitveg", b.fruitveg);
     if (b.protein) onTask("protein", 1);
