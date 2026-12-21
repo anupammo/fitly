@@ -66,3 +66,21 @@ describe("lifestyle risks", () => {
     expect(r[0].level).toBe("high");
   });
 });
+
+import { cycles } from "./periods";
+describe("periods and wellbeing", () => {
+  const w = base({ birthYear: 1992, sex: "female", heightCm: 160, weightKg: 55 });
+  const mark = (s: FamilyState, d: string, h: object) => ({ ...s, habits: { ...s.habits, [d]: { ...s.habits?.[d], a: { ...s.habits?.[d]?.a, ...h } } } });
+  it("finds cycles and the next date", () => {
+    let s: FamilyState = { ...defaultFamily(), members: [w], habits: {} };
+    for (const start of ["2026-09-01", "2026-09-29", "2026-10-27", "2026-11-24"]) for (let i = 0; i < 4; i++) { const d = new Date(`${start}T12:00:00`); d.setDate(d.getDate() + i); s = mark(s, d.toISOString().slice(0, 10), { period: true }); }
+    const c = cycles(s, w);
+    expect(c).toMatchObject({ starts: ["2026-09-01", "2026-09-29", "2026-10-27", "2026-11-24"], avg: 28, next: "2026-12-22", irregular: false, periodDays: 4 });
+  });
+  it("flags low mood, stress and screens over two weeks", () => {
+    let s: FamilyState = { ...defaultFamily(), members: [w], habits: {} };
+    for (let i = 10; i <= 20; i++) s = mark(s, `2026-12-${i}`, { mood: 2, stress: 3, screen: 5, outdoor: 0 });
+    const ids = lifestyleRisks(s, w, today).risks.map((r) => r.id);
+    expect(ids).toEqual(expect.arrayContaining(["mood", "stress", "screen", "outdoor"]));
+  });
+});

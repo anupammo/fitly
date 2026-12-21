@@ -35,6 +35,13 @@ export default function ToolsPage() {
             <small>Blood group, allergies, check-ups, history</small>
           </span>
         </Link>
+        <Link href="/donate" className="quick">
+          <Icon3D name="drop" size={36} />
+          <span>
+            <b>Blood and organ donation</b>
+            <small>Find donors in your city, be a donor</small>
+          </span>
+        </Link>
         <Link href="/calories" className="quick">
           <Icon3D name="bowl" size={36} />
           <span>

@@ -6,6 +6,7 @@ import { ageOf, currentWeight, targets, type FamilyState, type Member } from "./
 import { daySeries, nutrientAverages, summarize } from "./analytics";
 import { checkupsDue } from "./checkups";
 import { liveReadings } from "./medical";
+import { cycles } from "./periods";
 
 export const RISK_DAYS = 14;
 const MIN_DAYS = 4;
@@ -172,6 +173,32 @@ export function lifestyleRisks(s: FamilyState, m: Member, today: string): RiskRe
     else if (f >= 100) add({ id: "sugar", level: "watch", emoji: "🩸", title: "Sugar in the pre-diabetes range", seen: "Fasting sugar averages {v} mg/dL.", vars: { v: Math.round(f) }, leads: ["Type 2 diabetes within a few years"], act: "Pre-diabetes often reverses: lose a little weight and walk 30 minutes a day." });
   }
 
+  // Wellbeing answers
+  const wb = Object.entries(s.habits ?? {})
+    .filter(([d]) => d > addDays(today, -RISK_DAYS) && d <= today)
+    .map(([, h]) => h[m.id])
+    .filter((h): h is NonNullable<typeof h> => !!h);
+  const moods = wb.map((h) => h.mood).filter((v): v is number => typeof v === "number");
+  if (moods.length >= 5 && moods.filter((v) => v <= 2).length >= Math.max(4, moods.length / 2))
+    add({ id: "mood", level: "watch", emoji: "💭", title: "Low mood on many days", seen: "Low mood on {n} of {d} days.", vars: { n: moods.filter((v) => v <= 2).length, d: moods.length }, leads: ["Depression", "Poor sleep", "Overeating or not eating", "Heart disease over time"], act: "Talk to someone you trust today, get daylight and a walk, and keep a regular sleep time.", doctor: "Feeling low for 2 weeks or more is common and treatable. Tele-MANAS is free and private: call 14416." });
+  const stress = wb.map((h) => h.stress).filter((v): v is number => typeof v === "number");
+  if (stress.length >= 5 && stress.filter((v) => v >= 3).length >= Math.max(4, stress.length / 2))
+    add({ id: "stress", level: "watch", emoji: "😣", title: "High stress", seen: "High stress on {n} of {d} days.", vars: { n: stress.filter((v) => v >= 3).length, d: stress.length }, leads: ["High blood pressure", "Heart disease", "Acidity and IBS", "Poor sleep", "Anxiety"], act: "Try 5 minutes of slow breathing (4 seconds in, 6 out) twice a day, and a walk without your phone." });
+  const screens = wb.map((h) => h.screen).filter((v): v is number => typeof v === "number");
+  const scr = avg(screens);
+  if (screens.length >= 5 && scr !== null && scr >= 4)
+    add({ id: "screen", level: "watch", emoji: "📱", title: "Lots of screen time", seen: "About {n} hours a day outside work or study.", vars: { n: Math.round(scr) }, leads: ["Poor sleep", "Eye strain", "Neck and back pain", "Less movement and weight gain"], act: "No screens in the last hour before bed, and the 20-20-20 rule: every 20 minutes look 20 feet away for 20 seconds." });
+  const outs = wb.map((h) => h.outdoor).filter((v): v is number => typeof v === "number");
+  const out_ = avg(outs);
+  if (outs.length >= 5 && out_ !== null && out_ < 10)
+    add({ id: "outdoor", level: "watch", emoji: "☀️", title: "Little time outdoors", seen: "Under 15 minutes of daylight on most days.", leads: ["Vitamin D deficiency", "Weak bones and muscle aches", "Low mood"], act: "15 to 20 minutes of morning sun on arms and face, most days.", doctor: "Aches and tiredness? Ask about a vitamin D test." });
+  const drinks = wb.reduce((a, h) => a + (h.drinks ?? 0), 0) / (RISK_DAYS / 7);
+  if (drinks > (m.sex === "female" ? 7 : 14))
+    add({ id: "drinks", level: "high", emoji: "🍺", title: "Above safe alcohol limits", seen: "About {n} drinks a week.", vars: { n: Math.round(drinks) }, leads: ["Fatty liver and cirrhosis", "High blood pressure", "Several cancers", "Accidents"], act: "Set alcohol-free days and halve the amount; there is no fully safe level." });
+  const cyc = m.sex === "female" ? cycles(s, m) : null;
+  if (cyc?.irregular)
+    add({ id: "cycle", level: "watch", emoji: "🌸", title: "Irregular periods", seen: "Your recent cycles were {list} days long.", vars: { list: cyc.lengths.slice(-4).join(", ") }, leads: ["PCOS", "Thyroid problems", "Anaemia"], act: "Keep marking period days so the pattern is clear.", doctor: "Cycles shorter than 21 or longer than 35 days, or very heavy bleeding, are worth a gynaecologist visit." });
+
   // Habits and family history
   const ls = m.medical?.lifestyle;
   if (ls?.smoke === "yes")
@@ -181,7 +208,7 @@ export function lifestyleRisks(s: FamilyState, m: Member, today: string): RiskRe
   const fam = ls?.family ?? [];
   if (fam.length && adult) {
     const names: Record<string, string> = { diabetes: "Diabetes", heart: "Heart disease", bp: "High blood pressure", cancer: "Cancer", thyroid: "Thyroid" };
-    add({ id: "family", level: "watch", emoji: "🧬", title: "Runs in the family", seen: "Close family have: {list}.", vars: { list: fam.map((f) => names[f]).join(", ") }, leads: fam.map((f) => names[f]), act: "Your genes load the gun; habits pull the trigger. Keep up check-ups earlier than others." });
+    add({ id: "family", level: "watch", emoji: "🧬", title: "Runs in the family", seen: "Close family have: {list}.", vars: { list: fam.map((f) => names[f]).join(", ") }, leads: fam.map((f) => names[f]), act: "It raises your risk, but daily habits decide a lot of it. Start check-ups earlier than others." });
   }
 
   // Check-ups

@@ -59,6 +59,23 @@ export default function PrivacyPage() {
         permissions, Fitly.
       </p>
 
+      <h2 id="health-file">Health file and emergency card</h2>
+      <p>
+        Blood group, allergies, conditions, emergency contacts, doctor, check-ups, diagnoses, test results and home readings you add are kept
+        on your phone and, if you sign in, in your family&apos;s private copy like the rest of your data. They are never public. The
+        emergency card shows only the fields you choose, and it leaves your phone only when you share, save or print it yourself. Its QR
+        code contains the card&apos;s text, not a link.
+      </p>
+
+      <h2 id="donation">Blood donation board</h2>
+      <p>
+        If you register as a blood donor, Fitly stores your first name, blood group, city, phone and the date you last donated. Your phone
+        is shown only to a family you choose to help, after you tap &quot;I can donate&quot;. If you ask for blood, the patient&apos;s first
+        name, blood group, hospital, city and your phone are shown to signed-in donors in that city whose blood group suits the patient,
+        and matching donors may get a notification. Requests close a day after the date needed. You can remove yourself or close a
+        request at any time, and deleting your account removes all of it. Organ pledges are made with NOTTO, not with Fitly.
+      </p>
+
       <h2>Why we use it</h2>
       <p>
         Only to run Fitly for you: sync, sharing with your family, reminders and support. We do not sell data, show ads, or use your health data

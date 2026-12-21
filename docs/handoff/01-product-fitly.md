@@ -200,6 +200,40 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - **Sync:** check-in answers merge per member and day by `at`, but meal times, "can't fill in" marks and last
   night's sleep from the other phone are kept.
 
+### Health file, emergency card, check-ups, readings, risks (Dec 2026) (`/health`)
+
+- **Data:** `member.medical` (`lib/medical.ts`): emergency details (blood group, allergies, other conditions, up to 3
+  contacts, doctor, hospital, organ-donor pledge, notes, fields hidden from the card), `lifestyle` (tobacco, alcohol,
+  family history), `entries` (diagnosis, check-up, test, visit, vaccine, surgery) and `readings` (BP, sugar, pulse,
+  SpO2, temperature, waist). Entries and readings carry `at` and `gone` and merge item by item in `mergeFamily`;
+  the details take the newer `updatedAt`. Health files are stripped from family copy links (`encodeMembers`).
+- **Emergency card** (`EmergencyCard.tsx`, `lib/emergencyImage.ts`): preview with tap-to-call, share as picture,
+  1080×1920 lock-screen image (top 600 px clear for the clock), text, copy, print wallet card (print CSS). The QR
+  holds the card text, not a URL. Linked from each profile (`HealthLink` in FamilyApp) with what is missing.
+- **Check-ups** (`lib/checkups.ts`): intervals by age, sex, conditions and tobacco; states overdue / not recorded /
+  soon / ok; "Done" opens a prefilled history entry with `checkup` id, which moves the due date.
+- **Readings** (`lib/readings.ts`): verdict and advice per reading (adult ranges; South Asian waist cut-offs).
+- **Risks** (`lib/risks.ts`): last 14 days (min 4 days of data per signal) of sleep, bedtimes, steps, sitting, water,
+  fruit/veg, protein, iron, calcium, fibre, skipped and late meals, medicine adherence, BMI (Asian cut-offs), waist,
+  BP and fasting sugar readings, tobacco, alcohol (and drinks a week), family history, overdue check-ups, mood,
+  stress, screen time, daylight and irregular cycles. Each: level, what was seen, linked illnesses, one action,
+  when to see a doctor. On `/health`, compact on the dashboard; `HealthNudge` on Today (hide 14 days).
+- **"How was today?"** (`WellbeingCard.tsx`, from 4 pm): mood, stress, leisure screen time, daylight, period day,
+  tobacco and drinks (only for those who use them), stored on `Habit`. Periods: `lib/periods.ts`, `PeriodCard`.
+
+### Blood and organ donation (Dec 2026) (`/donate`, `app/api/donate`, `lib/donate.ts`)
+
+- Signed-in only. Tables `blood_donors` (first name, group, city, phone, available, last_donated, gap_days),
+  `blood_requests` (patient first name, group, units, city, hospital, phone, note, needed_by, status, reports,
+  expires_at = needed_by + 1.5 days) and `blood_responses` (kind `help` or `report`).
+- A request is listed only for available donors in the same normalised city whose group suits the patient
+  (`CAN_RECEIVE_FROM`); matching donors not in their 90/120-day gap get a push. The requester's phone is shown to
+  those donors (consent box); a donor's name, group and phone go to the requester only after "I can donate"
+  (the requester gets a push). 3 requests a day per user; links stripped from notes; hidden after 3 reports.
+- Eligibility shown from the profile (18–65 years, 45 kg, gap since last donation, not pregnant).
+- Organ donation: pledge at NOTTO (link) and mark it on the emergency card; no person-to-person matching.
+- Account deletion removes donor rows, requests and responses. Privacy policy sections `#health-file`, `#donation`.
+
 ### Units
 - ✅ Water is tapped in glasses and shown with millilitres or litres everywhere (`lib/water.ts`, 250 ml glass): checklist, rings legend, member targets, check-in, weekly report, tracker, toasts.
 

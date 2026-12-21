@@ -1,6 +1,6 @@
 # 08 · Feature spec: family medical records
 
-> **Status:** planned (next major feature).
+> **Status:** phase 1 partly built (Dec 2026): emergency card, history, check-ups, readings and lifestyle risks at `/health` (see 01 §4). Still to do: documents and report photos, doctor links, A4 print summary, app lock, vaccines schedule for children.
 > **Owner:** Fitly product.
 > **Reusable as:** the **Records vault** pattern (§12), for certificates, policies, vehicle papers, travel documents and birth charts in sister apps.
 

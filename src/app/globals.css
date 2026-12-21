@@ -1627,3 +1627,34 @@ label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-
 .health-nudge a { flex: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-decoration: none; color: var(--text); min-height: 44px; }
 .health-nudge a > span:first-child { font-size: 1.5rem; }
 .health-nudge small { display: block; color: var(--muted); }
+.donate { display: grid; gap: 16px; }
+.donate header h1 { margin: 4px 0; }
+.blood-badge { display: inline-grid; place-items: center; min-width: 52px; height: 52px; border-radius: 14px; background: #c8102e; color: #fff; font-weight: 900; font-size: 1.15rem; padding: 0 6px; }
+.blood-badge.small { min-width: 34px; height: 30px; font-size: 0.85rem; border-radius: 8px; }
+.blood-req { border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.blood-req.mine { border-color: #c8102e; }
+.blood-req-head, .donor-card { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.donor-card .ice-actions { grid-column: 1 / -1; }
+.blood-req-head small, .donor-card small { display: block; }
+.helper-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.helper-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.helper-list .btn { margin-left: auto; min-height: 44px; }
+.nearby { display: grid; gap: 10px; }
+.nearby h3 { margin: 6px 0 0; font-size: 0.95rem; }
+.donate-safety ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.donate .error { color: var(--bad); }
+.donate .check-row span { font-size: 0.9rem; }
+.donate .check-row { align-items: flex-start; }
+.donate .check-row input { margin-top: 3px; flex: none; }
+.wellbeing { display: grid; gap: 4px; }
+.wellbeing .card-title { margin: 0 0 6px; }
+.wb-row { margin-bottom: 8px; }
+.wb-emoji { font-size: 1.5rem !important; padding: 4px 10px !important; min-height: 44px; }
+.wb-summary { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: none; border: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; min-height: 44px; padding: 0; }
+.wb-summary > span:first-child { font-size: 1.8rem; }
+.wb-summary small { display: block; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper b { min-width: 2ch; text-align: center; font-size: 1.2rem; }
+.per-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0; }
+.per-grid dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.per-grid dd { margin: 0; font-weight: 700; font-size: 1.1rem; }

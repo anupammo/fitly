@@ -179,6 +179,18 @@ export type Habit = {
   meals?: Partial<Record<"breakfast" | "tiffin" | "lunch" | "snacks" | "dinner", string>>;
   /** Logs the person said they can't fill in for this day ("sleep", "steps"), so they stop being asked. */
   skip?: string[];
+  /** Wellbeing (see components/app/WellbeingCard.tsx): mood 1 (low) to 5 (great), stress 1 (low) to 3 (high). */
+  mood?: number;
+  stress?: number;
+  /** Hours of screen time outside work or study. */
+  screen?: number;
+  /** Minutes outdoors in daylight. */
+  outdoor?: number;
+  /** On her period that day. */
+  period?: boolean;
+  /** Cigarettes, bidis or tobacco pouches; alcoholic drinks. */
+  tobacco?: number;
+  drinks?: number;
   at?: string; // when last answered (ISO), to pick the newer side when syncing
 };
 

@@ -11,6 +11,7 @@ import EmergencyCard from "./EmergencyCard";
 import { Checkups, History } from "./HealthRecords";
 import HealthReadings from "./HealthReadings";
 import RiskInsights from "./RiskInsights";
+import PeriodCard from "./PeriodCard";
 import type { HealthEntry } from "@/lib/medical";
 
 export default function HealthApp() {
@@ -74,7 +75,20 @@ export default function HealthApp() {
         }}
       />
       <HealthReadings key={`rd-${m.id}`} member={m} />
+      {m.sex === "female" && <PeriodCard s={s} member={m} />}
       <History key={`h-${m.id}`} member={m} draft={draft} setDraft={setDraft} />
+      <Link href="/donate" className="card profile-ice">
+        <span aria-hidden style={{ fontSize: "1.8rem" }}>
+          🩸
+        </span>
+        <span>
+          <b>{tr("Blood and organ donation")}</b>
+          <small className="muted">{tr("Find donors when someone needs blood, register as a donor, pledge your organs")}</small>
+        </span>
+        <span aria-hidden style={{ marginLeft: "auto" }}>
+          ›
+        </span>
+      </Link>
       <p className="muted small">{tr("General information only, not medical advice. Always follow your doctor.")}</p>
     </div>
   );
