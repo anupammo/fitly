@@ -8,6 +8,8 @@ import { localIso } from "@/lib/family";
 import { checkupPlan, everyText, type CheckupStatus } from "@/lib/checkups";
 import { ENTRY_KINDS, cleanEntry, dropEntry, liveHistory, saveEntry, type EntryKind, type HealthEntry } from "@/lib/medical";
 import { fx, haptic, updateFamily } from "@/lib/useFamily";
+import ReportFiles from "./ReportFiles";
+import { delLocal, removeCloud } from "@/lib/healthFiles";
 import { locale, t as tr, useLang } from "@/lib/i18n";
 
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
@@ -101,6 +103,7 @@ export function History({ member, draft, setDraft }: { member: Member; draft: Pa
                       {e.doctor ? ` · ${e.doctor}` : ""}
                     </small>
                     {e.notes && <small>{e.notes}</small>}
+                    <ReportFiles memberId={member.id} entry={e} />
                   </div>
                   <div className="hist-acts">
                     <button type="button" className="link-button" onClick={() => setDraft(e)}>
@@ -110,8 +113,12 @@ export function History({ member, draft, setDraft }: { member: Member; draft: Pa
                       type="button"
                       className="link-button danger"
                       onClick={() => {
-                        if (!window.confirm(tr("Delete this record?"))) return;
+                        if (!window.confirm(tr(e.files?.length ? "Delete this record and its report files?" : "Delete this record?"))) return;
                         updateFamily((s) => dropEntry(s, member.id, e.id));
+                        for (const f of e.files ?? []) {
+                          void delLocal(f.id);
+                          void removeCloud(f.id);
+                        }
                       }}
                     >
                       {tr("Delete")}

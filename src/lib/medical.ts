@@ -31,9 +31,24 @@ export type HealthEntry = {
   notes?: string;
   /** Diagnoses: still being treated, or over. */
   status?: "active" | "resolved";
+  /** Photos or PDFs of the report (see lib/healthFiles.ts). */
+  files?: FileRef[];
   at: string; // last change, ISO
   gone?: boolean; // deleted
 };
+
+/** A report photo or PDF: the bytes live on the phone and in the family's cloud (app/api/files). */
+export type FileRef = { id: string; name: string; mime: string; size: number; at: string; cloud?: boolean };
+export const FILE_ID = /^f[a-z0-9]{6,24}$/;
+const MIMES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+export function cleanFiles(v: unknown): FileRef[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out = v
+    .filter((f) => f && typeof f.id === "string" && FILE_ID.test(f.id) && MIMES.includes(f.mime) && typeof f.size === "number")
+    .slice(0, 10)
+    .map((f) => ({ id: f.id, name: String(f.name ?? "").slice(0, 80), mime: f.mime, size: f.size, at: String(f.at ?? ""), ...(f.cloud ? { cloud: true } : {}) }));
+  return out.length ? out : undefined;
+}
 
 export type ReadingKind = "bp" | "sugar" | "pulse" | "spo2" | "temp" | "waist";
 export type Reading = {
@@ -134,6 +149,8 @@ export function cleanEntry(x: Partial<HealthEntry>, now = new Date().toISOString
   if (n) e.notes = n;
   if (x.checkup) e.checkup = text(x.checkup, 30);
   if (x.kind === "diagnosis") e.status = x.status === "resolved" ? "resolved" : "active";
+  const files = cleanFiles(x.files);
+  if (files) e.files = files;
   return e;
 }
 

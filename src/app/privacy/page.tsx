@@ -66,6 +66,11 @@ export default function PrivacyPage() {
         emergency card shows only the fields you choose, and it leaves your phone only when you share, save or print it yourself. Its QR
         code contains the card&apos;s text, not a link.
       </p>
+      <p>
+        Photos and PDFs of reports you attach are shrunk on your phone and kept there. If you sign in, they are also stored in your
+        family&apos;s private file storage (up to 50 MB a family) so the people sharing your family can open them; nobody else can. Deleting
+        a report, a record, your family&apos;s cloud copy or your account deletes them from our servers.
+      </p>
 
       <h2 id="donation">Blood donation board</h2>
       <p>

@@ -14,6 +14,7 @@ import RiskInsights from "./RiskInsights";
 import PeriodCard from "./PeriodCard";
 import VaccineCard from "./VaccineCard";
 import HealthLock, { HealthLockSettings } from "./HealthLock";
+import { UploadPending } from "./ReportFiles";
 import type { HealthEntry } from "@/lib/medical";
 
 export default function HealthApp() {
@@ -45,6 +46,7 @@ export default function HealthApp() {
   };
   return (
     <HealthLock>
+    <UploadPending />
     <div className="health">
       <header className="dash-head">
         <div>

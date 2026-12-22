@@ -48,6 +48,7 @@ export async function DELETE(req: Request) {
   await db`DELETE FROM family_invites WHERE created_by = ${me}`;
   await db`DELETE FROM family_data WHERE user_id = ${me}`;
   await db`DELETE FROM family_snapshots WHERE user_id = ${me}`;
+  await db`DELETE FROM health_files WHERE family_id = ${me}`;
   await db`DELETE FROM user_settings WHERE user_id = ${me}`;
   // Blood donation board: their donor entry, requests and replies.
   await db`DELETE FROM blood_responses WHERE donor_id = ${me} OR request_id IN (SELECT id FROM blood_requests WHERE user_id = ${me})`;

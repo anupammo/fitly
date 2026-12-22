@@ -250,6 +250,17 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
   5 minutes away or in a new tab; 5 wrong tries = 5-minute wait. Forgot: a fresh Google sign-in (session under
   5 minutes old, via `?pinreset=1`) removes it.
 
+### Report photos and PDFs (Dec 2026)
+
+- Each history record can hold up to 10 files (`HealthEntry.files: FileRef[]`, `lib/healthFiles.ts`,
+  `ReportFiles.tsx`). Photos are shrunk on the phone (long side 1800 px, JPEG ≤ 3.5 MB); PDFs up to 3.5 MB.
+- Bytes live in IndexedDB (`fitly-files`) and, when signed in, in Neon `health_files` (bytea, per family) via
+  `PUT|GET|DELETE /api/files/[id]`: family members only, type checked by first bytes, 50 MB / 300 files a
+  family, rate-limited. `FileRef.cloud` marks uploaded files; `UploadPending` sends the rest after sign-in.
+- Other phones download on first view and keep a copy. Deleting a file, its record, the family's cloud copy or
+  the account removes it from the server. The doctor summary notes how many files each record has.
+- To move to object storage later (Vercel Blob or R2), only the API route changes.
+
 ### Blood and organ donation (Dec 2026) (`/donate`, `app/api/donate`, `lib/donate.ts`)
 
 - Signed-in only. Tables `blood_donors` (first name, group, city, phone, available, last_donated, gap_days),

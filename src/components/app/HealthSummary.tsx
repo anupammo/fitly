@@ -163,7 +163,7 @@ function Summary({ m }: { m: Member }) {
                     {e.title}
                     {e.kind === "diagnosis" ? ` (${tr(e.status === "resolved" ? "Resolved" : "Ongoing")})` : ""}
                   </td>
-                  <td>{[e.result, e.doctor && `${tr("Dr.")} ${e.doctor}`, e.notes].filter(Boolean).join(" · ")}</td>
+                  <td>{[e.result, e.doctor && `${tr("Dr.")} ${e.doctor}`, e.notes, e.files?.length && `📎 ${tr("{n} report files in Fitly", { n: e.files.length })}`].filter(Boolean).join(" · ")}</td>
                 </tr>
               ))}
             </tbody>
