@@ -1045,7 +1045,8 @@ export function dueReminders(reminders: Reminder[], now: Date, fired: Set<string
 
 export function nextReminder(reminders: Reminder[], now: Date): Reminder | null {
   const mins = now.getHours() * 60 + now.getMinutes();
-  const on = reminders.filter((r) => r.enabled).map((r) => {
+  const today = localIso(now);
+  const on = reminders.filter((r) => r.enabled && (!r.date || r.date === today)).map((r) => {
     const [h, m] = r.time.split(":").map(Number);
     return { r, at: h * 60 + m };
   });

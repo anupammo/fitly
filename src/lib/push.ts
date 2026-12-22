@@ -31,12 +31,12 @@ export function currentSlot(now: Date): string {
 export function buildSchedule(reminders: Reminder[], members: Pick<Member, "id" | "name">[], tzOffsetMin: number, title = "Fitly reminder"): PushEntry[] {
   return reminders
     .filter((r) => r.enabled && /^\d{2}:\d{2}$/.test(r.time))
-    .slice(0, 40)
+    .slice(0, 60)
     .map((r) => {
       const who = r.memberId ? members.find((m) => m.id === r.memberId)?.name : null;
       // A one-day reminder carries the UTC date it fires on, so it never repeats the next day.
       const on = r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? utcDate(r.date, r.time, tzOffsetMin) : undefined;
-      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: typeof r.url === "string" && /^\/[a-z?=&/#-]*$/.test(r.url) ? r.url : "/today", ...(on ? { on } : {}) };
+      return { slot: utcSlot(r.time, tzOffsetMin), id: r.id.slice(0, 40), title: title.slice(0, 60), body: (who ? `${who}: ${r.label}` : r.label).slice(0, 160), url: typeof r.url === "string" && /^\/[A-Za-z0-9?=&/#_-]*$/.test(r.url) ? r.url : "/today", ...(on ? { on } : {}) };
     });
 }
 

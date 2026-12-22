@@ -2683,4 +2683,13 @@ export const BN: Record<string, string> = {
   "Share my BMI": "আমার BMI শেয়ার করুন",
   "Share your BMI": "আপনার BMI শেয়ার করুন",
   "The preview shows the BMI number, its category and first name only. Nothing else from Fitly is shared.": "প্রিভিউতে শুধু BMI, তার শ্রেণি আর নামের প্রথম অংশ দেখায়। Fitly থেকে আর কিছু শেয়ার হয় না।",
+  "Vaccines due in a week, on {date}: {list}. Book the visit now.": "এক সপ্তাহ পরে, {date} তারিখে টিকা দেওয়ার দিন: {list}। এখনই যাওয়ার ব্যবস্থা করুন।",
+  "Vaccines due tomorrow: {list}. Keep the vaccination card ready.": "কাল টিকা দেওয়ার দিন: {list}। টিকাকরণ কার্ড তৈরি রাখুন।",
+  "Vaccines due today: {list}. Tick them in Fitly once given.": "আজ টিকা দেওয়ার দিন: {list}। দেওয়া হলে Fitly-তে টিক দিন।",
+  "{n} vaccines are waiting: {list}. Visit the health centre, then tick them in Fitly.": "{n}টি টিকা বাকি: {list}। স্বাস্থ্যকেন্দ্রে যান, তারপর Fitly-তে টিক দিন।",
+  "Reminders on: a week before, the evening before and on the morning of each vaccine day.": "রিমাইন্ডার চালু: প্রতিটি টিকার এক সপ্তাহ আগে, আগের দিন সন্ধ্যায় আর সেদিন সকালে।",
+  "Notifications are blocked for Fitly. Allow them in your browser or phone settings to get vaccine reminders.": "Fitly-র নোটিফিকেশন বন্ধ আছে। টিকার রিমাইন্ডার পেতে ব্রাউজার বা ফোনের সেটিংসে চালু করুন।",
+  "Vaccine reminders on 🔔": "টিকার রিমাইন্ডার চালু 🔔",
+  "Couldn't turn on reminders. Try again later.": "রিমাইন্ডার চালু করা গেল না। পরে আবার চেষ্টা করুন।",
+  "Remind me before each vaccine": "প্রতিটি টিকার আগে মনে করিয়ে দিন",
 };

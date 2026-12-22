@@ -6,7 +6,7 @@ import { dailyTip } from "./tip";
 import { SMART } from "./nudges";
 import { followUps, getAlertPrefs } from "./alerts";
 import { localIso, mainMember } from "./family";
-import { allReminders } from "./dayplan";
+import { phoneReminders } from "./vaccineReminders";
 
 const FLAG = "fitly:push";
 const HASH = "fitly:push-hash";
@@ -51,7 +51,7 @@ function payload(sub: PushSubscription, s: FamilyState) {
     // Labels and title go out in the language the app is set to.
     title: t("Fitly reminder"),
     // A reminder the user rewrote keeps their words: a changed id stops the phone swapping in smart text.
-    reminders: allReminders(s, localIso()).map((r) => ({
+    reminders: phoneReminders(s, localIso()).map((r) => ({
       ...r,
       id: r.auto === false && SMART.has(r.id) ? `${r.id}-own` : r.id,
       label: r.id === "q-tip" ? dailyTip(s) ?? t(r.label) : t(r.label),

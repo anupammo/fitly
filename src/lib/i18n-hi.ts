@@ -2718,4 +2718,13 @@ export const HI: Record<string, string> = {
   "Share my BMI": "मेरा BMI शेयर करें",
   "Share your BMI": "अपना BMI शेयर करें",
   "The preview shows the BMI number, its category and first name only. Nothing else from Fitly is shared.": "प्रीव्यू में सिर्फ़ BMI, उसकी श्रेणी और पहला नाम दिखता है। Fitly से और कुछ शेयर नहीं होता।",
+  "Vaccines due in a week, on {date}: {list}. Book the visit now.": "एक हफ़्ते में, {date} को टीके लगने हैं: {list}। अभी से विज़िट तय करें।",
+  "Vaccines due tomorrow: {list}. Keep the vaccination card ready.": "कल टीके लगने हैं: {list}। टीकाकरण कार्ड तैयार रखें।",
+  "Vaccines due today: {list}. Tick them in Fitly once given.": "आज टीके लगने हैं: {list}। लगने के बाद Fitly में टिक करें।",
+  "{n} vaccines are waiting: {list}. Visit the health centre, then tick them in Fitly.": "{n} टीके बाकी हैं: {list}। स्वास्थ्य केंद्र जाएँ, फिर Fitly में टिक करें।",
+  "Reminders on: a week before, the evening before and on the morning of each vaccine day.": "रिमाइंडर चालू: हर टीके से एक हफ़्ता पहले, एक दिन पहले शाम को और उस दिन सुबह।",
+  "Notifications are blocked for Fitly. Allow them in your browser or phone settings to get vaccine reminders.": "Fitly की सूचनाएँ बंद हैं। टीकों के रिमाइंडर पाने के लिए ब्राउज़र या फ़ोन की सेटिंग में इन्हें चालू करें।",
+  "Vaccine reminders on 🔔": "टीकों के रिमाइंडर चालू 🔔",
+  "Couldn't turn on reminders. Try again later.": "रिमाइंडर चालू नहीं हो सके। बाद में फिर कोशिश करें।",
+  "Remind me before each vaccine": "हर टीके से पहले याद दिलाएँ",
 };

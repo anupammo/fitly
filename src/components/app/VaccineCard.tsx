@@ -2,11 +2,12 @@
 // Children's vaccines on the health file: what is due, overdue or coming up, from the date of birth.
 // "Given" files a vaccine entry in the history (checkup "v:<id>"); copying a vaccination card is
 // one tap for everything already past.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ageOf, localIso, type Member } from "@/lib/family";
 import { VAX_MAX_AGE, vaccinePlan, type VaxItem } from "@/lib/vaccines";
 import { cleanEntry, dropEntry, liveHistory, saveEntry } from "@/lib/medical";
-import { fx, haptic, updateFamily } from "@/lib/useFamily";
+import { fx, getFamily, haptic, updateFamily } from "@/lib/useFamily";
+import { enablePush, pushSupported, pushWanted } from "@/lib/pushClient";
 import { locale, t as tr, useLang } from "@/lib/i18n";
 
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
@@ -79,6 +80,7 @@ export default function VaccineCard({ member }: { member: Member }) {
           📒 {tr("Copy from the vaccination card: all {n} given", { n: past.length })}
         </button>
       )}
+      {plan.some((x) => x.state !== "done") && <VaxReminders />}
       <ul className="ck-list">
         {shown.map((x) => (
           <li key={x.v.id} className={`ck-row vx-${x.state} ${x.state === "overdue" ? "ck-overdue" : x.state === "done" ? "ck-ok" : x.state === "due" ? "ck-unknown" : ""}`}>
@@ -118,5 +120,32 @@ export default function VaccineCard({ member }: { member: Member }) {
         {all ? tr("Show less") : tr("See the full schedule ({n})", { n: plan.length })}
       </button>
     </section>
+  );
+}
+
+/** Says when vaccine reminders arrive, or offers to turn on notifications for them. */
+function VaxReminders() {
+  useLang();
+  const [state, setState] = useState<"on" | "off" | "blocked" | "none" | null>(null);
+  useEffect(() => {
+    if (!pushSupported()) return setState("none");
+    if (Notification.permission === "denied") return setState("blocked");
+    setState(pushWanted() && Notification.permission === "granted" ? "on" : "off");
+  }, []);
+  if (!state || state === "none") return null;
+  if (state === "on") return <p className="vx-remind small">🔔 {tr("Reminders on: a week before, the evening before and on the morning of each vaccine day.")}</p>;
+  if (state === "blocked") return <p className="vx-remind small muted">🔕 {tr("Notifications are blocked for Fitly. Allow them in your browser or phone settings to get vaccine reminders.")}</p>;
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost vx-remind-btn"
+      onClick={async () => {
+        const r = await enablePush(getFamily());
+        setState(r === "on" ? "on" : r === "denied" ? "blocked" : "off");
+        fx({ kind: "toast", text: r === "on" ? tr("Vaccine reminders on 🔔") : tr("Couldn't turn on reminders. Try again later.") });
+      }}
+    >
+      🔔 {tr("Remind me before each vaccine")}
+    </button>
   );
 }
