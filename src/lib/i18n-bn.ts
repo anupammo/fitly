@@ -1471,6 +1471,7 @@ export const BN: Record<string, string> = {
   "Erase this phone": "এই ফোন মুছুন",
   "Go to Today": "আজ-এ যান",
   "Help and feedback": "সাহায্য ও মতামত",
+  "Made by Anupam Mondal": "Anupam Mondal-এর তৈরি",
   "How Fitly handles your data": "Fitly আপনার ডেটা কীভাবে রাখে",
   "I am {name}'s parent or legal guardian, and I agree to Fitly keeping their health information for our family. Children never sign in themselves.": "আমি {name}-এর বাবা-মা বা আইনি অভিভাবক, এবং আমাদের পরিবারের জন্য Fitly তার স্বাস্থ্যের তথ্য রাখতে আমি সম্মত। শিশুরা নিজে কখনও সাইন ইন করে না।",
   "Invite {name} to link their Google account": "{name}-কে তার Google অ্যাকাউন্ট যুক্ত করার আমন্ত্রণ পাঠান",

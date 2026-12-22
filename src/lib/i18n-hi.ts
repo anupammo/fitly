@@ -1506,6 +1506,7 @@ export const HI: Record<string, string> = {
   "Erase this phone": "यह फ़ोन मिटाएँ",
   "Go to Today": "आज पर जाएँ",
   "Help and feedback": "मदद और सुझाव",
+  "Made by Anupam Mondal": "Anupam Mondal ने बनाया",
   "How Fitly handles your data": "Fitly आपका डेटा कैसे संभालता है",
   "I am {name}'s parent or legal guardian, and I agree to Fitly keeping their health information for our family. Children never sign in themselves.": "मैं {name} का/की माता-पिता या कानूनी अभिभावक हूँ, और मैं सहमत हूँ कि Fitly हमारे परिवार के लिए उनकी सेहत की जानकारी रखे। बच्चे खुद कभी साइन इन नहीं करते।",
   "Invite {name} to link their Google account": "{name} को उनका Google खाता जोड़ने का न्योता भेजें",

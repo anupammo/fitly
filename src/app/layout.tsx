@@ -110,7 +110,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               <T>Fitly provides general health information, not medical advice. Always consult a qualified doctor for diagnosis or treatment.</T>
             </p>
-            <p>© {new Date().getFullYear()} Fitly</p>
+            <p>
+              © {new Date().getFullYear()} Fitly · <a href="https://anupammondal.in/" target="_blank" rel="noopener"><T>Made by Anupam Mondal</T></a>
+            </p>
           </div>
         </footer>
         <TabBar />
