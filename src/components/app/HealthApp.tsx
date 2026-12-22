@@ -12,6 +12,8 @@ import { Checkups, History } from "./HealthRecords";
 import HealthReadings from "./HealthReadings";
 import RiskInsights from "./RiskInsights";
 import PeriodCard from "./PeriodCard";
+import VaccineCard from "./VaccineCard";
+import HealthLock, { HealthLockSettings } from "./HealthLock";
 import type { HealthEntry } from "@/lib/medical";
 
 export default function HealthApp() {
@@ -42,6 +44,7 @@ export default function HealthApp() {
     window.history.replaceState(null, "", `/health?m=${id}`);
   };
   return (
+    <HealthLock>
     <div className="health">
       <header className="dash-head">
         <div>
@@ -62,6 +65,7 @@ export default function HealthApp() {
         <a href="#emergency">🆘 {tr("Emergency card")}</a>
         <a href="#risks">🧭 {tr("Risks")}</a>
         <a href="#checkups">📋 {tr("Check-ups")}</a>
+        {m.birthYear >= year - 18 && <a href="#vaccines">💉 {tr("Vaccines")}</a>}
         <a href="#readings">📊 {tr("Readings")}</a>
         <a href="#history">🗂️ {tr("History")}</a>
       </nav>
@@ -74,6 +78,7 @@ export default function HealthApp() {
           window.setTimeout(() => document.getElementById("history")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
         }}
       />
+      <VaccineCard key={`vx-${m.id}`} member={m} />
       <HealthReadings key={`rd-${m.id}`} member={m} />
       {m.sex === "female" && <PeriodCard s={s} member={m} />}
       <History key={`h-${m.id}`} member={m} draft={draft} setDraft={setDraft} />
@@ -89,7 +94,21 @@ export default function HealthApp() {
           ›
         </span>
       </Link>
+      <Link href={`/health/print?m=${m.id}`} className="card profile-ice">
+        <span aria-hidden style={{ fontSize: "1.8rem" }}>
+          🖨️
+        </span>
+        <span>
+          <b>{tr("Summary for the doctor")}</b>
+          <small className="muted">{tr("One A4 page or two to print or save as PDF: basics, medicines, readings and history")}</small>
+        </span>
+        <span aria-hidden style={{ marginLeft: "auto" }}>
+          ›
+        </span>
+      </Link>
+      <HealthLockSettings />
       <p className="muted small">{tr("General information only, not medical advice. Always follow your doctor.")}</p>
     </div>
+    </HealthLock>
   );
 }

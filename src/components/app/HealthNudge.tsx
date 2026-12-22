@@ -7,6 +7,7 @@ import { localIso, type Member } from "@/lib/family";
 import { checkupsDue } from "@/lib/checkups";
 import { emergencyGaps } from "@/lib/medical";
 import { lifestyleRisks } from "@/lib/risks";
+import { vaccinesDue } from "@/lib/vaccines";
 import { useFamily } from "@/lib/useFamily";
 import { t as tr, useLang } from "@/lib/i18n";
 
@@ -24,9 +25,11 @@ export default function HealthNudge({ member }: { member: Member }) {
       setHidden(false);
     }
   }, [member.id]);
-  if (hidden) return null;
   const today = localIso();
-  const parts: string[] = [];
+  // Children's vaccines due anywhere in the family (shown on the parent's Today too).
+  const kids = s.members.map((x) => ({ x, n: vaccinesDue(x, today).length })).filter((k) => k.n);
+  if (hidden) return null;
+  const parts: string[] = kids.map((k) => tr("{name}: {n} vaccines due", { name: k.x.name, n: k.n }));
   if (emergencyGaps(member).length >= 2) parts.push(tr("add blood group and emergency contacts"));
   const due = checkupsDue(member, today).length;
   if (due) parts.push(tr("{n} check-ups due", { n: due }));
@@ -35,7 +38,8 @@ export default function HealthNudge({ member }: { member: Member }) {
   if (!parts.length) return null;
   const later = () => {
     const d = new Date();
-    d.setDate(d.getDate() + 14);
+    // Vaccines can't wait two weeks: ask again in 3 days.
+    d.setDate(d.getDate() + (kids.length ? 3 : 14));
     try {
       localStorage.setItem(`${KEY}:${member.id}`, localIso(d));
     } catch {}
@@ -43,7 +47,7 @@ export default function HealthNudge({ member }: { member: Member }) {
   };
   return (
     <div className="card health-nudge">
-      <Link href={`/health?m=${member.id}`}>
+      <Link href={`/health?m=${kids.length && !kids.some((k) => k.x.id === member.id) ? `${kids[0].x.id}#vaccines` : member.id}`}>
         <span aria-hidden>🩺</span>
         <span>
           <b>{tr("{name}'s health file", { name: member.name })}</b>

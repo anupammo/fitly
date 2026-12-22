@@ -1569,9 +1569,9 @@ label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-
 .profile-ice b { display: block; }
 .profile-ice .ice-blood { background: #c8102e; color: #fff; font-size: 1.2rem; }
 @media print {
-  body * { visibility: hidden !important; }
-  .ice-card, .ice-card * { visibility: visible !important; }
-  .ice-card { position: absolute; left: 0; top: 0; width: 90mm; box-shadow: none; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.print-ice * { visibility: hidden !important; }
+  body.print-ice .ice-card, body.print-ice .ice-card * { visibility: visible !important; }
+  body.print-ice .ice-card { position: absolute; left: 0; top: 0; width: 90mm; box-shadow: none; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ice-qr img { width: 22mm; height: 22mm; }
 }
 .health-nav { position: sticky; top: 56px; z-index: 5; background: var(--bg); padding: 6px 0; overflow-x: auto; flex-wrap: nowrap; }
@@ -1660,3 +1660,34 @@ label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-
 .per-grid dd { margin: 0; font-weight: 700; font-size: 1.1rem; }
 .recently-deleted { margin-top: 14px; border-top: 1px solid var(--border, rgba(127,127,127,.25)); padding-top: 12px; }
 .recently-deleted h3 { margin: 0 0 4px; font-size: 1rem; }
+.vx-tag { font-size: 0.7rem; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+.health-lock { display: grid; justify-items: center; text-align: center; gap: 10px; max-width: 420px; margin: 24px auto; }
+.health-lock-icon { font-size: 2.6rem; }
+.health-lock h1 { margin: 0; font-size: 1.3rem; }
+.health-lock form { display: flex; gap: 8px; }
+.pin-input { width: 9ch; font-size: 1.4rem; letter-spacing: 0.3em; text-align: center; }
+.lock-form { display: grid; gap: 8px; max-width: 320px; }
+.row-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.a4-tools { display: flex; gap: 10px; justify-content: space-between; margin: 8px 0 16px; }
+.a4-summary { background: #fff; color: #111; padding: 18px; border-radius: 12px; font-size: 0.9rem; line-height: 1.4; }
+.a4-summary h1 { font-size: 1.3rem; margin: 0 0 4px; color: #111; }
+.a4-summary header p { margin: 0 0 10px; color: #555; font-size: 0.8rem; }
+.a4-summary h2 { font-size: 1rem; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #1a7f64; color: #111; }
+.a4-summary table { width: 100%; border-collapse: collapse; }
+.a4-summary th, .a4-summary td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid #ddd; }
+.a4-summary tbody th { width: 34%; font-weight: 600; color: #333; }
+.a4-summary .a4-grid thead th { background: #f1f5f3; font-size: 0.8rem; }
+.a4-summary .a4-grid tbody th { width: 30%; }
+.a4-summary p { margin: 0; }
+.a4-summary section { break-inside: auto; }
+.a4-summary h2 { break-after: avoid; }
+.a4-summary tr { break-inside: avoid; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body.print-a4 { background: #fff !important; }
+  body.print-a4 .site-header, body.print-a4 .site-footer, body.print-a4 .no-print, body.print-a4 nav, body.print-a4 .app-notice,
+  body.print-a4 .pwa-stack, body.print-a4 .tabbar, body.print-a4 .fx-chips, body.print-a4 .fx-toast, body.print-a4 .confetti,
+  body.print-a4 .alert-banner, body.print-a4 .alert-backdrop, body.print-a4 .sheet-backdrop, body.print-a4 .levelup-backdrop { display: none !important; }
+  body.print-a4 main, body.print-a4 main .container { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  body.print-a4 .a4-summary { padding: 0; border-radius: 0; font-size: 10pt; }
+}

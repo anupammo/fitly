@@ -236,6 +236,20 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - **Invite links work once** (claimed before any data is merged) and for 7 days; at most 8 Google accounts
   share one family.
 
+### Vaccines, doctor summary, PIN lock (Dec 2026)
+
+- **Children's vaccines** (`lib/vaccines.ts`, `VaccineCard.tsx`, up to age 18): India's UIP schedule plus optional
+  IAP vaccines, from `member.birthDate` (asked inline if missing). States overdue (2–4 weeks past due) / due /
+  soon (30 days) / later / done. "Given" files a history entry of kind `vaccine` with `checkup: "v:<id>"`;
+  "Copy from the vaccination card" marks every past dose given on its due date. Due vaccines of any child show
+  on the Today health nudge (Later hides 3 days, not 14).
+- **Summary for the doctor** (`/health/print`, `HealthSummary.tsx`): A4 print or PDF of basics, allergies,
+  conditions, medicines, lifestyle, latest 5 readings per kind, history, vaccines and contacts. Print CSS under
+  `body.print-a4` hides the app chrome; the emergency card's print uses `body.print-ice`.
+- **PIN lock** (`HealthLock.tsx`): optional, per phone, salted SHA-256 in localStorage; asks again after
+  5 minutes away or in a new tab; 5 wrong tries = 5-minute wait. Forgot: a fresh Google sign-in (session under
+  5 minutes old, via `?pinreset=1`) removes it.
+
 ### Blood and organ donation (Dec 2026) (`/donate`, `app/api/donate`, `lib/donate.ts`)
 
 - Signed-in only. Tables `blood_donors` (first name, group, city, phone, available, last_donated, gap_days),

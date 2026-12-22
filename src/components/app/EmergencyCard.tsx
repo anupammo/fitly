@@ -136,7 +136,11 @@ export default function EmergencyCard({ member, edit, onEdit }: { member: Member
           <button type="button" className="btn btn-ghost" onClick={copy}>
             📋 {tr("Copy")}
           </button>
-          <button type="button" className="btn btn-ghost" onClick={() => window.print()}>
+          <button type="button" className="btn btn-ghost" onClick={() => {
+              document.body.classList.add("print-ice");
+              window.addEventListener("afterprint", () => document.body.classList.remove("print-ice"), { once: true });
+              window.print();
+            }}>
             🖨️ {tr("Print wallet card")}
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}>
