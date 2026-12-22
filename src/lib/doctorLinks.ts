@@ -51,7 +51,7 @@ export const fileIds = (raw: unknown): string[] => {
   return [...new Set(entries.flatMap((e) => (Array.isArray(e?.files) ? e.files.map((f) => f?.id).filter((x): x is string => typeof x === "string") : [])))].slice(0, 200);
 };
 
-export type OpenLink = { id: string; family_id: string; member_id: string; data: Member; files: string[]; created_at: string; expires_at: string };
+export type OpenLink = { id: string; family_id: string; member_id: string; data: Member; files: string[]; created_at: string | Date; expires_at: string | Date };
 
 /** The link for this token while it works; null once stopped, expired or unknown. */
 export async function openLink(token: string, count = false): Promise<OpenLink | null> {

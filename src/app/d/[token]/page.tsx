@@ -7,6 +7,9 @@ import { SharedSummary } from "@/components/app/HealthSummary";
 
 export const dynamic = "force-dynamic";
 
+/** The database hands back dates as Date objects; the summary wants ISO text. */
+const iso = (v: string | Date) => new Date(v).toISOString();
+
 // No name in the title: link previews in chats would show it.
 export const metadata: Metadata = {
   title: "Health summary shared with you",
@@ -28,5 +31,5 @@ export default async function DoctorLinkPage({ params }: { params: Promise<{ tok
         <p>The family stopped sharing this health summary, or the link expired. Please ask them for a new link.</p>
       </div>
     );
-  return <SharedSummary member={link.data} token={token} created={link.created_at} expires={link.expires_at} files={link.files} />;
+  return <SharedSummary member={link.data} token={token} created={iso(link.created_at)} expires={iso(link.expires_at)} files={link.files} />;
 }
