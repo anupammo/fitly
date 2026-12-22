@@ -4,9 +4,9 @@ import Link from "next/link";
 import Icon3D from "@/components/Icon3D";
 import Mascot from "./Mascot";
 import { fx, useFamily, useHydrated } from "@/lib/useFamily";
-import { t as tr, useLang } from "@/lib/i18n";
+import { locale, t as tr, useLang } from "@/lib/i18n";
 import {
-  createInvite, deleteCloudCopy, familyPeople, joinFamily, pendingInvite, refreshSession, rememberInvite, removeFromFamily, signInWithGoogle, signOut, syncNow, useSync,
+  createInvite, deleteCloudCopy, deletedProfiles, familyPeople, restoreDeleted, type DeletedProfile, joinFamily, pendingInvite, refreshSession, rememberInvite, removeFromFamily, signInWithGoogle, signOut, syncNow, useSync,
   type FamilyPerson,
 } from "@/lib/sync";
 
@@ -325,10 +325,48 @@ function ShareFamily() {
       </button>
       {link && (
         <p className="muted small">
-          {tr("Link sent. It works for 7 days:")} <span className="mono">{link}</span>
+          {tr("Link sent. It lets one person join, within 7 days:")} <span className="mono">{link}</span>
         </p>
       )}
       {err && <p className="form-error">{err}</p>}
+      <RecentlyDeleted key={sync.lastSync ?? 0} />
     </section>
+  );
+}
+
+/** Profiles deleted in the last 14 days, from the cloud's daily copies, with their logs. */
+function RecentlyDeleted() {
+  const [list, setList] = useState<DeletedProfile[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => void deletedProfiles().then(setList), []);
+  if (!list.length && !msg) return null;
+  const restore = async (p: DeletedProfile) => {
+    setBusy(p.id);
+    const e = await restoreDeleted(p.id);
+    setBusy(null);
+    setMsg(e ? tr(e) : tr("{name} is back, with their logs.", { name: p.name }));
+    if (!e) setList((l) => l.filter((x) => x.id !== p.id));
+  };
+  return (
+    <div className="recently-deleted">
+      <h3>{tr("Recently deleted profiles")}</h3>
+      <p className="muted small">{tr("Deleted by mistake? Bring a profile back with its logs. Kept for 14 days.")}</p>
+      <ul className="people">
+        {list.map((p) => (
+          <li key={p.id}>
+            <span className="initials">{(p.name || "?").slice(0, 1).toUpperCase()}</span>
+            <span>
+              <b>{p.name || tr("No name")}</b>
+              <small className="muted">{tr("Saved copy from {date}", { date: new Date(`${p.day}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "short" }) })}</small>
+            </span>
+            <button className="link-button" disabled={busy !== null} onClick={() => void restore(p)}>
+              {busy === p.id ? "…" : tr("Restore")}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {msg && <p className="muted small" role="status">{msg}</p>}
+    </div>
   );
 }

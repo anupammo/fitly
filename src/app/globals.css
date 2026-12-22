@@ -1658,3 +1658,5 @@ label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-
 .per-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0; }
 .per-grid dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .per-grid dd { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.recently-deleted { margin-top: 14px; border-top: 1px solid var(--border, rgba(127,127,127,.25)); padding-top: 12px; }
+.recently-deleted h3 { margin: 0 0 4px; font-size: 1rem; }

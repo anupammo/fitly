@@ -221,6 +221,21 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
 - **"How was today?"** (`WellbeingCard.tsx`, from 4 pm): mood, stress, leisure screen time, daylight, period day,
   tobacco and drinks (only for those who use them), stored on `Habit`. Periods: `lib/periods.ts`, `PeriodCard`.
 
+### Family safety (Dec 2026) (`lib/familyGuard.ts`)
+
+- **Uploads are cleaned** before merging (`cleanUpload`, in `PUT /api/sync` and on join): plain JSON only
+  (no prototype keys, finite numbers, strings ≤ 20,000 chars, arrays ≤ 5,000, depth ≤ 12); profiles need a safe
+  id, a name and numeric birth year, height and weight; logs, check-ins and diaries keep the date → profile
+  shape; at most 8 profiles. A body that is not a family gets 400.
+- **Only the owner deletes profiles:** from a phone that joined, deletions of profiles the cloud still has are
+  ignored (`keepProfiles`); the phone gets them back with a toast, and the delete button is replaced by a note.
+- **Daily copies:** the first save each day stores the previous copy in `family_snapshots` (14 days kept;
+  removed with the family or the account). Account → Share with your family → "Recently deleted profiles"
+  brings one back with its logs, weigh-ins, check-ins and diary (`/api/family/restore`), under a new id so
+  old deletions on other phones never undo it.
+- **Invite links work once** (claimed before any data is merged) and for 7 days; at most 8 Google accounts
+  share one family.
+
 ### Blood and organ donation (Dec 2026) (`/donate`, `app/api/donate`, `lib/donate.ts`)
 
 - Signed-in only. Tables `blood_donors` (first name, group, city, phone, available, last_donated, gap_days),

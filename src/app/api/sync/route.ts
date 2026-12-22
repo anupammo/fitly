@@ -3,8 +3,9 @@
 import { limited, tooMany } from "@/lib/rateLimit";
 import { currentUserId } from "@/lib/auth/server";
 import { sql } from "@/lib/db";
-import { familyIdFor } from "@/lib/familyAccess";
+import { dailyCopy, familyIdFor } from "@/lib/familyAccess";
 import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
+import { cleanUpload, keepProfiles } from "@/lib/familyGuard";
 
 export const dynamic = "force-dynamic";
 /** Vercel accepts request bodies up to 4.5 MB; stay under it. Counted in bytes, not characters. */
@@ -36,8 +37,10 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const userId = await family();
-  if (!userId) return unauthorized();
+  const me = await currentUserId();
+  if (!me) return unauthorized();
+  const userId = await familyIdFor(me);
+  const owner = userId === me;
   if (await limited(req, "sync", 120, 60, userId)) return tooMany();
   const text = await req.text();
   if (Buffer.byteLength(text, "utf8") > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
@@ -47,18 +50,23 @@ export async function PUT(req: Request) {
   } catch {
     return Response.json({ error: "Bad JSON" }, { status: 400, headers: noStore });
   }
-  const incoming = parseFamily(JSON.stringify((body as { data?: unknown })?.data ?? null));
+  const incoming = cleanUpload((body as { data?: unknown })?.data);
+  if (!incoming) return Response.json({ error: "Not a Fitly family" }, { status: 400, headers: noStore });
+  await dailyCopy(userId).catch(() => {});
 
   // Optimistic write: if another phone saved in between, merge again with its copy.
   for (let attempt = 0; attempt < 3; attempt++) {
     const row = await load(userId);
-    const merged = row ? mergeFamily(incoming, parseFamily(JSON.stringify(row.data))) : incoming;
+    const stored = row ? parseFamily(JSON.stringify(row.data)) : null;
+    // Only the person who started the family can delete profiles; other phones get them back.
+    const { upload, kept } = keepProfiles(incoming, stored, owner);
+    const merged = stored ? mergeFamily(upload, stored) : upload;
     const json = JSON.stringify(merged);
     const saved = row
       ? ((await sql()`UPDATE family_data SET data = ${json}::jsonb, updated_at = now() WHERE user_id = ${userId} AND updated_at = ${row.updated_at}::timestamptz RETURNING updated_at`) as { updated_at: string }[])
       : ((await sql()`INSERT INTO family_data (user_id, data) VALUES (${userId}, ${json}::jsonb) ON CONFLICT (user_id) DO NOTHING RETURNING updated_at`) as { updated_at: string }[]);
     // "now" lets the phone measure its clock against the server's (see lib/stamps.ts).
-    if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at, now: Date.now() }, { headers: noStore });
+    if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at, now: Date.now(), ...(kept.length ? { kept } : {}) }, { headers: noStore });
   }
   return Response.json({ error: "Busy, try again" }, { status: 409, headers: noStore });
 }
@@ -75,5 +83,6 @@ export async function DELETE() {
   await sql()`DELETE FROM family_access WHERE family_id = ${me}`;
   await sql()`DELETE FROM family_invites WHERE family_id = ${me}`;
   await sql()`DELETE FROM family_data WHERE user_id = ${me}`;
+  await sql()`DELETE FROM family_snapshots WHERE user_id = ${me}`;
   return Response.json({ ok: true }, { headers: noStore });
 }

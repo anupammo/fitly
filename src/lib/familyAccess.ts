@@ -24,3 +24,14 @@ export function inviteCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
 }
+
+/** Keeps one copy of the family a day (the first save of the day stores the copy before it), for
+ *  14 days, so deleted profiles can be brought back (see app/api/family/restore). */
+export async function dailyCopy(userId: string) {
+  await sql()`
+    INSERT INTO family_snapshots (user_id, day, data)
+    SELECT user_id, current_date, data FROM family_data WHERE user_id = ${userId}
+    ON CONFLICT (user_id, day) DO NOTHING`;
+  await sql()`DELETE FROM family_snapshots WHERE user_id = ${userId} AND day < current_date - 14`;
+}
+

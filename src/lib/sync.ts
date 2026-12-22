@@ -13,6 +13,8 @@ export type SyncState = {
   user: SyncUser | null;
   lastSync: number | null;
   error: string | null;
+  /** False when this account joined someone else's family (only the owner can delete profiles). */
+  owner?: boolean;
 };
 
 let state: SyncState = { phase: "loading", user: null, lastSync: null, error: null };
@@ -90,6 +92,7 @@ async function linkMe() {
     linkTried = true;
     const info = await familyPeople().catch(() => null);
     if (info) {
+      set({ owner: info.owner });
       const self = fam.members.find((m) => m.relation === "self");
       if (info.owner) {
         if (!mine && self) {
@@ -183,7 +186,12 @@ export function syncNow(): Promise<void> {
         return set({ phase: "signed-out", user: null });
       }
       if (!res.ok) throw new Error(String(res.status));
-      const { data, now } = (await res.json()) as { data: FamilyState; now?: number };
+      const { data, now, kept } = (await res.json()) as { data: FamilyState; now?: number; kept?: string[] };
+      if (kept?.length) {
+        const names = data.members.filter((m) => kept.includes(m.id)).map((m) => m.name).join(", ");
+        fx({ kind: "toast", text: tr("Only the person who started the family can delete profiles, so {names} stayed.", { names }) });
+        set({ owner: false });
+      }
       if (typeof now === "number") setClockOffset(now, sentAt, Date.now());
       // If the family changed on this phone while the request was out, keep it: the agent
       // pushes again shortly and the server merges both.
@@ -222,7 +230,7 @@ export async function signOut() {
     await authClient.signOut();
   } finally {
     lastSynced = null;
-    set({ phase: "signed-out", user: null, lastSync: null });
+    set({ phase: "signed-out", user: null, lastSync: null, owner: undefined });
   }
 }
 
@@ -291,4 +299,23 @@ export async function removeFromFamily(userId?: string): Promise<string | null> 
   }
   const body = (await res.json().catch(() => ({}))) as { error?: string };
   return body.error ?? "Could not do that right now.";
+}
+
+// ---------- Bringing back deleted profiles (from the cloud's daily copies) ----------
+
+export type DeletedProfile = { id: string; name: string; relation?: string; day: string };
+
+export async function deletedProfiles(): Promise<DeletedProfile[]> {
+  const res = await fetch("/api/family/restore", { cache: "no-store" }).catch(() => null);
+  if (!res?.ok) return [];
+  return ((await res.json()) as { profiles: DeletedProfile[] }).profiles ?? [];
+}
+
+export async function restoreDeleted(id: string): Promise<string | null> {
+  await syncNow();
+  const res = await fetch("/api/family/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }), cache: "no-store" });
+  if (!res.ok) return ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Could not do that right now.";
+  lastSynced = null;
+  await syncNow();
+  return null;
 }

@@ -160,6 +160,7 @@ function Missing() {
 function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: string; year: number; onEdit: () => void; onDeleted: () => void }) {
   useLang();
   const unit = useLengthUnit();
+  const sync = useSync();
   const s = useFamily();
   const a = analyze(s, m, today);
   const label = scoreLabel(a.score);
@@ -319,6 +320,9 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
       )}
 
       <section className="section-tight danger-zone">
+        {sync.user && sync.owner === false ? (
+          <p className="muted small">{tr("Only the person who started this family can delete profiles.")}</p>
+        ) : (
         <button
           className="link-button danger"
           onClick={() => {
@@ -341,6 +345,7 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
         >
           {tr("Delete this profile")}
         </button>
+        )}
       </section>
     </div>
   );
