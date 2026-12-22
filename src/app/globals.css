@@ -1704,3 +1704,4 @@ label.field > span { display: block; font-weight: 600; margin-bottom: 6px; font-
 .rf-head small { grid-column: 1; }
 .rf-head button { grid-row: 1 / span 2; grid-column: 2; }
 .rf-full { width: 100%; height: auto; border-radius: 10px; background: #fff; }
+.bmi-share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }

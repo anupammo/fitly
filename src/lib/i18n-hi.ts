@@ -2712,4 +2712,10 @@ export const HI: Record<string, string> = {
   "Only photos (JPG, PNG, WebP) and PDFs can be attached.": "सिर्फ़ फ़ोटो (JPG, PNG, WebP) और PDF जोड़ी जा सकती हैं।",
   "Your family's report storage is full (50 MB). Delete old report photos first.": "आपके परिवार की रिपोर्ट जगह भर गई है (50 MB)। पहले पुरानी रिपोर्ट फ़ोटो हटाएँ।",
   "Pick a profile": "एक प्रोफ़ाइल चुनें",
+  "{name}'s BMI: {bmi}": "{name} का BMI: {bmi}",
+  "My BMI: {bmi}": "मेरा BMI: {bmi}",
+  "I checked my BMI with the Indian guideline on Fitly. Check yours free:": "मैंने Fitly पर भारतीय मानक से अपना BMI जाँचा। आप भी मुफ़्त में जाँचें:",
+  "Share my BMI": "मेरा BMI शेयर करें",
+  "Share your BMI": "अपना BMI शेयर करें",
+  "The preview shows the BMI number, its category and first name only. Nothing else from Fitly is shared.": "प्रीव्यू में सिर्फ़ BMI, उसकी श्रेणी और पहला नाम दिखता है। Fitly से और कुछ शेयर नहीं होता।",
 };

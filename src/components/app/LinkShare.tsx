@@ -16,8 +16,27 @@ const PRIVATE = ["/today", "/family", "/rewards", "/reminders", "/report", "/das
 export const inviteText = () =>
   tr("I'm using Fitly to keep our family healthy: a daily checklist, rewards and reminders. It's free and works in English, Hindi and Bengali. Try it:");
 
+/** A page can offer something better to share than its address (a calculator result). */
+let pageShare: LinkShare | null = null;
+export const setPageShare = (s: LinkShare | null) => {
+  pageShare = s;
+};
+
+/** A shared BMI result: its link preview shows the score on the BMI scale (see app/s/og). */
+export function bmiShare(bmi: number, name?: string): LinkShare {
+  const q = new URLSearchParams({ k: "bmi", n: String(Math.round(bmi * 10)) });
+  const by = (name ?? "").trim().split(/\s+/)[0];
+  if (by && /^[\p{L} .'-]{1,24}$/u.test(by)) q.set("by", by);
+  return {
+    title: by ? tr("{name}'s BMI: {bmi}", { name: by, bmi: bmi.toFixed(1) }) : tr("My BMI: {bmi}", { bmi: bmi.toFixed(1) }),
+    text: tr("I checked my BMI with the Indian guideline on Fitly. Check yours free:"),
+    url: `${window.location.origin}/s?${q}`,
+  };
+}
+
 /** What the header button shares on the page you are on. */
 export function currentShare(): { share: LinkShare; invite: boolean } {
+  if (pageShare) return { share: pageShare, invite: false };
   const { origin, pathname, search } = window.location;
   const home = { title: "Fitly", text: inviteText(), url: `${origin}/` };
   if (pathname === "/" || PRIVATE.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return { share: home, invite: true };
@@ -246,5 +265,27 @@ export function HomeShare() {
       )}
       {open && <LinkShareSheet share={share} heading={tr("Invite your family to Fitly")} campaign="home" onClose={() => setOpen(false)} />}
     </section>
+  );
+}
+
+/** "Share my BMI" button: the link preview shows the score, its category and the BMI scale. */
+export function BmiShareButton({ bmi, name, className = "btn secondary" }: { bmi: number; name?: string; className?: string }) {
+  useLang();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={className} onClick={() => setOpen(true)}>
+        <ShareGlyph size={16} /> {tr("Share my BMI")}
+      </button>
+      {open && (
+        <LinkShareSheet
+          share={bmiShare(bmi, name)}
+          heading={tr("Share your BMI")}
+          note={tr("The preview shows the BMI number, its category and first name only. Nothing else from Fitly is shared.")}
+          campaign="bmi"
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }

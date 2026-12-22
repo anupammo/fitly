@@ -18,6 +18,7 @@ import AccountsCard from "./AccountsCard";
 import Avatar from "./Avatar";
 import { DayCard } from "./DayProfileSheet";
 import AccountLink from "./AccountLink";
+import { BmiShareButton } from "./LinkShare";
 import { ProgressRing } from "./Rings";
 import MemberForm from "./MemberForm";
 import RegionCard from "./RegionCard";
@@ -316,6 +317,14 @@ function Report({ m, today, year, onEdit, onDeleted }: { m: Member; today: strin
             </button>
           </form>
           <p className="muted small">{tr("Weigh once a week, same day and time, before breakfast.")}</p>
+          {a.bmi !== null && (
+            <div className="bmi-share-row">
+              <span>
+                <b>BMI {a.bmi.toFixed(1)}</b> · <span className="muted">{tr(a.bmiLabel ?? "")}</span>
+              </span>
+              <BmiShareButton bmi={a.bmi} name={m.name} className="btn btn-ghost small-btn" />
+            </div>
+          )}
         </section>
       )}
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { TOOL_DEFS, type Field } from "@/lib/toolDefs";
+import { BmiShareButton, bmiShare, setPageShare } from "@/components/app/LinkShare";
 
 const todayIso = (offsetDays = 0) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 
@@ -94,6 +95,12 @@ export default function ToolRunner({ slug }: { slug: string }) {
   const set = (name: string, value: string) => setValues((p) => ({ ...p, [name]: value }));
   const valid = isValid(def.fields, values);
   const result = useMemo(() => (valid ? def.compute(values) : null), [def, values, valid]);
+  const bmiValue = slug === "bmi-calculator" && result ? Number(result.headline.replace(/[^\d.]/g, "")) : null;
+  // The header's share button shares the result too, while one is showing.
+  useEffect(() => {
+    setPageShare(bmiValue ? bmiShare(bmiValue) : null);
+    return () => setPageShare(null);
+  }, [bmiValue]);
 
   return (
     <div className="tool">
@@ -160,6 +167,7 @@ export default function ToolRunner({ slug }: { slug: string }) {
               </table>
             )}
             {result.note && <p className="result-note">{result.note}</p>}
+            {bmiValue ? <BmiShareButton bmi={bmiValue} /> : null}
           </>
         ) : (
           <p className="result-sub">Enter your details to see the result.</p>

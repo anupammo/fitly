@@ -10,7 +10,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const q = await searchParams;
   const s = readShare(q);
   const params = new URLSearchParams();
-  for (const k of ["k", "n", "b", "by"]) if (typeof q[k] === "string") params.set(k, q[k] as string);
+  for (const k of ["k", "n", "b", "c", "by"]) if (typeof q[k] === "string") params.set(k, q[k] as string);
   const image = `${SITE.url}/s/og?${params}`;
   return {
     title: s.title,
@@ -30,9 +30,15 @@ export default async function SharedPage({ searchParams }: Props) {
       </div>
       <h1>{s.title}</h1>
       <p className="lead">{s.sub}</p>
-      <Link className="btn btn-lg" href="/today?ref=share">
-        Start your family&apos;s plan, free
-      </Link>
+      {(await searchParams).k === "bmi" ? (
+        <Link className="btn btn-lg" href="/tools/bmi-calculator?ref=share">
+          Check your BMI, free
+        </Link>
+      ) : (
+        <Link className="btn btn-lg" href="/today?ref=share">
+          Start your family&apos;s plan, free
+        </Link>
+      )}
       <p className="muted small">No sign-up needed. Works in Hindi, Bengali and English.</p>
     </div>
   );

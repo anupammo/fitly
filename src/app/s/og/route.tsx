@@ -2,6 +2,7 @@
 import { ogImage, type Accent } from "@/lib/og";
 import type { IconName } from "@/lib/family";
 import { readShare } from "../share";
+import { ogBmi } from "@/lib/ogBmi";
 
 const LOOK: Record<string, { icon: IconName; accent: Accent; chip: string; label: string }> = {
   streak: { icon: "flame", accent: "orange", chip: "Health streak", label: "days in a row" },
@@ -15,6 +16,11 @@ const LOOK: Record<string, { icon: IconName; accent: Accent; chip: string; label
 export async function GET(req: Request) {
   const q = Object.fromEntries(new URL(req.url).searchParams);
   const s = readShare(q, true);
+  if (q.k === "bmi") {
+    const raw = String(q.by ?? "").slice(0, 24);
+    const who = /^[A-Za-z .'-]{1,24}$/.test(raw) ? raw.trim() : null;
+    return ogBmi(Number(s.big), who, { "Cache-Control": "public, max-age=86400, immutable" });
+  }
   const look = LOOK[String(q.k)] ?? { icon: "heart" as IconName, accent: "green" as Accent, chip: "Fitly", label: "" };
   const big = q.k === "level" ? String(Math.max(0, Math.min(999, Number(q.n) || 0))) : q.k === "badge" ? "" : s.big;
   return ogImage(

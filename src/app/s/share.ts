@@ -16,6 +16,12 @@ export function readShare(q: Record<string, string | string[] | undefined>, lati
   const who = by || "A Fitly family";
   const badge = badges(defaultFamily(), "2026-01-01").find((b) => b.id === clean(q.b));
   switch (k) {
+    case "bmi": {
+      // n is the BMI times 10 (24.0 -> 240).
+      const b = Math.max(100, Math.min(700, n)) / 10;
+      const band = b < 18.5 ? "Underweight" : b < 23 ? "Healthy" : b < 25 ? "Overweight" : "Obese";
+      return { emoji: "⚖️", big: b.toFixed(1), title: by ? `${by}'s BMI is ${b.toFixed(1)}: ${band}` : `BMI ${b.toFixed(1)}: ${band}`, sub: "Checked with the Asian-Indian BMI guideline on Fitly" };
+    }
     case "streak":
       return { emoji: "🔥", big: String(n), title: `${who} is on a ${n}-day health streak`, sub: "Daily water, food, sleep and movement goals, ticked every day" };
     case "level":
