@@ -261,6 +261,21 @@ Status: ✅ live, 🟡 partial, ⏳ planned (see 06).
   the account removes it from the server. The doctor summary notes how many files each record has.
 - To move to object storage later (Vercel Blob or R2), only the API route changes.
 
+### Private doctor links (Dec 2026)
+
+- On the health page (`DoctorLinks.tsx`), a signed-in member makes a read-only link to one person's summary:
+  1, 7 or 30 days, with or without the report files. `POST /api/doctor-links` stores a cleaned copy of the
+  profile (`lib/doctorLinks.ts` `doctorCopy`: only the fields the summary shows; no account, photo or routine)
+  in `doctor_links`, plus the ids of report files the server really has for this family.
+- The link is `/d/<token>` (24 random bytes). Only `sha256(token)` is stored. The making phone keeps the full
+  link in localStorage (`fitly:doctorLinks:v1`) so it can be copied again; other phones see the link in the list
+  but can only stop it.
+- `/d/[token]` renders `SharedSummary` (the A4 summary without app menus): `noindex`, `no-referrer`, no
+  preview tags or name in the title, never cached. Each open counts a view, except chat link-preview bots.
+  Report files open through `/api/d/[token]/[file]`, only files listed on that link, rate-limited.
+- `GET` lists the family's live links (views, last opened); `DELETE {id}` stops one. 20 live links a family.
+  Expired or stopped rows are removed 30 days later. Deleting the cloud copy or the account removes them.
+
 ### Blood and organ donation (Dec 2026) (`/donate`, `app/api/donate`, `lib/donate.ts`)
 
 - Signed-in only. Tables `blood_donors` (first name, group, city, phone, available, last_donated, gap_days),
@@ -348,6 +363,7 @@ On this phone only (not synced): alert settings in `fitly:alerts:v1` (level, sou
 | `family_invites` | `code text PK`, `family_id`, `created_by`, `created_at`, `expires_at` | Invite links |
 | `user_settings` | `user_id text PK`, `lang`, `phone`, `phone_verified_at`, `whatsapp`, `whatsapp_verified_at`, `socials jsonb`, `prefs jsonb` (`whatsappSame`, `whatsappTips`), `otp_sent_at`, `otp_day`, `otp_count`, `created_at`, `updated_at` | One person's private settings. Never shared with the family. |
 | `backup_keys` | `family_id text PK`, `key text`, `created_at` | A random 32-byte key per family that locks backup files (served only to signed-in members) |
+| `doctor_links` | `id text PK`, `token_hash text UNIQUE`, `family_id`, `member_id`, `created_by`, `data jsonb`, `files text[]`, `created_at`, `expires_at`, `revoked bool`, `views int`, `last_view` | Private read-only doctor links (only the token's hash is kept) |
 | `push_subs` | `endpoint text PK`, `p256dh`, `auth`, `slots text[]`, `schedule jsonb`, `last_sent text`, `created_at`, `updated_at` | One row per device that allowed notifications |
 | `neon_auth.*` | users, sessions, accounts and so on | Managed by Neon Auth; don't write to these |
 
@@ -369,6 +385,8 @@ Writes to `family_data` use an optimistic check on `updated_at`, read back as te
 | `PUT /api/settings` | signed in | Change language, numbers, WhatsApp preference or social handles; validated on the server |
 | `DELETE /api/settings` | signed in | Forget numbers and social profiles |
 | `POST /api/settings/verify` | signed in | `{action: "start"|"check", channel: "sms"|"whatsapp", code?}`; rate limited; 503 until Twilio is configured |
+| `GET/POST/DELETE /api/doctor-links` | signed in | List, make (`{member, days, files}`) or stop (`{id}`) private doctor links |
+| `GET /d/[token]`, `GET /api/d/[token]/[file]` | anyone with the link | The doctor's read-only summary and its report files, until expiry or stop |
 | `POST /api/push/subscribe` | anyone | Save the push subscription with its schedule (times converted to UTC slots) |
 | `POST /api/push/tick` | scheduler (needs `PUSH_TICK_SECRET`) | Send reminders due in the current 15-minute slot |
 

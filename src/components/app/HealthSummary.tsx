@@ -43,7 +43,29 @@ export default function HealthSummary() {
   );
 }
 
-function Summary({ m }: { m: Member }) {
+type Shared = { token: string; created: string; expires: string; files: string[] };
+
+/** The doctor's view of a private doctor link (app/d/[token]): read-only, with report files. */
+export function SharedSummary({ member, token, created, expires, files }: { member: Member } & Shared) {
+  useLang();
+  useEffect(() => {
+    document.body.classList.add("print-a4", "doctor-view");
+    return () => document.body.classList.remove("print-a4", "doctor-view");
+  }, []);
+  return (
+    <>
+      <div className="a4-tools no-print doctor-bar">
+        <span className="muted small">🔒 {tr("Private, read-only link. Works until {date}.", { date: day(expires) })}</span>
+        <button type="button" className="btn" onClick={() => window.print()}>
+          🖨️ {tr("Print or save as PDF")}
+        </button>
+      </div>
+      <Summary m={member} shared={{ token, created, expires, files }} />
+    </>
+  );
+}
+
+function Summary({ m, shared }: { m: Member; shared?: Shared }) {
   const today = localIso();
   const md = m.medical ?? {};
   const b = bmi(m.weightKg, m.heightCm);
@@ -63,7 +85,11 @@ function Summary({ m }: { m: Member }) {
     <article className="a4-summary">
       <header>
         <h1>{tr("Health summary: {name}", { name: m.name })}</h1>
-        <p>{tr("Prepared on {date} with Fitly from what the family entered. Please verify with the patient.", { date: day(today) })}</p>
+        <p>
+          {shared
+            ? tr("Shared by the family on {date} through Fitly, from what they entered. Please verify with the patient.", { date: day(shared.created) })
+            : tr("Prepared on {date} with Fitly from what the family entered. Please verify with the patient.", { date: day(today) })}
+        </p>
       </header>
 
       <section>
@@ -163,7 +189,17 @@ function Summary({ m }: { m: Member }) {
                     {e.title}
                     {e.kind === "diagnosis" ? ` (${tr(e.status === "resolved" ? "Resolved" : "Ongoing")})` : ""}
                   </td>
-                  <td>{[e.result, e.doctor && `${tr("Dr.")} ${e.doctor}`, e.notes, e.files?.length && `📎 ${tr("{n} report files in Fitly", { n: e.files.length })}`].filter(Boolean).join(" · ")}</td>
+                  <td>
+                    {[e.result, e.doctor && `${tr("Dr.")} ${e.doctor}`, e.notes, !shared && e.files?.length && `📎 ${tr("{n} report files in Fitly", { n: e.files.length })}`].filter(Boolean).join(" · ")}
+                    {shared &&
+                      e.files
+                        ?.filter((f) => shared.files.includes(f.id))
+                        .map((f, i) => (
+                          <a key={f.id} className="doctor-file" href={`/api/d/${shared.token}/${f.id}`} target="_blank" rel="noopener noreferrer">
+                            📎 {f.mime === "application/pdf" ? tr("Report PDF {n}", { n: i + 1 }) : tr("Report photo {n}", { n: i + 1 })}
+                          </a>
+                        ))}
+                  </td>
                 </tr>
               ))}
             </tbody>

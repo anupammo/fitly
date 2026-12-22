@@ -15,6 +15,7 @@ import PeriodCard from "./PeriodCard";
 import VaccineCard from "./VaccineCard";
 import HealthLock, { HealthLockSettings } from "./HealthLock";
 import { UploadPending } from "./ReportFiles";
+import DoctorLinks from "./DoctorLinks";
 import type { HealthEntry } from "@/lib/medical";
 
 export default function HealthApp() {
@@ -96,6 +97,7 @@ export default function HealthApp() {
           ›
         </span>
       </Link>
+      <DoctorLinks key={`dl-${m.id}`} member={m} />
       <Link href={`/health/print?m=${m.id}`} className="card profile-ice">
         <span aria-hidden style={{ fontSize: "1.8rem" }}>
           🖨️

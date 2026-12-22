@@ -71,6 +71,11 @@ export default function PrivacyPage() {
         family&apos;s private file storage (up to 50 MB a family) so the people sharing your family can open them; nobody else can. Deleting
         a report, a record, your family&apos;s cloud copy or your account deletes them from our servers.
       </p>
+      <p>
+        If you make a private link for a doctor, we keep a copy of that person&apos;s health summary (and the report files you chose)
+        until the link ends: after 1, 7 or 30 days, or when you stop it. Anyone with the link can read it, so send it only to the doctor.
+        We store only a scrambled form of the link, the number of times it was opened and when.
+      </p>
 
       <h2 id="donation">Blood donation board</h2>
       <p>

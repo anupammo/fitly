@@ -85,5 +85,6 @@ export async function DELETE() {
   await sql()`DELETE FROM family_data WHERE user_id = ${me}`;
   await sql()`DELETE FROM family_snapshots WHERE user_id = ${me}`;
   await sql()`DELETE FROM health_files WHERE family_id = ${me}`;
+  await sql()`DELETE FROM doctor_links WHERE family_id = ${me}`;
   return Response.json({ ok: true }, { headers: noStore });
 }
