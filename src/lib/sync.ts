@@ -161,6 +161,18 @@ export const hasLocalChanges = (s: FamilyState) => state.user !== null && (!last
 
 /** Must match MAX_BYTES in app/api/sync/route.ts. */
 const SYNC_MAX_BYTES = 4_000_000;
+
+/** The upload, gzipped where the browser can (about 5 to 10 times smaller on mobile data). */
+async function packed(json: string): Promise<{ body: Blob; headers: Record<string, string> }> {
+  const plain = { body: new Blob([json]), headers: { "Content-Type": "application/json" } };
+  if (typeof CompressionStream === "undefined") return plain;
+  try {
+    const body = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).blob();
+    return { body, headers: { "Content-Type": "application/json", "X-Fitly-Gzip": "1" } };
+  } catch {
+    return plain;
+  }
+}
 class SyncTooBig extends Error {}
 let warnedTooBig = false;
 
@@ -171,12 +183,12 @@ export function syncNow(): Promise<void> {
     set({ phase: "syncing", error: null });
     try {
       const local = getFamily();
-      const body = JSON.stringify({ data: local });
-      if (new Blob([body]).size > SYNC_MAX_BYTES) throw new SyncTooBig();
+      const { body, headers } = await packed(JSON.stringify({ data: local }));
+      if (body.size > SYNC_MAX_BYTES) throw new SyncTooBig();
       const sentAt = Date.now();
       const res = await fetch("/api/sync", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body,
         cache: "no-store",
       });

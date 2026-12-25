@@ -6,10 +6,25 @@ import { sql } from "@/lib/db";
 import { dailyCopy, familyIdFor } from "@/lib/familyAccess";
 import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
 import { cleanUpload, keepProfiles } from "@/lib/familyGuard";
+import { gunzipSync } from "node:zlib";
 
 export const dynamic = "force-dynamic";
-/** Vercel accepts request bodies up to 4.5 MB; stay under it. Counted in bytes, not characters. */
+/** Vercel accepts request bodies up to 4.5 MB; stay under it. Counted in bytes, not characters.
+ *  Phones send the family gzipped (about 5 to 10 times smaller); unpacked it may be up to 20 MB. */
 const MAX_BYTES = 4_000_000;
+const MAX_UNPACKED = 20_000_000;
+
+async function readText(req: Request): Promise<string | null> {
+  const raw = Buffer.from(await req.arrayBuffer());
+  if (raw.length > MAX_BYTES) return null;
+  if (req.headers.get("x-fitly-gzip") !== "1") return raw.toString("utf8");
+  try {
+    return gunzipSync(raw, { maxOutputLength: MAX_UNPACKED }).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
 
 type Row = { data: FamilyState; updated_at: string };
 
@@ -42,8 +57,8 @@ export async function PUT(req: Request) {
   const userId = await familyIdFor(me);
   const owner = userId === me;
   if (await limited(req, "sync", 120, 60, userId)) return tooMany();
-  const text = await req.text();
-  if (Buffer.byteLength(text, "utf8") > MAX_BYTES) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
+  const text = await readText(req);
+  if (text === null) return Response.json({ error: "Too much data" }, { status: 413, headers: noStore });
   let body: unknown;
   try {
     body = JSON.parse(text);
