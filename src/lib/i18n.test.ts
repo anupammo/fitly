@@ -3,11 +3,14 @@ import * as f from "./family";
 import { insights } from "./habits";
 import { addDays } from "./calculators";
 import { ACTIVITY_LEVELS } from "./calculators";
-import { _setLangForTest, t, type Lang } from "./i18n";
+import { _addDictForTest, _setLangForTest, t, type Lang } from "./i18n";
 import { HI } from "./i18n-hi";
 import { BN } from "./i18n-bn";
 import { NUDGE_TEXT } from "./nudges";
 import { COUNTRIES, INDIA_STATES, regionTips } from "./regions";
+
+_addDictForTest("hi", HI);
+_addDictForTest("bn", BN);
 
 const today = "2026-12-10";
 const base = (over: Partial<f.Member> = {}): f.Member => ({

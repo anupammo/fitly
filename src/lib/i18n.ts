@@ -2,9 +2,8 @@
 // Language switch for the app screens. English strings are the keys; HI and BN map them to Hindi and Bengali.
 // Keys may hold {placeholders}. t("Drink {n} glasses", { n: 8 }) fills them in, and a string built
 // elsewhere ("Drink 8 glasses") is matched against the same key so library text translates too.
+// Hindi and Bengali are loaded only when chosen, so English readers do not download them.
 import { useSyncExternalStore } from "react";
-import { HI } from "./i18n-hi";
-import { BN } from "./i18n-bn";
 
 export type Lang = "en" | "hi" | "bn";
 export const LANGS: Record<Lang, { label: string; short: string; tag: string }> = {
@@ -12,7 +11,26 @@ export const LANGS: Record<Lang, { label: string; short: string; tag: string }> 
   hi: { label: "हिंदी", short: "हि", tag: "hi-IN" },
   bn: { label: "বাংলা", short: "বা", tag: "bn-IN" },
 };
-const DICTS: Record<Exclude<Lang, "en">, Record<string, string>> = { hi: HI, bn: BN };
+type Dict = Record<string, string>;
+const DICTS: Partial<Record<Exclude<Lang, "en">, Dict>> = {};
+const LOADERS: Record<Exclude<Lang, "en">, () => Promise<Dict>> = {
+  hi: () => import("./i18n-hi").then((m) => m.HI),
+  bn: () => import("./i18n-bn").then((m) => m.BN),
+};
+const loading: Partial<Record<Lang, Promise<void>>> = {};
+
+/** Fetch a language's words once (the service worker keeps them for offline use). */
+export function loadLang(l: Lang): Promise<void> {
+  if (l === "en" || DICTS[l]) return Promise.resolve();
+  return (loading[l] ??= LOADERS[l]().then(
+    (d) => {
+      DICTS[l] = d;
+    },
+    () => {
+      delete loading[l];
+    },
+  ));
+}
 const KEY = "fitly:lang";
 
 function stored(): Lang {
@@ -42,14 +60,18 @@ export function startLang() {
 export const getLang = () => lang;
 
 export function setLang(next: Lang, remember = true) {
-  lang = next;
   started = true;
   if (remember)
     try {
       localStorage.setItem(KEY, next);
     } catch {}
-  if (typeof document !== "undefined") document.documentElement.lang = LANGS[next].tag;
-  listeners.forEach((l) => l());
+  // Switch only once the words are here, so the screen never shows a mix.
+  void loadLang(next).then(() => {
+    if (next !== "en" && !DICTS[next]) return;
+    lang = next;
+    if (typeof document !== "undefined") document.documentElement.lang = LANGS[next].tag;
+    listeners.forEach((l) => l());
+  });
 }
 
 export function useLang(): Lang {
@@ -83,7 +105,7 @@ const patterns: Partial<Record<Lang, Pattern[]>> = {};
 function compiled(l: Exclude<Lang, "en">): Pattern[] {
   const have = patterns[l];
   if (have) return have;
-  const out = Object.entries(DICTS[l])
+  const out = Object.entries(DICTS[l] ?? {})
     .filter(([en]) => /\{\w+\}/.test(en))
     .map(([en, hi]) => {
       const names: string[] = [];
@@ -114,7 +136,9 @@ export function t(en: string, vars?: Vars): string {
 
 function translate(en: string, vars: Vars | undefined, depth: number): string {
   const l = lang === "en" ? "hi" : lang;
-  const exact = DICTS[l][en];
+  const dict = DICTS[l];
+  if (!dict) return vars ? fill(en, vars) : en;
+  const exact = dict[en];
   if (exact !== undefined) return vars ? fill(exact, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, typeof v === "string" ? translate(v, undefined, depth + 1) : v]))) : exact;
   if (vars) return fill(en, vars);
   if (depth > 3 || /^[\d\s.,:/%+-]*$/.test(en)) return en;
@@ -131,4 +155,9 @@ function translate(en: string, vars: Vars | undefined, depth: number): string {
 /** For tests: switch language without touching storage or the DOM. */
 export function _setLangForTest(l: Lang) {
   lang = l;
+}
+
+/** For tests: provide a language's words without a dynamic import. */
+export function _addDictForTest(l: Exclude<Lang, "en">, d: Dict) {
+  DICTS[l] = d;
 }
