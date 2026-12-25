@@ -39,6 +39,7 @@ import InsightsTeaser from "./InsightsTeaser";
 import RestCard from "./RestCard";
 import NutritionCard from "./NutritionCard";
 import SyncNudge from "./SyncNudge";
+import { dayOfUse, FULL_KEY, shows } from "@/lib/firstWeek";
 import { markDose, parseDoseReminder, doseId, dosesToday } from "@/lib/dayplan";
 
 /** What tapping a checklist card offers. */
@@ -61,6 +62,18 @@ export default function TodayApp() {
   const sync = useSync();
   const s = useFamily();
   const today = useMemo(() => (hydrated ? localIso() : "2000-01-01"), [hydrated]);
+  const [full, setFull] = useState(true);
+  useEffect(() => {
+    try {
+      setFull(localStorage.getItem(FULL_KEY) === "1");
+    } catch {}
+  }, []);
+  const showAll = () => {
+    try {
+      localStorage.setItem(FULL_KEY, "1");
+    } catch {}
+    setFull(true);
+  };
   const year = Number(today.slice(0, 4));
   const [adding, setAdding] = useState(false);
   const [pop, setPop] = useState<string | null>(null);
@@ -189,6 +202,7 @@ export default function TodayApp() {
 
   const active: Member = s.members.find((m) => m.id === s.activeId) ?? s.members[0];
   const me = pickMe(s, sync.user?.id) ?? active;
+  const day = dayOfUse(s, today, full);
   const p = dayProgress(active, s.logs[today], today);
   const fam = familyStats(s, today);
   const lvl = levelFor(fam.xp);
@@ -266,12 +280,13 @@ export default function TodayApp() {
       <WhoAmICard />
       <Tour />
       <PendingLogs key={`log-${active.id}`} member={active} days={TODAY_DAYS} />
+      <SyncNudge place="top" />
       <HealthNudge key={`hn-${active.id}`} member={active} />
-      <WellbeingCard key={`wb-${active.id}`} member={active} today={today} />
+      {shows(day, "wellbeing") && <WellbeingCard key={`wb-${active.id}`} member={active} today={today} />}
       <MorningSleep key={active.id} member={active} today={today} />
       <MedsCard key={`meds-${active.id}`} member={active} today={today} />
       <DayPlan key={`plan-${active.id}`} member={active} today={today} />
-      <TeaCard key={`tea-${active.id}`} member={active} today={today} />
+      {shows(day, "tea") && <TeaCard key={`tea-${active.id}`} member={active} today={today} />}
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">
@@ -354,10 +369,10 @@ export default function TodayApp() {
         </div>
       </section>
 
-      <InsightsTeaser key={`ins-${active.id}`} member={active} today={today} />
+      {shows(day, "insights") && <InsightsTeaser key={`ins-${active.id}`} member={active} today={today} />}
       <StepsCard key={`steps-${active.id}`} member={active} today={today} />
-      <NutritionCard key={`nutri-${active.id}`} member={active} today={today} />
-      <RestCard key={`rest-${active.id}`} member={active} today={today} />
+      {shows(day, "food") && <NutritionCard key={`nutri-${active.id}`} member={active} today={today} />}
+      {shows(day, "rest") && <RestCard key={`rest-${active.id}`} member={active} today={today} />}
       <SyncNudge />
 
       <section className="section-tight" id="checklist">
@@ -465,7 +480,18 @@ export default function TodayApp() {
         </section>
       )}
 
-      <ChallengeCard />
+      {shows(day, "challenge") && <ChallengeCard />}
+      {day !== null && (
+        <section className="card first-week" aria-label={tr("More in Fitly")}>
+          <p>
+            <b>{tr("Day {n} with Fitly", { n: Math.min(day, 7) })}</b>
+            <small className="muted">{tr("We're keeping Today simple while you settle in. Food, rest, insights and challenges appear over the first week.")}</small>
+          </p>
+          <button type="button" className="btn btn-ghost small-btn" onClick={showAll}>
+            {tr("Show everything now")}
+          </button>
+        </section>
+      )}
 
       <section className="quick-grid">
         <Link href="/checkin" className="quick">

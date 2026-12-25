@@ -1724,3 +1724,26 @@ body.doctor-view .site-footer nav, body.doctor-view .pwa-stack, body.doctor-view
 .dl-list li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
 .dl-list li > div:first-child { display: grid; gap: 2px; }
 .link-button.danger { color: #c0392b; }
+
+/* Touch targets: at least 44 px on phones (Apple and Google guidance), so older hands hit the right thing.
+   The header icons keep their look; an invisible ring around each takes the tap. Links inside sentences are left as text. */
+@media (pointer: coarse) {
+  .btn, .btn-sm, .small-btn, .chip-btn, a.chip-btn, .chips button, .chip-link, a.chip-stat, .plus { min-height: 44px; }
+  .plus { min-width: 44px; }
+  .link-button { display: inline-flex; align-items: center; min-height: 44px; }
+  .badge-go, .meds-count, .pb-family { display: inline-flex; align-items: center; min-height: 44px; }
+  .pwa-close { min-width: 44px; min-height: 44px; }
+  .site-header .header-share, .site-header .header-settings, .site-header .header-install { position: relative; }
+  .site-header .header-share::after, .site-header .header-settings::after, .site-header .header-install::after { content: ""; position: absolute; inset: -5px; }
+  .site-header .logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-footer nav { gap: 0 18px; }
+  .site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+}
+@media (pointer: coarse) {
+  .chips > a, .segmented > button, a.level-bar { min-height: 44px; }
+  .chips > a { display: inline-flex; align-items: center; }
+}
+.sync-urgent { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 10%, var(--surface)); }
+.first-week { display: grid; gap: 10px; } .first-week p { margin: 0; display: grid; gap: 4px; } .first-week .btn { justify-self: start; }
+.first-week b, .sync-nudge b { color: var(--text); }

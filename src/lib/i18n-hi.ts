@@ -2756,4 +2756,13 @@ export const HI: Record<string, string> = {
   "Your family has 20 doctor links open. Stop some old ones first.": "आपके परिवार के 20 डॉक्टर लिंक खुले हैं। पहले कुछ पुराने बंद करें।",
   "This health file is too large to share as a link. Use the printable summary instead.": "यह स्वास्थ्य फ़ाइल लिंक से भेजने के लिए बहुत बड़ी है। इसकी जगह प्रिंट वाला सारांश इस्तेमाल करें।",
   "Sign in to make a doctor link": "डॉक्टर लिंक बनाने के लिए साइन इन करें",
+  "Keep your data safe": "अपना डेटा सुरक्षित रखें",
+  "Your family's health data is only on this phone": "आपके परिवार का स्वास्थ्य डेटा सिर्फ़ इसी फ़ोन पर है",
+  "Clearing the browser, a full phone or a new phone would lose it. Sign in with Google to keep a private copy, or save a backup file.": "ब्राउज़र साफ़ करने, फ़ोन भर जाने या नया फ़ोन लेने पर यह खो जाएगा। निजी कॉपी रखने के लिए Google से साइन इन करें, या बैकअप फ़ाइल सेव करें।",
+  "Sign in with Google so your logs are backed up and work on every phone in the family.": "Google से साइन इन करें ताकि आपके लॉग का बैकअप रहे और परिवार के हर फ़ोन पर चलें।",
+  "Backup file": "बैकअप फ़ाइल",
+  "More in Fitly": "Fitly में और भी",
+  "Day {n} with Fitly": "Fitly के साथ दिन {n}",
+  "We're keeping Today simple while you settle in. Food, rest, insights and challenges appear over the first week.": "शुरुआत में हम 'आज' को सरल रख रहे हैं। खाना, आराम, इनसाइट और चैलेंज पहले हफ़्ते में धीरे-धीरे आएँगे।",
+  "Show everything now": "अभी सब दिखाएँ",
 };

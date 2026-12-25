@@ -2721,4 +2721,13 @@ export const BN: Record<string, string> = {
   "Your family has 20 doctor links open. Stop some old ones first.": "আপনার পরিবারের ২০টি ডাক্তার লিঙ্ক খোলা আছে। আগে কিছু পুরনো বন্ধ করুন।",
   "This health file is too large to share as a link. Use the printable summary instead.": "এই স্বাস্থ্য ফাইল লিঙ্কে পাঠানোর জন্য খুব বড়। বদলে প্রিন্টের সারাংশ ব্যবহার করুন।",
   "Sign in to make a doctor link": "ডাক্তার লিঙ্ক তৈরি করতে সাইন ইন করুন",
+  "Keep your data safe": "আপনার ডেটা নিরাপদ রাখুন",
+  "Your family's health data is only on this phone": "আপনার পরিবারের স্বাস্থ্য-তথ্য শুধু এই ফোনেই আছে",
+  "Clearing the browser, a full phone or a new phone would lose it. Sign in with Google to keep a private copy, or save a backup file.": "ব্রাউজার মুছলে, ফোন ভরে গেলে বা নতুন ফোনে গেলে এটি হারিয়ে যাবে। ব্যক্তিগত কপি রাখতে Google দিয়ে সাইন ইন করুন, বা ব্যাকআপ ফাইল সেভ করুন।",
+  "Sign in with Google so your logs are backed up and work on every phone in the family.": "Google দিয়ে সাইন ইন করুন, যাতে আপনার লগের ব্যাকআপ থাকে আর পরিবারের প্রতিটি ফোনে চলে।",
+  "Backup file": "ব্যাকআপ ফাইল",
+  "More in Fitly": "Fitly-তে আরও",
+  "Day {n} with Fitly": "Fitly-র সঙ্গে দিন {n}",
+  "We're keeping Today simple while you settle in. Food, rest, insights and challenges appear over the first week.": "শুরুতে আমরা 'আজ' সহজ রাখছি। খাবার, বিশ্রাম, ইনসাইট আর চ্যালেঞ্জ প্রথম সপ্তাহে ধীরে ধীরে আসবে।",
+  "Show everything now": "এখনই সব দেখান",
 };

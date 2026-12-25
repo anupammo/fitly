@@ -8,6 +8,7 @@ import { syncNow, useSync } from "@/lib/sync";
 import { setAlertPrefs, cleanPrefs } from "@/lib/alerts";
 import { t as tr, useLang } from "@/lib/i18n";
 import Icon3D from "@/components/Icon3D";
+import { markBackedUp } from "@/lib/dataSafety";
 
 const EXTRA_KEYS = ["fitly:alerts:v1", "fitly:lang"];
 
@@ -63,6 +64,7 @@ export default function BackupCard() {
     setBusy(true);
     try {
       await deliver(await packBackup({ family: getFamily(), extras: extras() }, lock));
+      markBackedUp();
       setMsg(tr("Backup saved. Keep the file somewhere safe; only Fitly can open it."));
       setMode("idle");
       setPass("");
