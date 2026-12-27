@@ -100,7 +100,7 @@ export default function PrivacyPage() {
       <h2>Who processes it for us</h2>
       <ul>
         <li>
-          <b>Vercel</b> (hosting, USA): serves the app and runs its server code.
+          <b>Vercel</b> (hosting, USA company): serves the app worldwide and runs its server code in Singapore, next to the database.
         </li>
         <li>
           <b>Neon</b> (database and sign-in, Singapore region): stores the data listed above.
@@ -132,6 +132,54 @@ export default function PrivacyPage() {
         When you delete your account, your data is removed at once and database backups roll off within 7 days.
       </p>
 
+      <h2>Problem reports</h2>
+      <p>
+        When a screen crashes or a save fails, Fitly records the kind of problem and a short technical note (for example &quot;sync failed:
+        timeout&quot;) so it can be fixed. These notes hold no health data or names and are deleted after 30 days.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>Under the Digital Personal Data Protection Act, 2023 you can:</p>
+      <ul>
+        <li>
+          <b>See</b> what we hold: <Link href="/settings#privacy">Download my data</Link>.
+        </li>
+        <li>
+          <b>Correct</b> it: edit any profile or log in the app; the change syncs to the cloud copy.
+        </li>
+        <li>
+          <b>Erase</b> it: <Link href="/delete-account">delete your account</Link>, or remove single profiles, records and files.
+        </li>
+        <li>
+          <b>Withdraw consent</b> at any time: sign out and delete the cloud copy in <Link href="/account">Account and backup</Link>. Fitly keeps
+          working on your phone without an account.
+        </li>
+        <li>
+          <b>Nominate</b> someone to act for you if you die or cannot act: tell us through <Link href="/help">Help and feedback</Link>.
+        </li>
+        <li>
+          <b>Complain</b> to our grievance officer (below), and if you are not satisfied, to the Data Protection Board of India.
+        </li>
+      </ul>
+
+      <h2>Consent</h2>
+      <p>
+        You agree to this policy when you sign in. You choose separately to share each optional item: a phone number, a doctor link, the blood
+        donation board, Health Connect steps and notifications. Turning one off stops it at once.
+      </p>
+
+      <h2>If something goes wrong</h2>
+      <p>
+        If a data breach could affect you, we will tell you through the app and by email without delay, and report it to the Data Protection
+        Board of India as the law requires.
+      </p>
+
+      <h2 id="grievance">Grievance officer</h2>
+      <p>
+        Anupam Mondal, Fitly. Write through <Link href="/help">Help and feedback</Link> and choose &quot;Problem&quot;; we reply within 7 days and
+        resolve complaints within 30 days.
+      </p>
+
       <h2>Your choices</h2>
       <ul>
         <li>
@@ -147,7 +195,12 @@ export default function PrivacyPage() {
           Questions or a complaint: <Link href="/help">Help and feedback</Link>.
         </li>
       </ul>
-      <p className="muted small">Health information in Fitly is general guidance, not medical advice. See the <Link href="/about">medical disclaimer</Link>.</p>
+      <h2>Changes to this policy</h2>
+      <p>If we change what we collect or why, we will show a notice in the app before the change applies.</p>
+      <p className="muted small">
+        Last updated 27 December 2026. Also read the <Link href="/terms">terms of use</Link>. Health information in Fitly is general guidance, not
+        medical advice. See the <Link href="/about">medical disclaimer</Link>.
+      </p>
     </div>
   );
 }

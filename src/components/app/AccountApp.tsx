@@ -72,6 +72,9 @@ export function GoogleButton({ next = "/account", label }: { next?: string; labe
         <GoogleMark /> {busy ? tr("Opening Google…") : label ?? tr("Continue with Google")}
       </button>
       {err && <p className="form-error">{err}</p>}
+      <p className="small muted consent-line">
+        {tr("By signing in you agree to the")} <Link href="/terms">{tr("Terms")}</Link> {tr("and")} <Link href="/privacy">{tr("Privacy policy")}</Link>.
+      </p>
     </>
   );
 }

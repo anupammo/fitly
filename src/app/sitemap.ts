@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: u("/install"), changeFrequency: "monthly", priority: 0.5 },
     { url: u("/about"), changeFrequency: "yearly", priority: 0.3 },
     { url: u("/privacy"), changeFrequency: "yearly", priority: 0.3 },
+    { url: u("/terms"), changeFrequency: "yearly", priority: 0.2 },
     { url: u("/help"), changeFrequency: "monthly", priority: 0.4 },
     { url: u("/delete-account"), changeFrequency: "yearly", priority: 0.2 },
     ...TOOLS.map((t) => ({ url: u(`/tools/${t.slug}`), changeFrequency: "monthly" as const, priority: 0.8 })),
