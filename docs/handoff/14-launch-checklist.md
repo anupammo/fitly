@@ -42,7 +42,7 @@
 | ✅ | Account deletion that removes the family copy, push subscriptions and settings from the database (Play Store requires an in-app path **and** a web link) | Dev | Blocker |
 | ◐ 🔑 | Privacy policy with DPDP rights, consent, breach notice and grievance officer, plus `/terms`, are live as drafts. **A lawyer must review** them, and a grievance email must be added | Legal | Blocker |
 | ✅ | Consent screen for children's profiles (a parent adds them; no child signs in) | Legal | Blocker |
-| ☐ | Cookie and analytics notice once analytics is added | Legal | Should |
+| ✅ | Analytics notice: `/privacy#analytics` (no cookies, so no cookie banner needed) | Legal | Should |
 | ✅ | Third-party list (Vercel, Neon, Google, Twilio when enabled, push services) on the privacy page | Legal | Should |
 | ☐ | Data processing terms of each third party saved | Legal | Should |
 | ✅ | Security review: run `/security-review`, dependency audit (`npm audit`), headers (CSP, HSTS), rate limits on `/api/*`, secrets only in Vercel env | Dev | Blocker |
@@ -59,7 +59,7 @@
 | ☐ | Database restore drill done once (restore a snapshot to a branch, check the data) | Ops | Blocker |
 | ✅ | `/api/health` route that pings the database (06 #6) | Dev | Blocker |
 | ✅ | Monitoring and alerts: sync errors, push failures and crashes go to `ops_events`; admins get a phone alert (max 1/hour); Admin → System health shows the 15-minute heartbeat. Optional: an outside uptime monitor on `/api/health` for email alerts | Ops | Blocker |
-| ☐ 🔑 | Analytics choice (Vercel Web Analytics or Plausible) and the funnel: install, push opt-in, first tick, D1/D7/D30 (06 #2) | Prod | Should |
+| ◐ | Analytics: Vercel Web Analytics on (Dec 27), cookieless, query strings and doctor-link tokens stripped, opt-out in Settings. Funnel events (custom events) need Vercel Pro; the admin dashboard already shows active families and activation | Prod | Should |
 | ✅ | Load test (Dec 27, local 4 cores): pages 880–1,470 req/s, share page 335 req/s, preview image 48/s (now edge-cached a week). Worst-case family (8 people, 2 years) is 1.24 MB, 26 KB gzipped, 44 ms server work per sync. Push sends capped at 50 at a time | Dev | Should |
 | ✅ | Production deploys from the release branch via Vercel; previews per commit | Dev | Blocker |
 

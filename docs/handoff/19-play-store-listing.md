@@ -121,7 +121,7 @@ Answer from what the app actually does (see `/privacy`).
 | Health and fitness: Fitness info | Collected, optional (steps from Health Connect, activity, sleep). Purpose: app functionality |
 | Photos and files | Collected, optional (report photos/PDFs the user uploads). Purpose: app functionality |
 | Location: Approximate | Collected, optional, only when the user looks up their area; not stored beyond state and district. Purpose: app functionality |
-| App activity / analytics | **Not collected** (no analytics SDK) |
+| App activity: App interactions | Collected (page views only, anonymous, no cookies or IDs; user can switch off in Settings). Purpose: analytics. Not linked to the user's identity |
 | App info and performance: Crash logs | Collected (crash message only, no personal data). Purpose: analytics/diagnostics |
 | Device or other IDs | **Not collected** |
 | Is data processed ephemerally? | No |

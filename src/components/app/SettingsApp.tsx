@@ -16,6 +16,7 @@ import SetupMeter from "./SetupMeter";
 import DeleteAccount from "./DeleteAccount";
 import { usePeople } from "@/lib/people";
 import BackupCard from "./BackupCard";
+import { ANALYTICS_OFF } from "@/components/SiteAnalytics";
 import { useAlertPrefs } from "./AlertWatcher";
 import { ALERT_LEVELS, buzz, PATTERNS, playTone, ring, setAlertPrefs, TONES, type AlertLevel, type Pattern, type Tone } from "@/lib/alerts";
 import RegionCard from "./RegionCard";
@@ -123,6 +124,32 @@ function AlertSettings() {
       </div>
       <p className="muted small">{tr("Saved on this phone. Notifications when Fitly is closed use your phone's notification sound; the tone plays when Fitly is open.")}</p>
     </div>
+  );
+}
+
+// ---------- Anonymous page counts ----------
+function AnalyticsToggle() {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    try {
+      setOn(localStorage.getItem(ANALYTICS_OFF) !== "1");
+    } catch {}
+  }, []);
+  const set = (v: boolean) => {
+    setOn(v);
+    try {
+      if (v) localStorage.removeItem(ANALYTICS_OFF);
+      else localStorage.setItem(ANALYTICS_OFF, "1");
+    } catch {}
+  };
+  return (
+    <label className="toggle-row">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
+      <span>
+        {tr("Count my visits anonymously")}
+        <small className="muted"> {tr("Only which pages are opened, with no cookies, names or health data. Helps us see what to improve.")}</small>
+      </span>
+    </label>
   );
 }
 
@@ -684,6 +711,7 @@ export default function SettingsApp() {
           <li><Link href="/privacy"><Icon3D name="lock" size={26} /> {tr("How Fitly handles your data")}</Link></li>
           <li><Link href="/help"><Icon3D name="chat" size={26} /> {tr("Help and feedback")}</Link></li>
         </ul>
+        <AnalyticsToggle />
         <div className="danger-zone">
           <DeleteAccount />
         </div>

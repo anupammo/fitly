@@ -89,7 +89,7 @@ export default function PrivacyPage() {
       <h2>Why we use it</h2>
       <p>
         Only to run Fitly for you: sync, sharing with your family, reminders and support. We do not sell data, show ads, or use your health data
-        to train models. We do not use analytics or advertising cookies today; if that changes we will ask first.
+        to train models. We use no advertising and no cookies for tracking.
       </p>
       <p>
         To decide what to improve, Fitly&apos;s owners see combined totals across all signed-in families, such as how many families were
@@ -97,10 +97,19 @@ export default function PrivacyPage() {
         than 10 are hidden. Every time an owner opens these totals it is logged.
       </p>
 
+      <h2 id="analytics">Anonymous page counts</h2>
+      <p>
+        To see which pages help people, Fitly counts page visits with Vercel Web Analytics. It uses no cookies and no ID that follows you between
+        days or sites. It records the page address without anything after &quot;?&quot; (so no names or codes from shared links), private doctor
+        links are blanked, and it never sees what you log. It also records the country, browser and device type. You can switch it off on your
+        phone in <Link href="/settings#privacy">Settings → Notifications and privacy</Link>.
+      </p>
+
       <h2>Who processes it for us</h2>
       <ul>
         <li>
-          <b>Vercel</b> (hosting, USA company): serves the app worldwide and runs its server code in Singapore, next to the database.
+          <b>Vercel</b> (hosting, USA company): serves the app worldwide, runs its server code in Singapore next to the database, and counts
+          anonymous page visits.
         </li>
         <li>
           <b>Neon</b> (database and sign-in, Singapore region): stores the data listed above.

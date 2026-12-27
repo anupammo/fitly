@@ -2758,4 +2758,6 @@ export const BN: Record<string, string> = {
   "Check your BMI, free": "বিনামূল্যে আপনার BMI দেখুন",
   "Start your family's plan, free": "বিনামূল্যে পরিবারের প্ল্যান শুরু করুন",
   "No sign-up needed. Works in Hindi, Bengali and English.": "সাইন-আপ লাগে না। হিন্দি, বাংলা আর ইংরেজিতে চলে।",
+  "Count my visits anonymously": "আমার ভিজিট বেনামে গুনুন",
+  "Only which pages are opened, with no cookies, names or health data. Helps us see what to improve.": "শুধু কোন পেজ খোলা হলো, কুকি, নাম বা স্বাস্থ্য-তথ্য ছাড়া। এতে বুঝি কী আরও ভালো করতে হবে।",
 };

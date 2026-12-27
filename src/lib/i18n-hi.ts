@@ -2793,4 +2793,6 @@ export const HI: Record<string, string> = {
   "Check your BMI, free": "अपना BMI मुफ़्त जाँचें",
   "Start your family's plan, free": "अपने परिवार का प्लान मुफ़्त शुरू करें",
   "No sign-up needed. Works in Hindi, Bengali and English.": "साइन-अप की ज़रूरत नहीं। हिंदी, बांग्ला और अंग्रेज़ी में चलता है।",
+  "Count my visits anonymously": "मेरी विज़िट गुमनाम रूप से गिनें",
+  "Only which pages are opened, with no cookies, names or health data. Helps us see what to improve.": "सिर्फ़ कौन से पेज खुले, बिना कुकी, नाम या स्वास्थ्य डेटा के। इससे हमें पता चलता है क्या बेहतर करना है।",
 };
