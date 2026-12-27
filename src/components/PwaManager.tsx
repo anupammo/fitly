@@ -96,8 +96,12 @@ export default function PwaManager() {
   useEffect(() => {
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
     let reloading = false;
+    // On the very first visit there is no worker yet; when it installs it takes over the page
+    // (clients.claim) and fires controllerchange. Reloading then would wipe whatever the person had
+    // started (for example the new-profile form), so reload only when an older version is replaced.
+    const hadController = Boolean(navigator.serviceWorker.controller);
     const onControllerChange = () => {
-      if (reloading) return;
+      if (reloading || !hadController) return;
       reloading = true;
       window.location.reload();
     };
