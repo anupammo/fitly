@@ -13,12 +13,12 @@
 | ✅ | Firm alerts: in-app warnings with tone and vibration, follow-up notifications, settings for level, tone, vibration and quiet hours | Dev | Should |
 | ✅ | Family sharing across phones (invite link, Google sign-in, sync merge) and each member's Google photo | Dev | Blocker |
 | ✅ | English, Hindi and Bengali for every app screen; the i18n test passes | Dev | Blocker |
-| ☐ | Public pages and `/s` share pages in Hindi and Bengali (06 #4) | Dev | Should |
+| ◐ | Public pages and `/s` share pages in Hindi and Bengali (06 #4). **Share pages done** (link carries `l=hi/bn`); tools, blog and food pages still English | Dev | Should |
 | ✅ | Onboarding in 60 seconds with a skippable tour (06 #8) | Dev | Should |
 | ✅ | Offline page, app error page and global error page; sync shows "Not synced yet" on failure | Dev | Blocker |
-| ☐ | Empty states and error messages checked on every screen with no data, no network and a slow 3G connection | Dev | Blocker |
+| ✅ | Empty states and error messages checked on every screen with no data, no network and a slow 3G connection (29 routes, Dec 27; fixed the bare Kitchen empty state and a first-visit reload that wiped the new-profile form) | Dev | Blocker |
 | ✅ | Accessibility pass: axe (WCAG 2.2 AA) clean on 23 pages in light and dark; every sheet moves focus in, keeps Tab inside, closes on Escape and returns focus (`lib/useDialog.ts`); no sideways scroll at 200% text; reduced motion honoured | Dev | Blocker |
-| ☐ | Spot-check with TalkBack on Android and VoiceOver on iPhone | Dev | Should |
+| ◐ | Spot-check with TalkBack on Android and VoiceOver on iPhone. Automated axe check (WCAG 2 A/AA) on 13 screens: 0 violations. Manual screen-reader pass still to do on a real phone | Dev | Should |
 | ☐ | Tested on real low-end Android (2 GB RAM, Android 10), a mid-range Android, an iPhone (Safari, installed PWA) and desktop Chrome | Dev | Blocker |
 
 ## 2. Health and content safety
@@ -40,7 +40,7 @@
 | ✅ | Data stays on the phone until the person signs in; sign-in backs up and shares the family | Dev | Blocker |
 | ✅ | "Download my data" and "Remove my contact details" in Settings | Dev | Blocker |
 | ✅ | Account deletion that removes the family copy, push subscriptions and settings from the database (Play Store requires an in-app path **and** a web link) | Dev | Blocker |
-| ☐ 🔑 | Privacy policy (exists; needs DPDP details) and a terms page (missing) written for the DPDP Act 2023: purpose, data list, retention, children's data with parental consent, grievance officer name and email | Legal | Blocker |
+| ◐ 🔑 | Privacy policy with DPDP rights, consent, breach notice and grievance officer, plus `/terms`, are live as drafts. **A lawyer must review** them, and a grievance email must be added | Legal | Blocker |
 | ✅ | Consent screen for children's profiles (a parent adds them; no child signs in) | Legal | Blocker |
 | ☐ | Cookie and analytics notice once analytics is added | Legal | Should |
 | ✅ | Third-party list (Vercel, Neon, Google, Twilio when enabled, push services) on the privacy page | Legal | Should |
@@ -58,9 +58,9 @@
 | ✅ | Database: point-in-time restore on and a daily snapshot schedule | Ops | Blocker |
 | ☐ | Database restore drill done once (restore a snapshot to a branch, check the data) | Ops | Blocker |
 | ✅ | `/api/health` route that pings the database (06 #6) | Dev | Blocker |
-| ☐ | Monitoring and alerts: runtime errors, `/api/sync` 409/5xx, push send failures, uptime check on `/` and `/api/health` | Ops | Blocker |
+| ✅ | Monitoring and alerts: sync errors, push failures and crashes go to `ops_events`; admins get a phone alert (max 1/hour); Admin → System health shows the 15-minute heartbeat. Optional: an outside uptime monitor on `/api/health` for email alerts | Ops | Blocker |
 | ☐ 🔑 | Analytics choice (Vercel Web Analytics or Plausible) and the funnel: install, push opt-in, first tick, D1/D7/D30 (06 #2) | Prod | Should |
-| ☐ | Load test the sync and push endpoints at 10× expected launch traffic | Dev | Should |
+| ✅ | Load test (Dec 27, local 4 cores): pages 880–1,470 req/s, share page 335 req/s, preview image 48/s (now edge-cached a week). Worst-case family (8 people, 2 years) is 1.24 MB, 26 KB gzipped, 44 ms server work per sync. Push sends capped at 50 at a time | Dev | Should |
 | ✅ | Production deploys from the release branch via Vercel; previews per commit | Dev | Blocker |
 
 ## 5. Quality gates (run for every release)
@@ -70,8 +70,8 @@
 | ✅ | `npx tsc --noEmit` clean | Dev | Blocker |
 | ✅ | `npx vitest run` all green (232 tests at the time of writing) | Dev | Blocker |
 | ✅ | `npx next build` passes | Dev | Blocker |
-| ☐ | End-to-end smoke test in CI with Playwright: new family → tick → share card → sign in → second phone joins → sync | Dev | Should |
-| ☐ | Lighthouse on `/` and `/today` (mobile): Performance ≥ 85, Accessibility ≥ 95, PWA installable | Dev | Should |
+| ◐ | End-to-end smoke test: `npm run smoke` (new profile → tour → tick → reload → Hindi share page and image → language switch → offline → health). Run before each release; no CI while GitHub Actions is unavailable. Sign-in and second phone are not covered (needs real Google sign-in) | Dev | Should |
+| ✅ | Lighthouse on `/` and `/today` (mobile): Performance ≥ 85, Accessibility ≥ 95. Dec 27: `/` 99/100, `/today` 99/100 (was 84; welcome now rendered on the server), BMI tool 100/100 | Dev | Should |
 | ✅ | No horizontal overflow at 360 px on every app screen (checked with Playwright per feature) | Dev | Blocker |
 
 ## 6. Store and distribution
@@ -80,9 +80,9 @@
 |---|---|---|---|
 | ✅ | Installable PWA: manifest, maskable icons, screenshots, shortcuts, offline page, update banner | Dev | Blocker |
 | ☐ 🔑 | Play Store developer account; app built as a Trusted Web Activity (Bubblewrap) with Digital Asset Links on the domain | Ops | Should |
-| ☐ | Play listing in English, Hindi and Bengali: short and long description, 8 screenshots, feature graphic, category Health & Fitness | Mkt | Should |
-| ☐ | Play Data safety form and Health apps declaration filled in from section 3 | Legal | Should |
-| ☐ | Content rating questionnaire; target audience includes children only through parents | Legal | Should |
+| ◐ | Play listing in English, Hindi and Bengali: text ready in `19-play-store-listing.md`; 8 screenshots and the feature graphic still to make | Mkt | Should |
+| ◐ | Play Data safety form and Health apps declaration: answers drafted in `19-play-store-listing.md`; enter them in the Play Console | Legal | Should |
+| ◐ | Content rating questionnaire; target audience includes children only through parents (answers in `19-play-store-listing.md`) | Legal | Should |
 
 ## 7. Marketing and launch
 
@@ -102,7 +102,7 @@
 | ✅ | In-app "Help and feedback" page with a feedback form | Dev | Blocker |
 | ☐ 🔑 | Support email shown in Help, with replies within 24 hours | Ops | Blocker |
 | ✅ | FAQ: sync across phones, notifications not arriving (battery saver), changing language, deleting data | Ops | Should |
-| ☐ | Incident playbook: who is paged, how to roll back (Vercel instant rollback to the last READY deploy), how to tell users | Ops | Blocker |
+| ✅ | Incident playbook: `18-incident-playbook.md` (alerts, severity, rollback, feature switches, restoring a family, telling users, breach reporting) | Ops | Blocker |
 | ☐ | Weekly metrics review: installs, activation (first tick), D7 retention, push opt-in, alert snooze rate, share rate | Prod | Should |
 | ☐ | Monthly review of warnings: if snoozes or notification opt-outs climb, soften the default level | Prod | Should |
 

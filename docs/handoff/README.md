@@ -27,6 +27,8 @@ Each file stands on its own, so you can share one without the others.
 | 15 | [15-dashboard-design.md](15-dashboard-design.md) | building analytics or a dashboard over local health data | requirements, data limits (45-day diary), architecture, metric definitions, UI, trade-offs and tests for the signed-in insights dashboard |
 | 16 | [16-admin-dashboard-design.md](16-admin-dashboard-design.md) | building an owner/admin area over user data | admin access, audit log, aggregate-only metrics with small-group suppression, app settings (banner, maintenance, feature switches), metric definitions and scaling plan |
 | 17 | [17-android-app.md](17-android-app.md) | shipping the Android app or reading phone health data | Trusted Web Activity shell, Health Connect step bridge, the URL-fragment hand-off, step merge rules, Digital Asset Links, signing, CI and the Play Store health declarations |
+| 18 | [18-incident-playbook.md](18-incident-playbook.md) | something is broken in production | How alerts reach you, severity levels, instant rollback, switching features off, restoring a family from snapshots, telling users, breach reporting, incident log |
+| 19 | [19-play-store-listing.md](19-play-store-listing.md) | publishing the Android app | Store name and descriptions in English, Hindi and Bengali, graphics list, Data safety answers, Health apps declaration, content rating |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph
