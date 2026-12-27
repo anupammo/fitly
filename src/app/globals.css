@@ -517,7 +517,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; min-hei
 .fl-3 { left: 10%; bottom: 14%; }
 .fl-4 { right: 8%; bottom: 20%; }
 .fl-5 { right: 18%; top: 46%; }
-.xp-bubble { background: #fff; color: #c27a00; font-weight: 900; padding: 6px 12px; border-radius: 999px; box-shadow: var(--shadow-lg); animation: float 4s ease-in-out infinite; }
+.xp-bubble { background: #fff; color: #8f5400; font-weight: 900; padding: 6px 12px; border-radius: 999px; box-shadow: var(--shadow-lg); animation: float 4s ease-in-out infinite; }
 .feature-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .feature { padding: 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
 .feature h3 { margin: 10px 0 4px; font-size: 1.08rem; }
@@ -1747,3 +1747,4 @@ body.doctor-view .site-footer nav, body.doctor-view .pwa-stack, body.doctor-view
 .sync-urgent { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 10%, var(--surface)); }
 .first-week { display: grid; gap: 10px; } .first-week p { margin: 0; display: grid; gap: 4px; } .first-week .btn { justify-self: start; }
 .first-week b, .sync-nudge b { color: var(--text); }
+.empty-state { display: grid; gap: 12px; justify-items: start; } .empty-state h1 { margin: 0; font-size: 1.5rem; }

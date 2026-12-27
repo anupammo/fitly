@@ -41,9 +41,13 @@ export default function KitchenApp() {
   if (!hydrated) return <div className="skeleton" aria-busy="true" />;
   if (!s.members.length)
     return (
-      <p className="muted">
-        {tr("Add your family first.")} <Link href="/today">{tr("Start")}</Link>
-      </p>
+      <section className="card empty-state">
+        <h1>{tr("Family kitchen")}</h1>
+        <p className="muted">{tr("Add your family first. Then tick what you usually cook and drink, and Fitly shows what's in season and the vitamins your kitchen gives.")}</p>
+        <Link href="/today" className="btn">
+          {tr("Start")}
+        </Link>
+      </section>
     );
 
   const save = (items: string[]) => updateFamily((st) => ({ ...st, kitchen: { items: [...new Set(items)], at: new Date().toISOString() } }));

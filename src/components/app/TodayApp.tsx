@@ -174,7 +174,18 @@ export default function TodayApp() {
     fx({ kind: "toast", text: tr("Added a glass of water for {name}: {n} today ({vol})", { name: m.name, n: v, vol: waterVolume(v) }) });
   }, [hydrated]);
 
-  if (!hydrated) return <div className="skeleton" aria-busy="true" />;
+  // Before the app starts, the server's HTML shows the welcome screen to new visitors and a
+  // placeholder to families (the <head> script marks them with html[data-family]), so a first
+  // visit paints real content at once instead of waiting for the JavaScript.
+  if (!hydrated)
+    return (
+      <>
+        <div className="skeleton for-returning" aria-busy="true" />
+        <div className="for-new">
+          <Welcome onStart={() => setAdding(true)} />
+        </div>
+      </>
+    );
 
   if (adding)
     return (
