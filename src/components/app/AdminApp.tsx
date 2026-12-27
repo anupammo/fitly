@@ -2,7 +2,8 @@
 // Owner dashboard: growth, engagement, retention, feature use, audience, combined health outcomes,
 // feedback, app settings and who can open this page. Combined numbers only; small groups hidden.
 // Design: docs/handoff/16-admin-dashboard-design.md. English only (owner-facing).
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { OpsHealth } from "@/lib/ops";
 import { pgIso, type Bucket, type Stats } from "@/lib/adminStats";
 import { FEATURES, type AppConfig, type Feature } from "@/lib/appConfig";
 import type { AdminRow, AuditRow } from "@/lib/adminData";
@@ -10,9 +11,10 @@ import { NUDGE_LEVELS, type NudgeLevel } from "@/lib/family";
 import { BarChart } from "./Charts";
 
 type Initial = { stats: Stats; config: AppConfig; admins: AdminRow[]; log: AuditRow[] };
-type Tab = "overview" | "people" | "feedback" | "settings" | "admins";
+type Tab = "overview" | "health" | "people" | "feedback" | "settings" | "admins";
 const TABS: [Tab, string][] = [
   ["overview", "Overview"],
+  ["health", "System health"],
   ["people", "Audience"],
   ["feedback", "Feedback"],
   ["settings", "App settings"],
@@ -77,6 +79,66 @@ function Section({ id, title, note, children }: { id: string; title: string; not
       {note && <p className="small muted">{note}</p>}
       {children}
     </section>
+  );
+}
+
+const ago = (iso: string | null) => {
+  if (!iso) return "never";
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 120 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+};
+
+function HealthTab() {
+  const [h, setH] = useState<OpsHealth | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    void call<OpsHealth>("/api/admin/health", "GET").then((r) => (r.ok ? setH(r.data) : setErr(r.error)));
+  }, []);
+  if (err) return <p className="form-error">{err}</p>;
+  if (!h) return <p className="muted">Loading…</p>;
+  const tickAge = h.lastTick ? (Date.now() - Date.parse(h.lastTick)) / 60000 : Infinity;
+  const tickOk = tickAge < 35;
+  const problems = h.day.reduce((a, d) => a + (d.kind === "sync-busy" ? 0 : d.n), 0);
+  return (
+    <div id="health">
+      <ul className="dash-tiles">
+        <Kpi label="Reminder clock" value={tickOk ? "Running" : "Stopped"} sub={`last tick ${ago(h.lastTick)} (every 15 min)`} />
+        <Kpi label="Database" value={`${h.dbMs} ms`} sub="one round trip from the server" />
+        <Kpi label="Problems, 24 h" value={num(problems)} sub="sync errors, failed pushes, crashes" />
+        <Kpi label="Last alert" value={ago(h.lastAlert)} sub="sent to admin phones, max 1 an hour" />
+      </ul>
+      <Section id="ad-ops" title="Problems in the last 24 hours" note="Admins get a phone notification when sync fails, 5 pushes fail or 3 screens crash within 15 minutes. Turn on reminders on your phone to receive it.">
+        {h.day.length ? (
+          <ul className="small">
+            {h.day.map((d) => (
+              <li key={d.kind}>
+                <b>{d.kind}</b>: {d.n}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="small muted">Nothing went wrong. 🎉</p>
+        )}
+      </Section>
+      <Section id="ad-ops-log" title="Latest events">
+        {h.recent.length ? (
+          <ul className="small ops-log">
+            {h.recent.map((e, i) => (
+              <li key={i}>
+                <time>{pgIso(e.at)?.slice(0, 16).replace("T", " ")} UTC</time> · <b>{e.kind}</b> {e.detail}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="small muted">No events logged yet.</p>
+        )}
+      </Section>
+      <Section id="ad-uptime" title="Outside uptime check (optional)" note="The reminder clock above stops if the whole site is down. For an email when that happens, add a free monitor (for example UptimeRobot) for /api/health, which answers 200 when the site and database are up.">
+        <p className="small">
+          <a href="/api/health">Open /api/health</a>
+        </p>
+      </Section>
+    </div>
   );
 }
 
@@ -413,6 +475,7 @@ export default function AdminApp({ me, initial }: { me: string; initial: Initial
       </div>
 
       {tab === "overview" && <Overview s={stats} />}
+      {tab === "health" && <HealthTab />}
       {tab === "people" && <People s={stats} />}
       {tab === "feedback" && <FeedbackTab s={stats} />}
       {tab === "settings" && <SettingsTab initial={config} onSaved={setConfig} />}

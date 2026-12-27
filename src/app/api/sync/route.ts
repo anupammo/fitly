@@ -7,6 +7,7 @@ import { dailyCopy, familyIdFor } from "@/lib/familyAccess";
 import { mergeFamily, parseFamily, type FamilyState } from "@/lib/family";
 import { cleanUpload, keepProfiles } from "@/lib/familyGuard";
 import { gunzipSync } from "node:zlib";
+import { logOps } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 /** Vercel accepts request bodies up to 4.5 MB; stay under it. Counted in bytes, not characters.
@@ -52,6 +53,15 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  try {
+    return await save(req);
+  } catch (e) {
+    await logOps("sync-error", e instanceof Error ? `${e.name}: ${e.message}` : "unknown");
+    return Response.json({ error: "Could not save. Your data is safe on this phone; it will retry." }, { status: 500, headers: noStore });
+  }
+}
+
+async function save(req: Request) {
   const me = await currentUserId();
   if (!me) return unauthorized();
   const userId = await familyIdFor(me);
@@ -83,6 +93,7 @@ export async function PUT(req: Request) {
     // "now" lets the phone measure its clock against the server's (see lib/stamps.ts).
     if (saved.length) return Response.json({ data: merged, updatedAt: saved[0].updated_at, now: Date.now(), ...(kept.length ? { kept } : {}) }, { headers: noStore });
   }
+  await logOps("sync-busy", "3 tries");
   return Response.json({ error: "Busy, try again" }, { status: 409, headers: noStore });
 }
 

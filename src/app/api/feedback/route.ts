@@ -3,6 +3,7 @@
 import { currentUserId } from "@/lib/auth/server";
 import { sql } from "@/lib/db";
 import { limited, tooMany } from "@/lib/rateLimit";
+import { logOps } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 const KINDS = new Set(["idea", "problem", "praise", "crash"]);
@@ -22,5 +23,6 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "Could not save. Please try again later." }, { status: 503 });
   }
+  if (kind === "crash") await logOps("crash", `${page ?? ""} ${message.slice(0, 200)}`);
   return Response.json({ ok: true });
 }
