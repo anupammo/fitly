@@ -3,7 +3,7 @@
 // whose preview (the /s page) shows the same achievement and invites friends to start.
 import { updateFamily } from "./useFamily";
 import { BRAND } from "./brand";
-import { locale, t } from "./i18n";
+import { getLang, locale, t } from "./i18n";
 import { SHARE_LOOK } from "./shareLook";
 import type { IconName } from "./family";
 
@@ -34,6 +34,7 @@ export function shareLink(spec: ShareSpec, origin = window.location.origin): str
   if (spec.challenge) q.set("c", spec.challenge);
   const by = (spec.by ?? "").split(" ")[0];
   if (by && /^[\p{L} .'-]{1,24}$/u.test(by)) q.set("by", by);
+  if (getLang() !== "en") q.set("l", getLang());
   return `${origin}/s?${q}`;
 }
 

@@ -5,7 +5,7 @@
 // rest, plus a QR code for showing someone in person or moving from a laptop to a phone.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { t as tr, useLang } from "@/lib/i18n";
+import { getLang, t as tr, useLang } from "@/lib/i18n";
 import { countShare, shareLinkTo, tagLink, type LinkShare, type LinkTarget } from "@/lib/share";
 import { BRAND } from "@/lib/brand";
 import { fx } from "@/lib/useFamily";
@@ -27,6 +27,7 @@ export function bmiShare(bmi: number, name?: string): LinkShare {
   const q = new URLSearchParams({ k: "bmi", n: String(Math.round(bmi * 10)) });
   const by = (name ?? "").trim().split(/\s+/)[0];
   if (by && /^[\p{L} .'-]{1,24}$/u.test(by)) q.set("by", by);
+  if (getLang() !== "en") q.set("l", getLang());
   return {
     title: by ? tr("{name}'s BMI: {bmi}", { name: by, bmi: bmi.toFixed(1) }) : tr("My BMI: {bmi}", { bmi: bmi.toFixed(1) }),
     text: tr("I checked my BMI with the Indian guideline on Fitly. Check yours free:"),

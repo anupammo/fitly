@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   if (q.k === "bmi") {
     const raw = String(q.by ?? "").slice(0, 24);
     const who = /^[A-Za-z .'-]{1,24}$/.test(raw) ? raw.trim() : null;
-    return ogBmi(Number(s.big), who, { "Cache-Control": "public, max-age=86400, immutable" });
+    return ogBmi(Number(s.big), who, { "Cache-Control": "public, max-age=86400, s-maxage=604800, immutable" });
   }
   const look = LOOK[String(q.k)] ?? { icon: "heart" as IconName, accent: "green" as Accent, chip: "Fitly", label: "" };
   const big = q.k === "level" ? String(Math.max(0, Math.min(999, Number(q.n) || 0))) : q.k === "badge" ? "" : s.big;
@@ -32,6 +32,6 @@ export async function GET(req: Request) {
       accent: look.accent,
       stat: big ? { value: big, label: look.label } : undefined,
     },
-    { "Cache-Control": "public, max-age=86400, immutable" },
+    { "Cache-Control": "public, max-age=86400, s-maxage=604800, immutable" },
   );
 }
