@@ -44,7 +44,7 @@
 | ✅ | Consent screen for children's profiles (a parent adds them; no child signs in) | Legal | Blocker |
 | ✅ | Analytics notice: `/privacy#analytics` (no cookies, so no cookie banner needed) | Legal | Should |
 | ✅ | Third-party list (Vercel, Neon, Google, Twilio when enabled, push services) on the privacy page | Legal | Should |
-| ☐ | Data processing terms of each third party saved | Legal | Should |
+| ◐ | Data processing terms of each third party: listed with links in `20-data-processors.md`; owner to download and save each one | Legal | Should |
 | ✅ | Security review: run `/security-review`, dependency audit (`npm audit`), headers (CSP, HSTS), rate limits on `/api/*`, secrets only in Vercel env | Dev | Blocker |
 
 ## 4. Accounts, keys and infrastructure
@@ -89,11 +89,11 @@
 | ✓ | Item | Owner | Level |
 |---|---|---|---|
 | ✅ | Share cards (4:5 post and 9:16 story), link previews per page, UTM tags on every shared link | Dev | Should |
-| ☐ | Launch page copy and a 30-second demo video (Hindi and Bengali voice-over) | Mkt | Should |
+| ◐ | Launch page copy and a 30-second demo video (Hindi and Bengali voice-over): copy and script ready in `21-launch-copy.md`; recording still to do | Mkt | Should |
 | ☐ | 20–50 beta families for two weeks; collect bugs and quotes; fix blockers | Prod | Blocker |
 | ☐ | WhatsApp community or channel for early users (the feedback form is already in Help) | Mkt | Nice |
 | ☐ | Blog: 10 posts on Indian food and family health for search (food calorie pages already live) | Mkt | Nice |
-| ☐ | Press and partner list (schools, housing societies, clinics, gyms) | Mkt | Nice |
+| ◐ | Press and partner list (schools, housing societies, clinics, gyms): `22-partners.md`; contacts to fill in | Mkt | Nice |
 
 ## 8. Support and operations after launch
 

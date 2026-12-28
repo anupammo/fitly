@@ -29,6 +29,9 @@ Each file stands on its own, so you can share one without the others.
 | 17 | [17-android-app.md](17-android-app.md) | shipping the Android app or reading phone health data | Trusted Web Activity shell, Health Connect step bridge, the URL-fragment hand-off, step merge rules, Digital Asset Links, signing, CI and the Play Store health declarations |
 | 18 | [18-incident-playbook.md](18-incident-playbook.md) | something is broken in production | How alerts reach you, severity levels, instant rollback, switching features off, restoring a family from snapshots, telling users, breach reporting, incident log |
 | 19 | [19-play-store-listing.md](19-play-store-listing.md) | publishing the Android app | Store name and descriptions in English, Hindi and Bengali, graphics list, Data safety answers, Health apps declaration, content rating |
+| 20 | [20-data-processors.md](20-data-processors.md) | adding a service or answering a privacy question | Every outside service that receives user data, what it gets, region, and the terms to save |
+| 21 | [21-launch-copy.md](21-launch-copy.md) | launch day | Announcement and short lines in English, Hindi and Bengali, and a 30-second demo video script |
+| 22 | [22-partners.md](22-partners.md) | finding families after the beta | Partner types (societies, schools, clinics, gyms…), what to offer and ask, press list, rules |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph

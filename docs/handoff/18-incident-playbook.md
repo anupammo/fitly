@@ -30,7 +30,8 @@ What to do when Fitly breaks. Keep it short: stop the harm, tell people, fix, wr
 ## Restoring data
 
 * Each family has a daily snapshot in `family_snapshots`. A single family can be restored by copying its snapshot `data` back into `family_data` for that `user_id` (do it in a transaction, and only for that family).
-* Neon keeps point-in-time history: Neon console → project → Branches → **Restore**, or create a branch at a time before the incident and copy rows from it. Never restore the whole main branch while people are using it without a maintenance notice.
+* Neon keeps point-in-time history: Neon console → project → Branches → **Restore**, or create a branch at a time before the incident and copy rows from it.
+  **The free plan keeps only 6 hours of history** (checked 2026-12-28). After that, recover from the daily `family_snapshots` copy (one per family, last days kept) or Neon's scheduled snapshots. Act fast on any data incident, and consider a paid Neon plan (longer history) before launch. Never restore the whole main branch while people are using it without a maintenance notice.
 * Phones keep their own copy. After a server-side fix, the next sync merges phone and cloud, so most logs come back on their own.
 
 ### Restore drill
