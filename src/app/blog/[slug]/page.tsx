@@ -7,6 +7,8 @@ import JsonLd from "@/components/JsonLd";
 import { getAllPosts, getPost, isReviewed } from "@/lib/blog";
 import { getTool } from "@/lib/tools";
 import { SITE } from "@/lib/site";
+import { T } from "@/components/app/LangToggle";
+import { LocalHtml, LocalText } from "@/components/app/LocalText";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -38,27 +40,29 @@ export default async function PostPage({ params }: Props) {
   const p = getPost((await params).slug);
   if (!p) notFound();
   const tool = p.relatedTool ? getTool(p.relatedTool) : undefined;
+  const titles = { hi: p.local.hi?.title, bn: p.local.bn?.title };
+  const bodies = { hi: p.local.hi?.html, bn: p.local.bn?.html };
 
   return (
     <article className="prose">
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/blog">Blog</Link>
+        <Link href="/"><T>Home</T></Link> / <Link href="/blog"><T>Blog</T></Link>
       </nav>
-      <h1>{p.title}</h1>
+      <h1><LocalText en={p.title} local={titles} /></h1>
       <p className="muted small">
-        By {p.author} · {fmt(p.date)} · {p.readingMinutes} min read
-        {isReviewed(p) && <> · Medically reviewed by {p.reviewedBy}</>}
+        <T>{`By ${p.author}`}</T> · {fmt(p.date)} · <T>{`${p.readingMinutes} min read`}</T>
+        {isReviewed(p) && <> · <T>{`Medically reviewed by ${p.reviewedBy}`}</T></>}
       </p>
       {!isReviewed(p) && (
-        <p className="notice">This article is awaiting review by a qualified dietitian or doctor. Treat it as general information.</p>
+        <p className="notice"><T>This article is awaiting review by a qualified dietitian or doctor. Treat it as general information.</T></p>
       )}
-      <div dangerouslySetInnerHTML={{ __html: p.html }} />
+      <LocalHtml en={p.html} local={bodies} />
       {tool && (
         <p className="notice" style={{ borderColor: "var(--brand)" }}>
-          Try it: <Link href={`/tools/${tool.slug}`}>{tool.name}</Link> — {tool.short}
+          <T>Try it:</T> <Link href={`/tools/${tool.slug}`}><T>{tool.name}</T></Link> — <T>{tool.short}</T>
         </p>
       )}
-      <p className="muted small">This article is for general information and is not a substitute for medical advice.</p>
+      <p className="muted small"><T>This article is for general information and is not a substitute for medical advice.</T></p>
       <JsonLd
         data={{
           "@context": "https://schema.org",

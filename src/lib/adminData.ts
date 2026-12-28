@@ -9,12 +9,13 @@ export const indiaToday = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOSt
 
 export async function loadStats(minGroup: number) {
   const db = sql();
-  const [fams, users, langs, counts, fb] = await Promise.all([
+  const [fams, users, langs, counts, fb, phones] = await Promise.all([
     db`SELECT user_id, data, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS updated_at FROM family_data` as unknown as Promise<{ user_id: string; data: unknown; created_at: string; updated_at: string }[]>,
     db`SELECT to_char("createdAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at FROM neon_auth."user"` as unknown as Promise<{ created_at: string }[]>,
     db`SELECT lang FROM user_settings` as unknown as Promise<{ lang: string | null }[]>,
     db`SELECT (SELECT count(*) FROM family_access)::int AS shared, (SELECT count(*) FROM family_invites)::int AS invites, (SELECT count(*) FROM push_subs)::int AS push` as unknown as Promise<{ shared: number; invites: number; push: number }[]>,
     db`SELECT kind, message, page, lang, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at FROM feedback ORDER BY created_at DESC LIMIT 200` as unknown as Promise<{ kind: string; message: string; page: string | null; lang: string | null; created_at: string }[]>,
+    db`SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at FROM push_subs WHERE created_at > now() - interval '15 days'` as unknown as Promise<{ created_at: string }[]>,
   ]);
   const ok = <T,>(x: T | null): x is T => x !== null;
   return computeStats({
@@ -26,6 +27,7 @@ export async function loadStats(minGroup: number) {
     shared: counts[0]?.shared ?? 0,
     invites: counts[0]?.invites ?? 0,
     pushSubs: counts[0]?.push ?? 0,
+    pushCreated: phones.map((p) => pgIso(p.created_at)).filter(ok),
     feedback: fb.map((f): FeedbackRow => ({ kind: f.kind, message: f.message, page: f.page, lang: f.lang, createdAt: pgIso(f.created_at) ?? "" })).filter((f) => f.createdAt),
   });
 }

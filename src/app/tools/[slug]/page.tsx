@@ -7,6 +7,7 @@ import ToolRunner from "@/components/ToolRunner";
 import JsonLd from "@/components/JsonLd";
 import { TOOLS, getTool } from "@/lib/tools";
 import { SITE } from "@/lib/site";
+import { T } from "@/components/app/LangToggle";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -35,37 +36,37 @@ export default async function ToolPage({ params }: Props) {
   return (
     <>
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/tools">Tools</Link> / {tool.name}
+        <Link href="/"><T>Home</T></Link> / <Link href="/tools"><T>Tools</T></Link> / <T>{tool.name}</T>
       </nav>
-      <h1>{tool.name}</h1>
-      <p className="lead">{tool.description}</p>
+      <h1><T>{tool.name}</T></h1>
+      <p className="lead"><T>{tool.description}</T></p>
 
       <ToolRunner slug={tool.slug} />
 
       <div className="prose">
-        <h2>How it works</h2>
-        <p>{tool.howItWorks}</p>
+        <h2><T>How it works</T></h2>
+        <p><T>{tool.howItWorks}</T></p>
 
-        <h2>Frequently asked questions</h2>
+        <h2><T>Frequently asked questions</T></h2>
         <div className="faq">
           {tool.faqs.map((f) => (
             <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
+              <summary><T>{f.q}</T></summary>
+              <p><T>{f.a}</T></p>
             </details>
           ))}
         </div>
-        <p className="muted small">This tool gives estimates for healthy adults and is not a substitute for medical advice.</p>
+        <p className="muted small"><T>This tool gives estimates for healthy adults and is not a substitute for medical advice.</T></p>
       </div>
 
       {related.length > 0 && (
         <section className="section">
-          <h2>Related tools</h2>
+          <h2><T>Related tools</T></h2>
           <div className="grid">
             {related.map((t) => (
               <Link key={t.slug} href={`/tools/${t.slug}`} className="card">
-                <h3>{t.name}</h3>
-                <p>{t.short}</p>
+                <h3><T>{t.name}</T></h3>
+                <p><T>{t.short}</T></p>
               </Link>
             ))}
           </div>

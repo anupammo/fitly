@@ -1748,3 +1748,8 @@ body.doctor-view .site-footer nav, body.doctor-view .pwa-stack, body.doctor-view
 .first-week { display: grid; gap: 10px; } .first-week p { margin: 0; display: grid; gap: 4px; } .first-week .btn { justify-self: start; }
 .first-week b, .sync-nudge b { color: var(--text); }
 .empty-state { display: grid; gap: 12px; justify-items: start; } .empty-state h1 { margin: 0; font-size: 1.5rem; }
+
+/* Admin weekly review */
+.week-table td.num, .week-table th.num { white-space: nowrap; }
+.week-tips { margin: 8px 0 0; padding-left: 20px; }
+.week-tips li { margin: 4px 0; }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { TOOL_DEFS, type Field } from "@/lib/toolDefs";
+import { useT } from "@/lib/i18n";
 import { BmiShareButton, bmiShare, setPageShare } from "@/components/app/LinkShare";
 
 const todayIso = (offsetDays = 0) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
@@ -13,6 +14,7 @@ function initialValues(fields: Field[]) {
 }
 
 function HeightInput({ id, value, onChange }: { id: string; value: string; onChange: (cm: string) => void }) {
+  const tr = useT();
   const [unit, setUnit] = useState<"cm" | "ft">("cm");
   // Feet and inches are kept as typed (strings) so clearing a box mid-edit doesn't reset the height.
   const [ft, setFt] = useState("");
@@ -47,17 +49,17 @@ function HeightInput({ id, value, onChange }: { id: string; value: string; onCha
       ) : (
         <>
           <span className="with-unit">
-            <input id={id} type="number" inputMode="numeric" min={3} max={7} value={ft} onChange={(e) => setFtIn(e.target.value, inch)} aria-label="Feet" />
+            <input id={id} type="number" inputMode="numeric" min={3} max={7} value={ft} onChange={(e) => setFtIn(e.target.value, inch)} aria-label={tr("Feet")} />
             <span className="unit">ft</span>
           </span>
           <span className="with-unit">
-            <input type="number" inputMode="numeric" min={0} max={11} value={inch} onChange={(e) => setFtIn(ft, e.target.value)} aria-label="Inches" />
+            <input type="number" inputMode="numeric" min={0} max={11} value={inch} onChange={(e) => setFtIn(ft, e.target.value)} aria-label={tr("Inches")} />
             <span className="unit">in</span>
           </span>
         </>
       )}
       <button type="button" className="link-button" onClick={switchUnit}>
-        Use {unit === "cm" ? "feet/inches" : "cm"}
+        {tr(unit === "cm" ? "Use feet/inches" : "Use cm")}
       </button>
     </div>
   );
@@ -80,6 +82,7 @@ function isValid(fields: Field[], v: Record<string, string>) {
 }
 
 export default function ToolRunner({ slug }: { slug: string }) {
+  const tr = useT();
   const def = TOOL_DEFS[slug];
   const [values, setValues] = useState(() => initialValues(def.fields));
 
@@ -111,17 +114,17 @@ export default function ToolRunner({ slug }: { slug: string }) {
             return (
               <label key={f.name} className="check">
                 <input type="checkbox" checked={values[f.name] === "on"} onChange={(e) => set(f.name, e.target.checked ? "on" : "")} />
-                {f.label}
+                {tr(f.label)}
               </label>
             );
           return (
             <div key={f.name} className="field">
-              <label htmlFor={id}>{f.label}</label>
+              <label htmlFor={id}>{tr(f.label)}</label>
               {f.type === "select" ? (
                 <select id={id} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
                   {f.options.map(([val, label]) => (
                     <option key={val} value={val}>
-                      {label}
+                      {tr(label)}
                     </option>
                   ))}
                 </select>
@@ -139,7 +142,7 @@ export default function ToolRunner({ slug }: { slug: string }) {
                     value={values[f.name]}
                     onChange={(e) => set(f.name, e.target.value)}
                   />
-                  {f.unit && <span className="unit">{f.unit}</span>}
+                  {f.unit && <span className="unit">{tr(f.unit)}</span>}
                 </span>
               ) : (
                 <input id={id} type={f.type} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />
@@ -152,25 +155,25 @@ export default function ToolRunner({ slug }: { slug: string }) {
       <section className={`result tone-${result?.tone ?? "neutral"}`} aria-live="polite">
         {result ? (
           <>
-            <p className="result-headline">{result.headline}</p>
-            {result.sub && <p className="result-sub">{result.sub}</p>}
+            <p className="result-headline">{tr(result.headline)}</p>
+            {result.sub && <p className="result-sub">{tr(result.sub)}</p>}
             {result.rows && (
               <table className="result-rows">
                 <tbody>
                   {result.rows.map(([k, val]) => (
                     <tr key={k}>
-                      <th scope="row">{k}</th>
-                      <td>{val}</td>
+                      <th scope="row">{tr(k)}</th>
+                      <td>{tr(val)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             )}
-            {result.note && <p className="result-note">{result.note}</p>}
+            {result.note && <p className="result-note">{tr(result.note)}</p>}
             {bmiValue ? <BmiShareButton bmi={bmiValue} /> : null}
           </>
         ) : (
-          <p className="result-sub">Enter your details to see the result.</p>
+          <p className="result-sub">{tr("Enter your details to see the result.")}</p>
         )}
       </section>
     </div>

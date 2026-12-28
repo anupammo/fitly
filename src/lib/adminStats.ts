@@ -18,6 +18,8 @@ export type StatsInput = {
   shared: number;
   invites: number;
   pushSubs: number;
+  /** When each phone turned reminders on (ISO), for the weekly review. Optional for older callers. */
+  pushCreated?: string[];
   feedback: FeedbackRow[];
 };
 
@@ -196,7 +198,46 @@ export function computeStats(x: StatsInput) {
   for (const f of recent) inc(kinds, f.kind);
   const feedback = { last30: Object.fromEntries(kinds), crashes7: recent.filter((f) => f.kind === "crash" && day(f.createdAt) >= from7).length, latest: x.feedback.slice(0, 30) };
 
-  return { today, minGroup: min, totals, signups, newFamilies, active, activeSeries, stickiness, retention, features, audience, outcomes, feedback };
+  // ---------- Weekly review: the last 7 days against the 7 before ----------
+  const from14 = addDays(today, -13);
+  const prevEnd = addDays(today, -7);
+  const inWeek = (d: string, prev: boolean) => (prev ? d >= from14 && d <= prevEnd : d >= from7 && d <= today);
+  const both = (count: (prev: boolean) => number) => ({ now: count(false), before: count(true) });
+  const joined = (prev: boolean) => families.map((f, i) => [f, i] as const).filter(([f]) => inWeek(day(f.createdAt), prev));
+  const newFams = both((p) => joined(p).length);
+  // Activation: a new family ticked something within its first 7 days.
+  const activated = both((p) => joined(p).filter(([f, i]) => actDates[i].some((d) => d >= day(f.createdAt) && d <= addDays(day(f.createdAt), 6))).length);
+  const activeWeek = both((p) => actDates.filter((ds) => ds.some((d) => inWeek(d, p))).length);
+  const phones = both((p) => (x.pushCreated ?? []).filter((t) => inWeek(day(t), p)).length);
+  const reports = both((p) => x.feedback.filter((f) => f.kind !== "crash" && inWeek(day(f.createdAt), p)).length);
+  const crashes = both((p) => x.feedback.filter((f) => f.kind === "crash" && inWeek(day(f.createdAt), p)).length);
+  const d7 = retention[1];
+  const activationRate = pct(activated.now, newFams.now);
+  const tips: string[] = [];
+  if (newFams.now >= 5 && activationRate !== null && activationRate < 0.5)
+    tips.push("Fewer than half of this week's new families ticked a task in their first week. Look at the first-day screens and the welcome tour.");
+  if (d7.eligible >= 10 && (d7.rate ?? 0) < 0.25) tips.push("Under a quarter of families come back after a week. Check that reminders reach phones and that day-2 screens give a reason to return.");
+  if (activeWeek.before >= 5 && activeWeek.now < activeWeek.before * 0.8) tips.push("Active families fell by more than 20% on last week. Check the System health tab and recent feedback for a cause.");
+  if (crashes.now > 0) tips.push(`${crashes.now} screen crash report(s) this week. Read them under Feedback and fix before the next release.`);
+  if (families.length >= 10 && pct(x.pushSubs, families.length)! < 0.3) tips.push("Fewer than 30% of families have reminders on. Make the reminder prompt clearer after the first tick.");
+  if (!tips.length) tips.push(newFams.now + activeWeek.now ? "Nothing needs attention this week." : "No activity yet this week.");
+  const weekly = {
+    from: from7,
+    rows: [
+      { key: "new", label: "New families", ...newFams },
+      { key: "activated", label: "Ticked a task in their first week", ...activated },
+      { key: "active", label: "Active families", ...activeWeek },
+      { key: "phones", label: "Phones that turned reminders on", ...phones },
+      { key: "reports", label: "Feedback and problem reports", ...reports },
+      { key: "crashes", label: "Screen crashes", ...crashes },
+    ],
+    activationRate,
+    d7: d7.rate,
+    pushRate: pct(x.pushSubs, families.length),
+    tips,
+  };
+
+  return { today, minGroup: min, totals, signups, newFamilies, active, activeSeries, stickiness, retention, features, audience, outcomes, feedback, weekly };
 }
 
 export type Stats = ReturnType<typeof computeStats>;

@@ -126,4 +126,26 @@ describe("pgIso", () => {
     expect(pgIso("nonsense")).toBeNull();
     expect(pgIso(null)).toBeNull();
   });
+
+  it("compares this week with last week and flags what needs attention", () => {
+    const fams = [
+      family("a", addDays(today, -2), [member("a1")], [addDays(today, -1)]),
+      family("b", addDays(today, -3), [member("b1")]),
+      family("c", addDays(today, -9), [member("c1")], [addDays(today, -9), addDays(today, -8)]),
+    ];
+    const w = computeStats({
+      ...base,
+      families: fams,
+      pushCreated: [`${today}T08:00:00Z`],
+      feedback: [{ kind: "crash", message: "x", page: "/today", lang: "en", createdAt: `${today}T08:00:00Z` }],
+    }).weekly;
+    const row = (k: string) => w.rows.find((r) => r.key === k)!;
+    expect([row("new").now, row("new").before]).toEqual([2, 1]);
+    expect([row("activated").now, row("activated").before]).toEqual([1, 1]);
+    expect([row("active").now, row("active").before]).toEqual([1, 1]);
+    expect(row("phones").now).toBe(1);
+    expect(row("crashes").now).toBe(1);
+    expect(w.activationRate).toBe(0.5);
+    expect(w.tips.some((t) => t.includes("crash"))).toBe(true);
+  });
 });

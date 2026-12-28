@@ -142,10 +142,48 @@ function HealthTab() {
   );
 }
 
+function Weekly({ w }: { w: Stats["weekly"] }) {
+  const change = (now: number, before: number) => (now === before ? "same" : now > before ? `▲ ${now - before}` : `▼ ${before - now}`);
+  return (
+    <Section id="ad-week" title="This week" note={`${w.from} to today, against the 7 days before. Review it every Monday.`}>
+      <table className="data-table week-table">
+        <thead>
+          <tr>
+            <th>Measure</th>
+            <th className="num">This week</th>
+            <th className="num">Last week</th>
+            <th className="num">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {w.rows.map((r) => (
+            <tr key={r.key}>
+              <td>{r.label}</td>
+              <td className="num">{num(r.now)}</td>
+              <td className="num">{num(r.before)}</td>
+              <td className="num">{change(r.now, r.before)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="small muted">
+        First-week activation {pc(w.activationRate)} · back after 7 days {pc(w.d7)} · families with reminders on {pc(w.pushRate)}. Page visits
+        and shares are in Vercel → fitly → Analytics.
+      </p>
+      <ul className="week-tips">
+        {w.tips.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 function Overview({ s }: { s: Stats }) {
   const t = s.totals;
   return (
     <>
+      <Weekly w={s.weekly} />
       <ul className="dash-tiles">
         <Kpi label="Signed-in users" value={num(t.users)} sub={`${s.signups.reduce((a, p) => a + p.value, 0)} new in 30 days`} />
         <Kpi label="Families synced" value={num(t.families)} sub={`${t.members} members · ${t.avgMembers} per family`} />

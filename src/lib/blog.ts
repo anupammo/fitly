@@ -14,6 +14,8 @@ export type Post = {
   relatedTool?: string;
   html: string;
   readingMinutes: number;
+  /** Hindi and Bengali versions from content/blog/hi and content/blog/bn, when present. */
+  local: Partial<Record<"hi" | "bn", { title: string; description: string; html: string }>>;
 };
 
 const DIR = path.join(process.cwd(), "content", "blog");
@@ -32,6 +34,14 @@ function load(file: string): Post {
     relatedTool: data.relatedTool ? String(data.relatedTool) : undefined,
     html: marked.parse(content, { async: false }),
     readingMinutes: Math.max(1, Math.round(content.split(/\s+/).length / 200)),
+    local: Object.fromEntries(
+      (["hi", "bn"] as const).flatMap((l) => {
+        const f = path.join(DIR, l, file);
+        if (!fs.existsSync(f)) return [];
+        const t = matter(fs.readFileSync(f, "utf8"));
+        return [[l, { title: String(t.data.title), description: String(t.data.description ?? ""), html: marked.parse(t.content, { async: false }) }]];
+      }),
+    ),
   };
 }
 

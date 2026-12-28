@@ -33,6 +33,17 @@ What to do when Fitly breaks. Keep it short: stop the harm, tell people, fix, wr
 * Neon keeps point-in-time history: Neon console → project → Branches → **Restore**, or create a branch at a time before the incident and copy rows from it. Never restore the whole main branch while people are using it without a maintenance notice.
 * Phones keep their own copy. After a server-side fix, the next sync merges phone and cloud, so most logs come back on their own.
 
+### Restore drill
+
+Done 2026-12-28 (takes about a minute; repeat every 3 months and after schema changes):
+
+1. Note live totals: `SELECT count(*) FROM family_data`, `family_snapshots`, `health_files`, `push_subs`, `neon_auth."user"`.
+2. Neon console (or MCP `create_branch`) → new branch from the main branch **at a past time** (`parent_timestamp`), named `restore-drill-YYYY-MM-DD`; set it to expire after a day.
+3. On the branch, compare totals and a fingerprint with main: `SELECT md5(string_agg(md5(data::text), '' ORDER BY user_id)) FROM family_data`.
+4. On the branch only, restore each family from its latest snapshot: `UPDATE family_data f SET data = s.data, updated_at = now() FROM (SELECT DISTINCT ON (user_id) user_id, data FROM family_snapshots ORDER BY user_id, day DESC) s WHERE f.user_id = s.user_id;` then check member and log counts.
+
+Result on 2026-12-28: branch at 09:00 UTC matched main exactly (1 family, 2 snapshots, 2 users, same fingerprint); snapshot restore gave 3 members and 10 log days, valid. Branch expired automatically.
+
 ## Telling people
 
 * **S1/S2:** Admin → App settings → announcement (shows on every screen): "Some features aren't working right now. Your data on this phone is safe. We're fixing it." Clear it when done.

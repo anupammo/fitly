@@ -1,5 +1,6 @@
 // Form fields and result formatting for each tool. Imported by the client ToolRunner.
 import * as c from "./calculators";
+import { locale } from "./i18n";
 
 export type Field =
   | { name: string; label: string; type: "number"; unit?: string; min: number; max: number; step?: number; default: string }
@@ -29,7 +30,7 @@ const n = (v: Record<string, string>, k: string) => Number(v[k]);
 const S = (v: Record<string, string>) => v.sex as c.Sex;
 const kcal = (x: number) => `${x.toLocaleString("en-IN")} kcal`;
 const fmtDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const fmtTime = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;

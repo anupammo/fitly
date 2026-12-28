@@ -13,7 +13,7 @@
 | ✅ | Firm alerts: in-app warnings with tone and vibration, follow-up notifications, settings for level, tone, vibration and quiet hours | Dev | Should |
 | ✅ | Family sharing across phones (invite link, Google sign-in, sync merge) and each member's Google photo | Dev | Blocker |
 | ✅ | English, Hindi and Bengali for every app screen; the i18n test passes | Dev | Blocker |
-| ◐ | Public pages and `/s` share pages in Hindi and Bengali (06 #4). **Share pages done** (link carries `l=hi/bn`); tools, blog and food pages still English | Dev | Should |
+| ✅ | Public pages in Hindi and Bengali (06 #4): share pages (link carries `l=hi/bn`), all calculators with their results, FAQs and how-it-works, the food calorie chart and food pages (Bengali dish names added), and the blog with full article translations in `content/blog/hi|bn`. English stays in the HTML for search engines; the chosen language shows after load. Native-speaker review still pending | Dev | Should |
 | ✅ | Onboarding in 60 seconds with a skippable tour (06 #8) | Dev | Should |
 | ✅ | Offline page, app error page and global error page; sync shows "Not synced yet" on failure | Dev | Blocker |
 | ✅ | Empty states and error messages checked on every screen with no data, no network and a slow 3G connection (29 routes, Dec 27; fixed the bare Kitchen empty state and a first-visit reload that wiped the new-profile form) | Dev | Blocker |
@@ -56,7 +56,7 @@
 | ✅ | Web push keys (VAPID) and the 15-minute scheduled sender (Neon function → `/api/push/tick`) | Dev | Blocker |
 | ☐ 🔑 | Twilio keys for mobile and WhatsApp verification (12 §3) | Ops | Should |
 | ✅ | Database: point-in-time restore on and a daily snapshot schedule | Ops | Blocker |
-| ☐ | Database restore drill done once (restore a snapshot to a branch, check the data) | Ops | Blocker |
+| ✅ | Database restore drill done once (2026-12-28: point-in-time branch matched main; snapshot restore verified; steps in `18-incident-playbook.md`) | Ops | Blocker |
 | ✅ | `/api/health` route that pings the database (06 #6) | Dev | Blocker |
 | ✅ | Monitoring and alerts: sync errors, push failures and crashes go to `ops_events`; admins get a phone alert (max 1/hour); Admin → System health shows the 15-minute heartbeat. Optional: an outside uptime monitor on `/api/health` for email alerts | Ops | Blocker |
 | ◐ | Analytics: Vercel Web Analytics on (Dec 27), cookieless, query strings and doctor-link tokens stripped, opt-out in Settings. Funnel events (custom events) need Vercel Pro; the admin dashboard already shows active families and activation | Prod | Should |
@@ -103,7 +103,7 @@
 | ☐ 🔑 | Support email shown in Help, with replies within 24 hours | Ops | Blocker |
 | ✅ | FAQ: sync across phones, notifications not arriving (battery saver), changing language, deleting data | Ops | Should |
 | ✅ | Incident playbook: `18-incident-playbook.md` (alerts, severity, rollback, feature switches, restoring a family, telling users, breach reporting) | Ops | Blocker |
-| ☐ | Weekly metrics review: installs, activation (first tick), D7 retention, push opt-in, alert snooze rate, share rate | Prod | Should |
+| ◐ | Weekly metrics review: admin Overview → **This week** compares new families, first-week activation, active families, reminder sign-ups, feedback and crashes with last week, plus D7 return and push opt-in, with plain-language tips. Page visits in Vercel Analytics; share rate needs Vercel Pro custom events. Owner still to review it every Monday | Prod | Should |
 | ☐ | Monthly review of warnings: if snoozes or notification opt-outs climb, soften the default level | Prod | Should |
 
 ## 9. Launch day run-sheet
