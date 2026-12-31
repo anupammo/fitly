@@ -102,8 +102,8 @@ Fitly সাধারণ স্বাস্থ্য-তথ্য দেয়, 
 | Asset | Size | Source |
 |---|---|---|
 | App icon | 512×512 PNG | `public/icons/` (maskable icon) |
-| Feature graphic | 1024×500 | Make from the share-card style (green, mascot, "Your family's daily health game") |
-| Phone screenshots | 8, 1080×1920 or larger | Today, family board, steps from Health Connect, meal log, reminders, health file, emergency card, rewards. Take one set per language. |
+| Feature graphic (ready: `docs/play-assets/<lang>/feature-graphic.png`) | 1024×500 | Make from the share-card style (green, mascot, "Your family's daily health game") |
+| Phone screenshots | 8, 1080×1920 | **Ready** in `docs/play-assets/<en|hi|bn>/01…08`: Today, family, insights, child growth, reminders, health file, doctor summary, rewards. Demo family only. Regenerate with `scripts/play-assets/`. |
 
 ## Data safety form
 

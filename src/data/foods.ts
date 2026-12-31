@@ -1,8 +1,10 @@
 // Indian food nutrition seed data, per typical home serving.
 import { BENGALI, MICROS, type Micros } from "./micros";
+import { VERIFIED } from "./verified";
 
 // STATUS: approximate values compiled for the MVP. Every row must be verified by the
-// dietitian panel against IFCT 2017 (NIN) before `verified` is set to true.
+// dietitian panel against IFCT 2017 (NIN); checked rows are listed in ./verified.ts
+// (workflow: docs/handoff/food-check.csv and scripts/food-check.mjs).
 
 export type Diet = "veg" | "egg" | "nonveg";
 
@@ -236,7 +238,7 @@ const rows: Row[] = [
 
 export const FOODS: Food[] = rows.map(
   ([slug, name, hindi, category, serving, grams, kcal, protein, carbs, fat, fiber, diet]) => ({
-    slug, name, hindi, category, serving, grams, kcal, protein, carbs, fat, fiber, diet, verified: false,
+    slug, name, hindi, category, serving, grams, kcal, protein, carbs, fat, fiber, diet, verified: slug in VERIFIED,
     ...(BENGALI[slug] ? { bengali: BENGALI[slug] } : {}),
     ...(MICROS[slug] ? { micros: MICROS[slug] } : {}),
   }),

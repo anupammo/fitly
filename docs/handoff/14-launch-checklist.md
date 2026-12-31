@@ -25,8 +25,8 @@
 
 | ✓ | Item | Owner | Level |
 |---|---|---|---|
-| ☐ 🔑 | Named clinical reviewer (doctor or registered dietitian) signs off the targets, task wording, warnings and condition advice | Med | Blocker |
-| ☐ | Food values verified against IFCT 2017 (NIN); set `verified: true` per row in `src/data/foods.ts` and `src/data/micros.ts`. Until then the app says "approximate" | Med | Should |
+| ☐ 🔑 | Named clinical reviewer (doctor or registered dietitian) signs off the targets, task wording, warnings and condition advice. **Review pack ready:** `23-clinical-review-pack.md` | Med | Blocker |
+| ☐ | Food values verified against IFCT 2017 (NIN); fill `docs/handoff/food-check.csv` and run `node scripts/food-check.mjs apply` (updates values and lists checked foods in `src/data/verified.ts`); vitamins and minerals in `src/data/micros.ts` stay "about". Until then the app says "approximate" | Med | Should |
 | ☐ | Daily-needs table (`dailyNeeds` in `src/lib/diary.ts`, ICMR-NIN 2020) reviewed | Med | Should |
 | ✅ | Disclaimers: medical-advice notice in the site footer, tool pages and blog posts; pregnancy and medicine tasks say "as your doctor advised". Check the health score and food pages carry it too | Prod | Blocker |
 | ✅ | No weight-loss target for children or pregnant women; children get growth percentiles (WHO), not BMI goals | Med | Blocker |
@@ -40,7 +40,7 @@
 | ✅ | Data stays on the phone until the person signs in; sign-in backs up and shares the family | Dev | Blocker |
 | ✅ | "Download my data" and "Remove my contact details" in Settings | Dev | Blocker |
 | ✅ | Account deletion that removes the family copy, push subscriptions and settings from the database (Play Store requires an in-app path **and** a web link) | Dev | Blocker |
-| ◐ 🔑 | Privacy policy with DPDP rights, consent, breach notice and grievance officer, plus `/terms`, are live as drafts. **A lawyer must review** them, and a grievance email must be added | Legal | Blocker |
+| ◐ 🔑 | Privacy policy with DPDP rights, consent, breach notice and grievance officer, plus `/terms`, are live as drafts. **A lawyer must review** them (brief with 16 questions: `24-legal-brief.md`), and a grievance email must be added | Legal | Blocker |
 | ✅ | Consent screen for children's profiles (a parent adds them; no child signs in) | Legal | Blocker |
 | ✅ | Analytics notice: `/privacy#analytics` (no cookies, so no cookie banner needed) | Legal | Should |
 | ✅ | Third-party list (Vercel, Neon, Google, Twilio when enabled, push services) on the privacy page | Legal | Should |
@@ -80,7 +80,7 @@
 |---|---|---|---|
 | ✅ | Installable PWA: manifest, maskable icons, screenshots, shortcuts, offline page, update banner | Dev | Blocker |
 | ☐ 🔑 | Play Store developer account; app built as a Trusted Web Activity (Bubblewrap) with Digital Asset Links on the domain | Ops | Should |
-| ◐ | Play listing in English, Hindi and Bengali: text ready in `19-play-store-listing.md`; 8 screenshots and the feature graphic still to make | Mkt | Should |
+| ◐ | Play listing in English, Hindi and Bengali: text, 8 screenshots and the feature graphic per language ready (`19-play-store-listing.md`, `docs/play-assets/`); upload once the Play account exists | Mkt | Should |
 | ◐ | Play Data safety form and Health apps declaration: answers drafted in `19-play-store-listing.md`; enter them in the Play Console | Legal | Should |
 | ◐ | Content rating questionnaire; target audience includes children only through parents (answers in `19-play-store-listing.md`) | Legal | Should |
 

@@ -32,6 +32,9 @@ Each file stands on its own, so you can share one without the others.
 | 20 | [20-data-processors.md](20-data-processors.md) | adding a service or answering a privacy question | Every outside service that receives user data, what it gets, region, and the terms to save |
 | 21 | [21-launch-copy.md](21-launch-copy.md) | launch day | Announcement and short lines in English, Hindi and Bengali, and a 30-second demo video script |
 | 22 | [22-partners.md](22-partners.md) | finding families after the beta | Partner types (societies, schools, clinics, gyms…), what to offer and ask, press list, rules |
+| 23 | [23-clinical-review-pack.md](23-clinical-review-pack.md) | the doctor or dietitian review | Every health target, warning, condition tip, formula, schedule and article, with Approve / Change / Remove columns and a sign-off |
+| 24 | [24-legal-brief.md](24-legal-brief.md) | the lawyer review | Facts about the data Fitly holds and 16 questions on DPDP, health regulation and liability |
+| — | [food-check.csv](food-check.csv) | the IFCT 2017 food check | All 184 foods with the app's values; fill the IFCT columns, then `node scripts/food-check.mjs apply` |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 
 ## The idea in one paragraph
