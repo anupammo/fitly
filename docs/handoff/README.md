@@ -34,6 +34,7 @@ Each file stands on its own, so you can share one without the others.
 | 22 | [22-partners.md](22-partners.md) | finding families after the beta | Partner types (societies, schools, clinics, gyms…), what to offer and ask, press list, rules |
 | 23 | [23-clinical-review-pack.md](23-clinical-review-pack.md) | the doctor or dietitian review | Every health target, warning, condition tip, formula, schedule and article, with Approve / Change / Remove columns and a sign-off |
 | 24 | [24-legal-brief.md](24-legal-brief.md) | the lawyer review | Facts about the data Fitly holds and 16 questions on DPDP, health regulation and liability |
+| 25 | [25-browser-extensions.md](25-browser-extensions.md) | publishing the browser extensions | Chrome, Edge and Firefox extension: how it syncs, testing, store text, privacy answers, what to upload |
 | — | [food-check.csv](food-check.csv) | the IFCT 2017 food check | All 184 foods with the app's values; fill the IFCT columns, then `node scripts/food-check.mjs apply` |
 | — | [feature-catalog.json](feature-catalog.json) | tools and agents | A machine-readable list of every feature with its status, its reusable module, and whether it is domain-neutral |
 

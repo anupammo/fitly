@@ -81,6 +81,7 @@
 | ✅ | Installable PWA: manifest, maskable icons, screenshots, shortcuts, offline page, update banner | Dev | Blocker |
 | ☐ 🔑 | Play Store developer account; app built as a Trusted Web Activity (Bubblewrap) with Digital Asset Links on the domain | Ops | Should |
 | ◐ | Play listing in English, Hindi and Bengali: text, 8 screenshots and the feature graphic per language ready (`19-play-store-listing.md`, `docs/play-assets/`); upload once the Play account exists | Mkt | Should |
+| ◐ 🔑 | Browser extensions for Chrome, Edge and Firefox built and tested (`25-browser-extensions.md`, `extension/packages/`); load once with a real sign-in, then create the store accounts (Chrome US$5) and upload | Mkt | Nice |
 | ◐ | Play Data safety form and Health apps declaration: answers drafted in `19-play-store-listing.md`; enter them in the Play Console | Legal | Should |
 | ◐ | Content rating questionnaire; target audience includes children only through parents (answers in `19-play-store-listing.md`) | Legal | Should |
 

@@ -6,3 +6,5 @@ next-env.d.ts
 .env*.local
 .DS_Store
 smoke-failure.png
+extension/dist/
+extension/packages/fitly-extension-source-*.zip

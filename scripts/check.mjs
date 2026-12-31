@@ -17,6 +17,7 @@ const run = (name, cmd, args) => {
 
 run("Type check", "npx", ["tsc", "--noEmit"]);
 run("Unit tests", "npx", ["vitest", "run"]);
+run("Browser extension build", "node", ["extension/build.mjs"]);
 run("Production build", "npx", ["next", "build"]);
 
 process.stdout.write(`\n▶ Start the build on port ${PORT}\n`);

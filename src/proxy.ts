@@ -8,6 +8,8 @@ import { authEnabled, getAuth } from "@/lib/auth/server";
 const VERIFIER = "neon_auth_session_verifier";
 
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
+/** Chrome and Edge (chrome-extension://<id>), Firefox (moz-extension://<uuid>). */
+const EXTENSION_ORIGIN = /^(chrome|moz)-extension:\/\/[a-z0-9-]+$/i;
 
 /** API writes must come from Fitly's own pages (defence against cross-site requests). */
 function crossSite(request: NextRequest): boolean {
@@ -17,6 +19,10 @@ function crossSite(request: NextRequest): boolean {
   if (path.startsWith("/api/auth/") || path === "/api/push/tick") return false;
   const origin = request.headers.get("origin");
   if (!origin) return request.headers.get("sec-fetch-site") === "cross-site";
+  // The Fitly browser extension syncs from its own origin. A website cannot send this origin, and
+  // an extension allowed onto Fitly's address could read the same data anyway, so this opens nothing
+  // to other sites. Only the family sync accepts it.
+  if (path === "/api/sync" && EXTENSION_ORIGIN.test(origin)) return false;
   try {
     return new URL(origin).host !== request.headers.get("host");
   } catch {

@@ -59,6 +59,14 @@ export default function PrivacyPage() {
         permissions, Fitly.
       </p>
 
+      <h2 id="extension">Browser extension (Chrome, Edge and Firefox)</h2>
+      <p>
+        The Fitly extension shows your family&apos;s daily checklist in the browser toolbar. It works only while you are signed in to Fitly in that
+        browser, using the same sign-in as the website: it holds no password or token of its own. It reads and updates your family&apos;s checklist
+        on Fitly&apos;s servers, and keeps a copy in the browser&apos;s extension storage so it opens fast and works offline. It talks to no other
+        website, reads no pages you visit and has no analytics. When you sign out of Fitly, it deletes its copy the next time it checks (within 30 minutes); removing the extension deletes it at once.
+      </p>
+
       <h2 id="health-file">Health file and emergency card</h2>
       <p>
         Blood group, allergies, conditions, emergency contacts, doctor, check-ups, diagnoses, test results and home readings you add are kept
@@ -208,7 +216,7 @@ export default function PrivacyPage() {
       <h2>Changes to this policy</h2>
       <p>If we change what we collect or why, we will show a notice in the app before the change applies.</p>
       <p className="muted small">
-        Last updated 27 December 2026. Also read the <Link href="/terms">terms of use</Link>. Health information in Fitly is general guidance, not
+        Last updated 31 December 2026. Also read the <Link href="/terms">terms of use</Link>. Health information in Fitly is general guidance, not
         medical advice. See the <Link href="/about">medical disclaimer</Link>.
       </p>
     </div>
