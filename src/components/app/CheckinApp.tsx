@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { waterProgress } from "@/lib/water";
 import Link from "next/link";
-import { dailyTasks, localIso, SPORTS, stageOf, ageOf, type Habit, type Member, type Sport } from "@/lib/family";
+import { dailyTasks, isBaby, localIso, SPORTS, stageOf, ageOf, type Habit, type Member, type Sport } from "@/lib/family";
 import { insights, sleptHours } from "@/lib/habits";
 import { fx, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import { t as tr, useLang } from "@/lib/i18n";
@@ -47,6 +47,8 @@ export default function CheckinApp() {
   const h: Habit = s.habits?.[today]?.[m.id] ?? {};
   const year = Number(today.slice(0, 4));
   const kid = stageOf(ageOf(m, today)) === "child";
+  // Babies under 2: only the sleep card. Meal times, water and activity questions do not apply.
+  const baby = isBaby(m, today);
   const save = (patch: Partial<Habit>, ticks: Record<string, number> = {}) => {
     haptic(8);
     updateFamily((st) => ({
@@ -59,10 +61,10 @@ export default function CheckinApp() {
 
   const cards: Record<Q, React.ReactNode> = {
     sleep: <SleepCard key={`sleep-${m.id}`} m={m} h={h} today={today} onSave={save} />,
-    meals: <MealsCard key={`meals-${m.id}`} m={m} h={h} today={today} onSave={save} />,
-    water: <WaterCard key="water" m={m} today={today} />,
+    meals: baby ? null : <MealsCard key={`meals-${m.id}`} m={m} h={h} today={today} onSave={save} />,
+    water: baby ? null : <WaterCard key="water" m={m} today={today} />,
     work: kid ? null : <WorkCard key="work" m={m} h={h} onSave={save} />,
-    move: <MoveCard key="move" m={m} h={h} today={today} onSave={save} />,
+    move: baby ? null : <MoveCard key="move" m={m} h={h} today={today} onSave={save} />,
   };
   const order = focus ? [focus, ...ORDER.filter((q) => q !== focus)] : ORDER;
   const tips = [...rhythmTips(s, m, today), ...insights(s, m, today)];
@@ -330,12 +332,14 @@ function MealsCard({ m, h, today, onSave }: { m: Member; h: Habit; today: string
 
 function WaterCard({ m, today }: { m: Member; today: string }) {
   const s = useFamily();
-  const task = dailyTasks(m, today).find((x) => x.id === "water")!;
+  const task = dailyTasks(m, today).find((x) => x.id === "water");
   const v = s.logs[today]?.[m.id]?.water ?? 0;
   const set = (n: number) => {
     haptic(8);
     updateFamily((st) => ({ ...st, logs: { ...st.logs, [today]: { ...st.logs[today], [m.id]: { ...st.logs[today]?.[m.id], water: Math.max(0, n) } } } }));
   };
+  // Babies have no water target.
+  if (!task) return null;
   return (
     <section className="card q-card">
       <div className="q-head">

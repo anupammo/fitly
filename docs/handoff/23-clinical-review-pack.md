@@ -22,6 +22,13 @@ Fitly gives families in India daily health targets, warnings, condition-specific
 
 ---
 
+## Interim safety rules already applied (2026-12-31)
+
+Added before your review, to be confirmed, changed or removed:
+
+- **Babies under 2** (age from the full birth date) get only three daily tasks: "Feeds as usual" (breast milk or formula as the doctor advises; no water before 6 months unless the doctor says so), "Floor play, no screens", and bedtime. Sleep target 12–16 h under 1 year and 11–14 h from 1 to 2 years, naps included (`family.ts` `targets`, `dailyTasks`). No water, steps, food, tea, activity-plan or meal-time cards, no food diary; the health score uses sleep only, with a note to see the paediatrician (`TodayApp.tsx`, `CheckinApp.tsx`, `analyze`, `rhythm.ts`).
+- **Pregnancy:** no BMI or waist risk cards (`risks.ts`) and no "Reach a healthy weight" plan (`family.ts` `focusFor`). Weight-loss rewards were already off in pregnancy.
+
 ## Points to look at first
 
 Each point names the rows it concerns. Stated neutrally for the reviewer to judge.

@@ -6,6 +6,7 @@ import { addDays } from "@/lib/calculators";
 import {
   analyze, applyNudgeLevel, blankMember, defaultNudge, coachLine, dayPhase, GREETING, mainMember, SPORTS, retimeReminders, dayProgress, familyDay, familyStats, isDone, levelFor, localIso, memberStats, nextReminder,
   type Member, type Task,
+  isBaby,
 } from "@/lib/family";
 import { fx, getFamily, haptic, updateFamily, useFamily, useHydrated } from "@/lib/useFamily";
 import Icon3D from "@/components/Icon3D";
@@ -212,6 +213,8 @@ export default function TodayApp() {
   if (s.members.length === 0) return <Welcome onStart={() => setAdding(true)} />;
 
   const active: Member = s.members.find((m) => m.id === s.activeId) ?? s.members[0];
+  // Babies under 2 skip the adult cards: activity plan, tea, steps and food (interim safety rule).
+  const baby = !!active && isBaby(active, today);
   const me = pickMe(s, sync.user?.id) ?? active;
   const day = dayOfUse(s, today, full);
   const p = dayProgress(active, s.logs[today], today);
@@ -220,12 +223,13 @@ export default function TodayApp() {
   const stats = memberStats(s, active, today);
   const scope = analyze(s, active, today);
   const fd = familyDay(s, today);
-  const water = p.tasks.find((t) => t.id === "water")!;
+  const water = p.tasks.find((t) => t.id === "water");
+  const feeds = p.tasks.find((t) => t.id === "feeds");
   const move = p.tasks.find((t) => t.id === "steps" || t.id === "play");
   const next = nextReminder(s.reminders, new Date());
   const tip = scope.focus[0] ?? scope.care[0];
   const phase = dayPhase(active);
-  const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, water.target - (p.values.water ?? 0)), phase);
+  const coach = coachLine(active, p.pct, stats.streak, new Date().getHours(), Math.max(0, (water?.target ?? 0) - (p.values.water ?? 0)), phase);
   const hab = s.habits?.[today]?.[active.id];
   const checkins = hab ? [hab.bed, hab.meals, (p.values.water ?? 0) > 0 || undefined, hab.work, hab.minutes].filter((x) => x !== undefined).length : (p.values.water ?? 0) > 0 ? 1 : 0;
   const freezeUsed = stats.frozen.find((d) => d >= addDays(today, -6));
@@ -296,8 +300,8 @@ export default function TodayApp() {
       {shows(day, "wellbeing") && <WellbeingCard key={`wb-${active.id}`} member={active} today={today} />}
       <MorningSleep key={active.id} member={active} today={today} />
       <MedsCard key={`meds-${active.id}`} member={active} today={today} />
-      <DayPlan key={`plan-${active.id}`} member={active} today={today} />
-      {shows(day, "tea") && <TeaCard key={`tea-${active.id}`} member={active} today={today} />}
+      {!baby && <DayPlan key={`plan-${active.id}`} member={active} today={today} />}
+      {!baby && shows(day, "tea") && <TeaCard key={`tea-${active.id}`} member={active} today={today} />}
       <EngageCards />
       {freezeUsed && (
         <p className="freeze-note">
@@ -313,7 +317,9 @@ export default function TodayApp() {
           size={156}
           rings={[
             { value: p.pct, from: "#4ade80", to: "#0f9d6b", label: tr("Tasks") },
-            { value: Math.min(1, (p.values.water ?? 0) / water.target), from: "#7dd3fc", to: "#2563eb", label: tr("Water") },
+            water
+              ? { value: Math.min(1, (p.values.water ?? 0) / water.target), from: "#7dd3fc", to: "#2563eb", label: tr("Water") }
+              : { value: feeds && isDone(feeds, p.values.feeds) ? 1 : 0, from: "#7dd3fc", to: "#2563eb", label: tr("Feeds") },
             { value: move && isDone(move, p.values[move.id]) ? 1 : 0, from: "#fdba74", to: "#f0642a", label: tr("Move") },
           ]}
         >
@@ -331,14 +337,22 @@ export default function TodayApp() {
             </a>
           </li>
           <li>
-            <button type="button" onClick={() => setSheet("water")}>
-              <i style={{ background: "#2563eb" }} />
-              <span>{tr("Water")}</span>
-              <b>
-                {p.values.water ?? 0}/{water.target}
-                <small className="water-vol"> · {waterVolume(p.values.water ?? 0)}</small>
-              </b>
-            </button>
+            {water ? (
+              <button type="button" onClick={() => setSheet("water")}>
+                <i style={{ background: "#2563eb" }} />
+                <span>{tr("Water")}</span>
+                <b>
+                  {p.values.water ?? 0}/{water.target}
+                  <small className="water-vol"> · {waterVolume(p.values.water ?? 0)}</small>
+                </b>
+              </button>
+            ) : (
+              <button type="button" onClick={() => setSheet("feeds")}>
+                <i style={{ background: "#2563eb" }} />
+                <span>{tr("Feeds")}</span>
+                <b>{feeds && isDone(feeds, p.values.feeds) ? "✓" : "—"}</b>
+              </button>
+            )}
           </li>
           <li>
             <button type="button" onClick={() => move && setSheet(move.id)}>
@@ -381,8 +395,8 @@ export default function TodayApp() {
       </section>
 
       {shows(day, "insights") && <InsightsTeaser key={`ins-${active.id}`} member={active} today={today} />}
-      <StepsCard key={`steps-${active.id}`} member={active} today={today} />
-      {shows(day, "food") && <NutritionCard key={`nutri-${active.id}`} member={active} today={today} />}
+      {!baby && <StepsCard key={`steps-${active.id}`} member={active} today={today} />}
+      {!baby && shows(day, "food") && <NutritionCard key={`nutri-${active.id}`} member={active} today={today} />}
       {shows(day, "rest") && <RestCard key={`rest-${active.id}`} member={active} today={today} />}
       <SyncNudge />
 
@@ -446,7 +460,7 @@ export default function TodayApp() {
         )}
       </section>
 
-      <MealLog member={active} date={today} onTask={bumpTask} />
+      {!baby && <MealLog member={active} date={today} onTask={bumpTask} />}
 
       {tip && (
         <section className="tip-card">

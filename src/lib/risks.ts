@@ -140,8 +140,10 @@ export function lifestyleRisks(s: FamilyState, m: Member, today: string): RiskRe
       act: "Keep medicines next to the toothbrush or tea, and use Fitly's dose reminders.", doctor: "Side effects? Tell your doctor instead of stopping.",
     });
 
-  // Body weight and waist (South Asian cut-offs)
-  if (adult && m.heightCm > 0) {
+  // Body weight and waist (South Asian cut-offs). Not in pregnancy: weight gain is expected and
+  // weight-loss advice would be unsafe (interim rule until the clinical review).
+  const pregnant = m.conditions.includes("pregnant");
+  if (adult && !pregnant && m.heightCm > 0) {
     const b = bmi(currentWeight(s, m), m.heightCm);
     if (b >= 27.5)
       add({ id: "bmi", level: "high", emoji: "⚖️", title: "Weight in the obese range", seen: "BMI {b}. For Indians, 23 or more is overweight.", vars: { b: Math.round(b * 10) / 10 }, leads: ["Type 2 diabetes", "High blood pressure", "Heart disease", "Fatty liver", "Knee pain", "Sleep apnoea"], act: "Losing 5% of your weight lowers these risks a lot. Start with portion size and daily walks.", doctor: "Ask for sugar, cholesterol and liver tests." });
@@ -152,7 +154,7 @@ export function lifestyleRisks(s: FamilyState, m: Member, today: string): RiskRe
   }
   const waist = liveReadings(m, "waist")[0]?.a ?? m.waistCm;
   const wl = m.sex === "female" ? 80 : 90;
-  if (adult && waist && waist >= wl)
+  if (adult && !pregnant && waist && waist >= wl)
     add({ id: "waist", level: waist >= wl + 10 ? "high" : "watch", emoji: "📏", title: "Belly fat", seen: "Waist {w} cm; for Indians aim under {l} cm.", vars: { w: waist, l: wl }, leads: ["Type 2 diabetes", "Heart disease", "Fatty liver"], act: "Walk daily, cut sugar and fried snacks; belly fat drops first with exercise." });
 
   // Home readings

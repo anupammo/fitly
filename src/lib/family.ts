@@ -458,6 +458,20 @@ export function stageOf(age: number): Stage {
 }
 
 export const isPregnant = (m: Member) => m.conditions.includes("pregnant");
+
+/** Age in whole months, from the full birth date when known (asked for children), else the birth year. */
+export function ageMonths(m: Member, todayIso: string): number {
+  if (m.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(m.birthDate)) {
+    const [by, bm, bd] = m.birthDate.split("-").map(Number);
+    const [ty, tm, td] = todayIso.split("-").map(Number);
+    return Math.max(0, (ty - by) * 12 + (tm - bm) - (td < bd ? 1 : 0));
+  }
+  return ageOf(m, todayIso) * 12;
+}
+
+/** Babies under 2 get their own checklist: no water, play or food-serving targets, which suit older
+ *  children. Interim safety rule until the clinical review (docs/handoff/23-clinical-review-pack.md). */
+export const isBaby = (m: Member, todayIso: string) => ageMonths(m, todayIso) < 24;
 export const currentWeight = (s: FamilyState, m: Member) => {
   const w = s.weights[m.id];
   return w && w.length ? w[w.length - 1].kg : m.weightKg;
@@ -494,7 +508,12 @@ export function targets(m: Member, todayIso: string, weightKg = m.weightKg) {
   let steps: number | null = null;
   if (grown) steps = pregnant ? 5000 : stage === "senior" ? 6000 : m.goal === "lose" || m.goal === "fitness" ? 8000 : 7000;
 
-  return { age, stage, water, calories, proteinG, steps, sleep: sleepRange(stage), healthyRange: grown ? c.healthyWeightRange(m.heightCm) : null };
+  // Babies: no water target (breast milk or formula until 6 months), and longer sleep.
+  const months = ageMonths(m, todayIso);
+  if (months < 24) water = 0;
+  const sleep: [number, number] = months < 12 ? [12, 16] : months < 24 ? [11, 14] : sleepRange(stage);
+
+  return { age, stage, water, calories, proteinG, steps, sleep, healthyRange: grown ? c.healthyWeightRange(m.heightCm) : null };
 }
 
 // ---------- Daily checklist ----------
@@ -509,6 +528,14 @@ const PROTEIN_IDEAS: Record<Diet, string> = {
 
 export function dailyTasks(m: Member, todayIso: string): Task[] {
   const t = targets(m, todayIso);
+  if (isBaby(m, todayIso)) {
+    const bed = bedTarget(m, t);
+    return [
+      { id: "feeds", title: "Feeds as usual", detail: "Breast milk or formula as your doctor advises. No water before 6 months unless the doctor says so", icon: "bowl", xp: 15, target: 1 },
+      { id: "floorplay", title: "Floor play, no screens", detail: "Tummy time, crawling or play on the floor. No screen time under 2 years", icon: "play", xp: 10, target: 1 },
+      { id: "sleep", title: `In bed by ${bed}`, detail: `Aim for ${t.sleep[0]} to ${t.sleep[1]} hours of sleep, naps included`, icon: "moon", xp: 10, target: 1 },
+    ];
+  }
   const young = t.stage === "child" || t.stage === "teen";
   const tasks: Task[] = [
     { id: "water", title: `Drink ${t.water} glasses of water`, detail: "Tap + after every glass (250 ml)", icon: "water", xp: 15, target: t.water, unit: "glasses" },
@@ -821,6 +848,7 @@ export function analyze(s: FamilyState, m: Member, todayIso: string) {
   const t = targets(m, todayIso, weight);
   const pregnant = isPregnant(m);
   const grown = t.stage === "adult" || t.stage === "senior";
+  const baby = isBaby(m, todayIso);
   const parts: Part[] = [];
   const b = grown ? c.bmi(weight, m.heightCm) : null;
 
@@ -838,7 +866,8 @@ export function analyze(s: FamilyState, m: Member, todayIso: string) {
   const moveRate = recentRate(s, m, moveTask, todayIso);
   const days = m.routine?.days ?? 0;
   const reported = Math.max({ sedentary: 4, light: 10, moderate: 16, active: 20, athlete: 20 }[m.activity], days >= 5 ? 20 : days >= 3 ? 16 : days >= 1 ? 10 : 0);
-  parts.push({
+  // Babies are scored on sleep only: activity, water and food targets do not apply under 2.
+  if (!baby) parts.push({
     key: "activity",
     label: "Activity",
     score: moveRate === null ? reported : Math.round(moveRate * 20),
@@ -858,7 +887,7 @@ export function analyze(s: FamilyState, m: Member, todayIso: string) {
   });
 
   const waterRate = recentRate(s, m, "water", todayIso, (v, target) => Math.min(1, v / target));
-  parts.push({
+  if (!baby) parts.push({
     key: "water",
     label: "Water",
     score: Math.round((waterRate ?? Math.min(1, m.waterGlasses / t.water)) * 20),
@@ -867,7 +896,7 @@ export function analyze(s: FamilyState, m: Member, todayIso: string) {
   });
 
   const foodRate = recentRate(s, m, "fruitveg", todayIso, (v, target) => Math.min(1, v / target));
-  parts.push({
+  if (!baby) parts.push({
     key: "food",
     label: "Food",
     score: foodRate === null ? 10 : Math.round(foodRate * 20),
@@ -883,6 +912,7 @@ export function analyze(s: FamilyState, m: Member, todayIso: string) {
   const care = m.conditions.map((cond) => careFor(cond, m, todayIso));
   const notes: string[] = [];
   if (grown && !pregnant && !m.waistCm) notes.push("Add your waist size for a more accurate score.");
+  if (baby) notes.push("For babies under 2, feeding, growth and vaccines are best checked with your paediatrician.");
   if (!grown) notes.push("Adult BMI does not apply under 18. Ask your paediatrician to plot height and weight on a growth chart.");
 
   return { weight, bmi: b, bmiLabel: b === null ? null : c.bmiCategory(b), targets: t, parts, score, focus, care, notes };
@@ -899,7 +929,8 @@ function focusFor(key: string, m: Member, t: ReturnType<typeof targets>, weight:
   const young = t.stage === "child" || t.stage === "teen";
   switch (key) {
     case "weight": {
-      if (b === null || !t.healthyRange) return null;
+      // No weight-gain or weight-loss plan in pregnancy (interim rule until the clinical review).
+      if (b === null || !t.healthyRange || isPregnant(m)) return null;
       if (b < 18.5)
         return {
           key, icon: "scale", title: "Build a healthy weight",

@@ -1,7 +1,7 @@
 // Daily sleep score and meal-timing score from the check-in answers, and the weekly patterns
 // behind them. Pure functions, unit-tested; text is English and translated at display time.
 import { addDays } from "./calculators";
-import { bedTarget, targets, type FamilyState, type Habit, type IconName, type Member } from "./family";
+import { bedTarget, isBaby, targets, type FamilyState, type Habit, type IconName, type Member } from "./family";
 import { sleptHours, toMin } from "./habits";
 import { SLOTS, TIMED, type TimedSlot } from "./meals";
 
@@ -218,6 +218,12 @@ export function rhythmTips(s: FamilyState, m: Member, todayIso: string): RhythmT
   const out: RhythmTip[] = [];
   const sw = sleepWeek(s, m, todayIso);
   const mw = mealWeek(s, m, todayIso);
+  // Babies under 2: a baby sleep tip only; the meal-time and caffeine tips are for older people.
+  if (isBaby(m, todayIso)) {
+    if (sw.avgScore !== null && sw.logged >= 3 && sw.avgScore < 60)
+      out.push({ key: "sleep-score", icon: "moon", title: "Sleep score {n} this week", text: "A calm routine helps babies sleep: the same bath, feed and bedtime order each night, and a dark, quiet room. Ask your doctor if sleep worries you.", vars: { n: sw.avgScore } });
+    return out;
+  }
   if (sw.avgScore !== null && sw.logged >= 3 && sw.avgScore < 60)
     out.push({ key: "sleep-score", icon: "moon", title: "Sleep score {n} this week", text: "Pick one fix tonight: the same bedtime, screens off 30 minutes before, and no tea or coffee after 4 pm.", vars: { n: sw.avgScore } });
   if (sw.patterns.includes("Catching up at weekends"))
