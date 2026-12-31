@@ -179,6 +179,48 @@ function Weekly({ w }: { w: Stats["weekly"] }) {
   );
 }
 
+function Warnings({ w }: { w: Stats["warnings"] }) {
+  const rows: [string, { now: number | null; before: number | null }, boolean][] = [
+    ["Warnings shown", w.shown, false],
+    ["Snoozed", w.snoozed, false],
+    ["“Do it now” tapped", w.acted, false],
+    ["Snooze rate", w.snoozeRate, true],
+    ["Acted on", w.actRate, true],
+    ["Switched to Gentle", w.levels.gentle, false],
+    ["Switched to Firm", w.levels.firm, false],
+    ["Switched to Strict", w.levels.strict, false],
+    ["Phones that turned reminders off", w.pushOff, false],
+  ];
+  const show = (v: number | null, rate: boolean) => (rate ? pc(v) : v === null ? "—" : num(v));
+  return (
+    <Section id="ad-warn" title="Warnings, last 30 days" note={`${w.from} to today, against the 30 days before. Anonymous totals only. Review once a month; if snoozes or switch-offs climb, soften the default level.`}>
+      <table className="data-table week-table">
+        <thead>
+          <tr>
+            <th>Measure</th>
+            <th className="num">Last 30 days</th>
+            <th className="num">30 days before</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, v, rate]) => (
+            <tr key={label}>
+              <td>{label}</td>
+              <td className="num">{show(v.now, rate)}</td>
+              <td className="num">{show(v.before, rate)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="week-tips">
+        {w.tips.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 function Overview({ s }: { s: Stats }) {
   const t = s.totals;
   return (
@@ -210,6 +252,8 @@ function Overview({ s }: { s: Stats }) {
           fmt={(n) => `${n}%`}
         />
       </Section>
+
+      <Warnings w={s.warnings} />
 
       <Section id="ad-feat" title="Feature use" note="Share of synced families using each feature in the last 30 days (or set up, for settings).">
         <Meters rows={s.features.map((f) => ({ label: f.label, n: f.n }))} total={t.families} min={0} />

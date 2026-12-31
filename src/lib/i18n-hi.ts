@@ -3236,4 +3236,5 @@ export const HI: Record<string, string> = {
   "Roasted Papad": "भुना पापड़",
   "Ginger Tea (Adrak Chai, milk, sugar)": "अदरक वाली चाय",
   "Chicken Kosha (dry curry)": "चिकन कोषा",
+  "Only which pages are opened and how warnings are received, with no cookies, names or health data. Helps us see what to improve.": "सिर्फ़ कौन से पेज खुले और चेतावनियाँ कैसी लगीं, बिना कुकी, नाम या स्वास्थ्य डेटा के। इससे हमें पता चलता है क्या बेहतर करना है।",
 };

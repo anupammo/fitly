@@ -70,7 +70,7 @@
 | ✅ | `npx tsc --noEmit` clean | Dev | Blocker |
 | ✅ | `npx vitest run` all green (232 tests at the time of writing) | Dev | Blocker |
 | ✅ | `npx next build` passes | Dev | Blocker |
-| ◐ | End-to-end smoke test: `npm run smoke` (new profile → tour → tick → reload → Hindi share page and image → language switch → offline → health). Run before each release; no CI while GitHub Actions is unavailable. Sign-in and second phone are not covered (needs real Google sign-in) | Dev | Should |
+| ◐ | End-to-end smoke test: `npm run smoke` (new profile → tour → tick → reload → Hindi share page and image → language switch → offline → health). Run `npm run check` before each release (types, unit tests, build, then this smoke test against the build). Two-phone offline sync is covered by `src/lib/twoPhones.test.ts`; Google sign-in still needs a manual test; no CI while GitHub Actions is unavailable. Sign-in and second phone are not covered (needs real Google sign-in) | Dev | Should |
 | ✅ | Lighthouse on `/` and `/today` (mobile): Performance ≥ 85, Accessibility ≥ 95. Dec 27: `/` 99/100, `/today` 99/100 (was 84; welcome now rendered on the server), BMI tool 100/100 | Dev | Should |
 | ✅ | No horizontal overflow at 360 px on every app screen (checked with Playwright per feature) | Dev | Blocker |
 
@@ -92,7 +92,7 @@
 | ◐ | Launch page copy and a 30-second demo video (Hindi and Bengali voice-over): copy and script ready in `21-launch-copy.md`; recording still to do | Mkt | Should |
 | ☐ | 20–50 beta families for two weeks; collect bugs and quotes; fix blockers | Prod | Blocker |
 | ☐ | WhatsApp community or channel for early users (the feedback form is already in Help) | Mkt | Nice |
-| ◐ | Blog: 10 posts on Indian food and family health (3 reviewed-pending originals with Hindi and Bengali versions, 7 English drafts from Dec 28). All stay out of search until a doctor reviews them | Mkt | Nice |
+| ◐ | Blog: 10 posts on Indian food and family health, each in English, Hindi and Bengali. All stay out of search until a doctor reviews them | Mkt | Nice |
 | ◐ | Press and partner list (schools, housing societies, clinics, gyms): `22-partners.md`; contacts to fill in | Mkt | Nice |
 
 ## 8. Support and operations after launch
@@ -104,7 +104,7 @@
 | ✅ | FAQ: sync across phones, notifications not arriving (battery saver), changing language, deleting data | Ops | Should |
 | ✅ | Incident playbook: `18-incident-playbook.md` (alerts, severity, rollback, feature switches, restoring a family, telling users, breach reporting) | Ops | Blocker |
 | ◐ | Weekly metrics review: admin Overview → **This week** compares new families, first-week activation, active families, reminder sign-ups, feedback and crashes with last week, plus D7 return and push opt-in, with plain-language tips. Page visits in Vercel Analytics; share rate needs Vercel Pro custom events. Owner still to review it every Monday | Prod | Should |
-| ☐ | Monthly review of warnings: if snoozes or notification opt-outs climb, soften the default level | Prod | Should |
+| ◐ | Monthly review of warnings: admin Overview → **Warnings, last 30 days** (anonymous daily totals of warnings shown, snoozed, acted on, level changes and reminder switch-offs, with tips). Owner to review monthly | Prod | Should |
 
 ## 9. Launch day run-sheet
 

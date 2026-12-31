@@ -101,8 +101,9 @@ export default function PrivacyPage() {
       <p>
         To see which pages help people, Fitly counts page visits with Vercel Web Analytics. It uses no cookies and no ID that follows you between
         days or sites. It records the page address without anything after &quot;?&quot; (so no names or codes from shared links), private doctor
-        links are blanked, and it never sees what you log. It also records the country, browser and device type. You can switch it off on your
-        phone in <Link href="/settings#privacy">Settings → Notifications and privacy</Link>.
+        links are blanked, and it never sees what you log. It also records the country, browser and device type. Fitly also keeps daily totals of how
+        health warnings are received (shown, snoozed, acted on, level changed, reminders turned off), with no user, family or health detail,
+        so we can make warnings less annoying. You can switch both off on your phone in <Link href="/settings#privacy">Settings → Notifications and privacy</Link>.
       </p>
 
       <h2>Who processes it for us</h2>

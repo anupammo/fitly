@@ -17,6 +17,7 @@ import DeleteAccount from "./DeleteAccount";
 import { usePeople } from "@/lib/people";
 import BackupCard from "./BackupCard";
 import { ANALYTICS_OFF } from "@/components/SiteAnalytics";
+import { countWarn } from "@/lib/warnStats";
 import { useAlertPrefs } from "./AlertWatcher";
 import { ALERT_LEVELS, buzz, PATTERNS, playTone, ring, setAlertPrefs, TONES, type AlertLevel, type Pattern, type Tone } from "@/lib/alerts";
 import RegionCard from "./RegionCard";
@@ -76,7 +77,7 @@ function AlertSettings() {
       <div className="radio-cards">
         {(Object.keys(ALERT_LEVELS) as AlertLevel[]).map((k) => (
           <label key={k} className={p.level === k ? "is-on" : undefined}>
-            <input type="radio" name="alert-level" checked={p.level === k} onChange={() => setAlertPrefs({ level: k })} />
+            <input type="radio" name="alert-level" checked={p.level === k} onChange={() => { setAlertPrefs({ level: k }); countWarn(`level-${k}`); }} />
             <b>{tr(ALERT_LEVELS[k].label)}</b>
             <span className="muted small">{tr(ALERT_LEVELS[k].detail)}</span>
           </label>
@@ -147,7 +148,7 @@ function AnalyticsToggle() {
       <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
       <span>
         {tr("Count my visits anonymously")}
-        <small className="muted"> {tr("Only which pages are opened, with no cookies, names or health data. Helps us see what to improve.")}</small>
+        <small className="muted"> {tr("Only which pages are opened and how warnings are received, with no cookies, names or health data. Helps us see what to improve.")}</small>
       </span>
     </label>
   );

@@ -3201,4 +3201,5 @@ export const BN: Record<string, string> = {
   "Roasted Papad": "সেঁকা পাঁপড়",
   "Ginger Tea (Adrak Chai, milk, sugar)": "আদা চা (দুধ, চিনি)",
   "Chicken Kosha (dry curry)": "চিকেন কষা",
+  "Only which pages are opened and how warnings are received, with no cookies, names or health data. Helps us see what to improve.": "শুধু কোন পেজ খোলা হলো আর সতর্কবার্তা কেমন লাগল, কুকি, নাম বা স্বাস্থ্য-তথ্য ছাড়া। এতে বুঝি কী আরও ভালো করতে হবে।",
 };

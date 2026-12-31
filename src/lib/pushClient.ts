@@ -7,6 +7,7 @@ import { SMART } from "./nudges";
 import { followUps, getAlertPrefs } from "./alerts";
 import { localIso, mainMember } from "./family";
 import { phoneReminders } from "./vaccineReminders";
+import { countWarn } from "./warnStats";
 
 const FLAG = "fitly:push";
 const HASH = "fitly:push-hash";
@@ -96,6 +97,7 @@ export async function disablePush() {
   if (!pushSupported()) return;
   const sub = await (await registration()).pushManager.getSubscription();
   if (!sub) return;
+  countWarn("push-off");
   await fetch("/api/push/subscribe", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: sub.toJSON() }) }).catch(() => {});
   await sub.unsubscribe().catch(() => false);
 }

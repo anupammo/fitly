@@ -10,6 +10,7 @@ import { useSync } from "@/lib/sync";
 import { COOLDOWN, DEFAULT_ALERTS, getAlertPrefs, inQuiet, ring, shows, subscribeAlertPrefs, warnings, type Warning } from "@/lib/alerts";
 import { t as tr, useLang } from "@/lib/i18n";
 import { notify } from "./ReminderAgent";
+import { countWarn } from "@/lib/warnStats";
 
 const shownKey = (d: string) => `fitly:alerts-shown:${d}`;
 
@@ -58,6 +59,7 @@ export default function AlertWatcher() {
       }
       setWarn({ ...due, name: me.name });
       ring(prefs);
+      countWarn("shown");
     };
     const first = window.setTimeout(check, 8000);
     const id = window.setInterval(check, 60_000);
@@ -80,6 +82,7 @@ export default function AlertWatcher() {
       shown[warn.task] = Date.now() - (COOLDOWN[getAlertPrefs().level] - 30) * 60_000;
       localStorage.setItem(k, JSON.stringify(shown));
     } catch {}
+    countWarn("snoozed");
     setWarn(null);
   };
   return (
@@ -96,6 +99,7 @@ export default function AlertWatcher() {
               href={`/today?task=${warn.task}`}
               className="btn btn-sm"
               onClick={(e) => {
+                countWarn("acted");
                 setWarn(null);
                 // Already on Today: open the task's sheet in place.
                 if (window.location.pathname === "/today") {
@@ -109,7 +113,7 @@ export default function AlertWatcher() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={snooze}>
               {tr("Snooze 30 min")}
             </button>
-            <Link href="/settings#alerts" className="alert-settings" onClick={() => setWarn(null)}>
+            <Link href="/settings#alerts" className="alert-settings" onClick={() => { countWarn("settings"); setWarn(null); }}>
               {tr("Alert settings")}
             </Link>
           </div>

@@ -6,6 +6,7 @@
 import { addDays } from "./calculators";
 import { ageOf, familyStats, type FamilyState } from "./family";
 import { daySeries, summarize } from "./analytics";
+import { warnReview, type WarnRow } from "./warnStats";
 
 export type FamilyRow = { userId: string; data: FamilyState; createdAt: string; updatedAt: string };
 export type FeedbackRow = { kind: string; message: string; page: string | null; lang: string | null; createdAt: string };
@@ -20,6 +21,8 @@ export type StatsInput = {
   pushSubs: number;
   /** When each phone turned reminders on (ISO), for the weekly review. Optional for older callers. */
   pushCreated?: string[];
+  /** Anonymous daily warning totals (warn_stats), last 60 days. */
+  warnRows?: WarnRow[];
   feedback: FeedbackRow[];
 };
 
@@ -237,7 +240,7 @@ export function computeStats(x: StatsInput) {
     tips,
   };
 
-  return { today, minGroup: min, totals, signups, newFamilies, active, activeSeries, stickiness, retention, features, audience, outcomes, feedback, weekly };
+  return { today, minGroup: min, totals, signups, newFamilies, active, activeSeries, stickiness, retention, features, audience, outcomes, feedback, weekly, warnings: warnReview(x.warnRows ?? [], today) };
 }
 
 export type Stats = ReturnType<typeof computeStats>;
