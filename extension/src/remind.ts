@@ -16,6 +16,11 @@ export async function remindersOn(): Promise<boolean> {
   return got.remind === true;
 }
 
+/** With reminders on, the saved copy is fetched again once it is this old, so a reminder added or
+ *  changed on the website or a phone is known here within about 5 minutes (not the badge's 30). */
+export const REMIND_FRESH_MS = 5 * 60_000;
+export const isStale = (syncedAt: number, now: number) => now - syncedAt >= REMIND_FRESH_MS || syncedAt > now;
+
 /** Reminder texts due now that have not been shown today. Pure, for tests. */
 export function dueTexts(s: FamilyState, now: Date, fired: string[]): { id: string; text: string; url: string }[] {
   const today = localIso(now);
@@ -27,9 +32,15 @@ export function dueTexts(s: FamilyState, now: Date, fired: string[]): { id: stri
   });
 }
 
-export async function checkReminders() {
+/** `sync` fetches the family again; it is skipped while signed out (no saved copy). */
+export async function checkReminders(sync: () => Promise<void>) {
   if (!(await remindersOn())) return;
-  const c = await readCache();
+  let c = await readCache();
+  if (c && isStale(c.syncedAt, Date.now())) {
+    // Offline or a server problem: still remind from the saved copy.
+    await sync().catch(() => {});
+    c = await readCache();
+  }
   if (!c?.data?.members.length) return;
   const today = localIso();
   const got = (await ext.storage.local.get(FIRED)) as { fired?: { day: string; ids: string[] } };

@@ -1,5 +1,5 @@
 // Keeps the toolbar badge fresh (every 30 minutes and when the browser starts) and, when switched
-// on in the popup, shows the family's reminders as desktop notifications.
+// on in the popup, shows the family's reminders as desktop notifications (then it syncs every 5 minutes).
 import { refresh } from "./api";
 import { ext } from "./ext";
 import { setBadge } from "./today";
@@ -36,7 +36,7 @@ ext.runtime.onStartup.addListener(() => {
 });
 ext.alarms.onAlarm.addListener((a: { name: string }) => {
   if (a.name === "refresh") void tick();
-  if (a.name === "remind") void useSavedLang().then(checkReminders);
+  if (a.name === "remind") void useSavedLang().then(() => checkReminders(tick));
 });
 // The popup asks for a refresh after a change, so the badge updates at once.
 ext.notifications.onClicked.addListener((id: string) => void openFromNotification(id));

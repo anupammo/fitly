@@ -1,6 +1,6 @@
 // Desktop reminders in the browser extension (extension/src/remind.ts).
 import { describe, expect, it } from "vitest";
-import { dueTexts } from "../../extension/src/remind";
+import { dueTexts, isStale } from "../../extension/src/remind";
 import { blankMember, defaultFamily, type Reminder } from "./family";
 
 const at = new Date(2027, 0, 1, 20, 35);
@@ -19,5 +19,11 @@ describe("extension reminders", () => {
       reminders: [rem({ id: "a" }), rem({ id: "b", enabled: false }), rem({ id: "c", time: "22:00" }), rem({ id: "d", date: "2027-01-02" })],
     };
     expect(dueTexts(s, at, ["a"])).toEqual([]);
+  });
+  it("fetches the family again after 5 minutes, or when the clock went back", () => {
+    const now = at.getTime();
+    expect(isStale(now - 4 * 60_000, now)).toBe(false);
+    expect(isStale(now - 5 * 60_000, now)).toBe(true);
+    expect(isStale(now + 60_000, now)).toBe(true);
   });
 });

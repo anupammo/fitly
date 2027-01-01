@@ -94,6 +94,9 @@ export async function refresh(): Promise<Status> {
       await writeCache(null);
       return { kind: "signed-out", site: who.site };
     }
+    // Keep a tick made in the popup while this was out: it is sent by its own save, or next time.
+    const latest = await readCache();
+    if (latest?.pending && latest.user.id === who.user.id && latest.data?.savedAt !== mine?.data?.savedAt) return { kind: "ok", cache: latest };
     const cache: Cache = { site: who.site, user: who.user, data: got, pending: false, syncedAt: Date.now() };
     await writeCache(cache);
     return { kind: "ok", cache };
