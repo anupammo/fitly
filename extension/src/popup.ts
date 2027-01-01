@@ -4,6 +4,7 @@ import { getLang, loadLang, setLang, t, type Lang } from "@/lib/i18n";
 import { ORIGINS, SITES, change, readCache, refresh, type Cache, type Status } from "./api";
 import { ext } from "./ext";
 import { meOf, progress, setBadge, today } from "./today";
+import { REMIND_KEY, remindersOn } from "./remind";
 
 const ICON: Record<string, string> = {
   water: "💧", steps: "👟", play: "🤸", apple: "🍎", bowl: "🍲", moon: "🌙", yoga: "🧘", eye: "👀",
@@ -203,6 +204,9 @@ async function start() {
     labels();
     if (cache) show({ kind: "ok", cache });
   };
+  const remind = $<HTMLInputElement>("remind");
+  remind.checked = await remindersOn();
+  remind.onchange = () => void ext.storage.local.set({ [REMIND_KEY]: remind.checked });
   $("refresh").onclick = () => void load(true);
   $("open").onclick = () => open("/today");
   labels();
@@ -211,6 +215,8 @@ async function start() {
 
 function labels() {
   $("open").textContent = t("Open Fitly");
+  $("remind-label").textContent = t("Reminders on this computer");
+  $("remind").title = t("Shows your family's Fitly reminders here. Turn off reminders on the Fitly website in this browser to avoid getting them twice.");
   $("refresh").setAttribute("aria-label", t("Sync now"));
   $("refresh").title = t("Sync now");
 }

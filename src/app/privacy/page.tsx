@@ -63,8 +63,9 @@ export default function PrivacyPage() {
       <p>
         The Fitly extension shows your family&apos;s daily checklist in the browser toolbar. It works only while you are signed in to Fitly in that
         browser, using the same sign-in as the website: it holds no password or token of its own. It reads and updates your family&apos;s checklist
-        on Fitly&apos;s servers, and keeps a copy in the browser&apos;s extension storage so it opens fast and works offline. It talks to no other
-        website, reads no pages you visit and has no analytics. When you sign out of Fitly, it deletes its copy the next time it checks (within 30 minutes); removing the extension deletes it at once.
+        on Fitly&apos;s servers, and keeps a copy in the browser&apos;s extension storage so it opens fast and works offline. If you switch on its
+        reminders, it shows your family&apos;s reminder list as notifications on that computer. It talks to no other website, reads no pages
+        you visit and has no analytics. When you sign out of Fitly, it deletes its copy the next time it checks (within 30 minutes); removing the extension deletes it at once.
       </p>
 
       <h2 id="health-file">Health file and emergency card</h2>

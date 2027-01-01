@@ -3248,4 +3248,6 @@ export const BN: Record<string, string> = {
   "Bringing your family's data to the new address…": "আপনার পরিবারের তথ্য নতুন ঠিকানায় আনা হচ্ছে…",
   "Your data could not be moved. It is still safe at the old address.": "আপনার তথ্য আনা গেল না। এটি পুরোনো ঠিকানায় নিরাপদ আছে।",
   "Sign in there to copy it to the cloud": "ওখানে সাইন ইন করে এটি ক্লাউডে রাখুন",
+  "Reminders on this computer": "এই কম্পিউটারে রিমাইন্ডার",
+  "Shows your family's Fitly reminders here. Turn off reminders on the Fitly website in this browser to avoid getting them twice.": "আপনার পরিবারের Fitly রিমাইন্ডার এখানে দেখায়। দুবার না আসার জন্য এই ব্রাউজারে Fitly ওয়েবসাইটের রিমাইন্ডার বন্ধ রাখুন।",
 };

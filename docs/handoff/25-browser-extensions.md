@@ -8,6 +8,7 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
 - **Sync:** it reads and writes the same cloud copy as the phones (`/api/sync`). Each change carries the app's change stamps, so the server's merge keeps the newest tick from any device. A change made offline is kept and sent first next time.
 - **Shared code:** the checklist, targets (including the interim baby and pregnancy rules), merge stamps and Hindi/Bengali text are bundled from `src/lib`, so it always matches the app.
 - **Badge:** refreshed every 30 minutes, at browser start, and after every change.
+- **Reminders (optional):** "Reminders on this computer" in the popup, off by default. It shows the family's reminder list as desktop notifications, with the same texts as the app, checked once a minute from the saved copy. Clicking one opens that Fitly page. Tell people to switch off web reminders for this browser on the website if they turn it on, or they get both.
 - **Server change:** writes from extension origins (`chrome-extension://`, `moz-extension://`) are now accepted on `/api/sync` only (`src/proxy.ts`). Every other write still refuses them, and websites stay blocked.
 - **Addresses:** fitly.anupammondal.in and fitly-virid-phi.vercel.app. If the domain changes, update `SITES` in `extension/src/api.ts` and `extension/build.mjs`, bump `VERSION`, rebuild and upload again.
 
@@ -17,7 +18,7 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
 | Build | `npm run ext` (also part of `npm run check`) |
 | Packages | `extension/packages/fitly-chrome-edge-1.0.0.zip` (Chrome and Edge), `fitly-firefox-1.0.0.zip` |
 | Store images | `docs/extension-assets/`: `store-1-en.png`, `store-2-hi.png` (1280×800), `promo-440x280.png` |
-| Permissions | `storage` (offline copy, chosen person, language), `alarms` (badge refresh), the two Fitly addresses |
+| Permissions | `storage` (offline copy, chosen person, language), `alarms` (badge refresh and the reminder check), `notifications` (optional reminders), the two Fitly addresses |
 
 **Tested here:**
 - Chromium with the real extension loaded and Fitly's answers faked: signed out, signed in, tick and untick, water +, offline tick sent later, badge, Hindi, switching person.
@@ -57,6 +58,7 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
   > • See today's tasks for everyone in the family: water, steps or play, fruit and vegetables, protein, sleep, medicines and more
   > • Tick a task or add a glass of water in one click
   > • The toolbar badge shows how many tasks you have left today
+  > • Optional desktop reminders for water, meals and medicines
   > • Syncs with the Fitly app on your phone; works offline and catches up later
   > • English, हिन्दी and বাংলা
   >
@@ -75,7 +77,8 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
 - **Single purpose:** Show and update the user's Fitly family checklist from the toolbar, synced with their Fitly account.
 - **Why each permission is needed:**
   - `storage`: keeps a copy of the family checklist so the popup opens fast and works offline, plus the chosen person and language.
-  - `alarms`: refreshes the toolbar badge (tasks left today) every 30 minutes.
+  - `alarms`: refreshes the toolbar badge (tasks left today) every 30 minutes, and checks once a minute whether a reminder is due.
+  - `notifications`: shows the family's own reminders (for example medicine times) on the desktop, only if the user switches this on in the popup.
   - Host permissions for the two Fitly addresses: the only servers it talks to, for sign-in status and sync.
 - **Remote code:** No. All code is in the package.
 - **Data collected:** Health information (the daily checklist and targets), and personally identifiable information (the account's name and email, and family members' names). It is sent only to Fitly's own servers, to provide the feature.
