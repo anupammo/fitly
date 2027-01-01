@@ -3245,4 +3245,7 @@ export const BN: Record<string, string> = {
   "Add the birth date and Fitly lists every dose, marks what is due and reminds you.": "জন্মতারিখ দিন, Fitly প্রতিটি ডোজের তালিকা করে, কোনটি বাকি দেখায় আর মনে করিয়ে দেয়।",
   "Blood donation board": "রক্তদান বোর্ড",
   "Offer to donate, or find donors of a blood group in your city.": "রক্ত দিতে চান জানান, বা আপনার শহরে কোনও ব্লাড গ্রুপের দাতা খুঁজুন।",
+  "Bringing your family's data to the new address…": "আপনার পরিবারের তথ্য নতুন ঠিকানায় আনা হচ্ছে…",
+  "Your data could not be moved. It is still safe at the old address.": "আপনার তথ্য আনা গেল না। এটি পুরোনো ঠিকানায় নিরাপদ আছে।",
+  "Sign in there to copy it to the cloud": "ওখানে সাইন ইন করে এটি ক্লাউডে রাখুন",
 };

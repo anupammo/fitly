@@ -4,6 +4,8 @@
 // It also blocks API writes that come from another site.
 import { NextResponse, type NextRequest } from "next/server";
 import { authEnabled, getAuth } from "@/lib/auth/server";
+import { movePage, OLD_HOSTS, STAY_COOKIE } from "@/lib/moveSite";
+import { SITE } from "@/lib/site";
 
 const VERIFIER = "neon_auth_session_verifier";
 
@@ -31,6 +33,8 @@ function crossSite(request: NextRequest): boolean {
 }
 
 export async function proxy(request: NextRequest) {
+  const moved = moveOldHost(request);
+  if (moved) return moved;
   if (crossSite(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   if (request.nextUrl.pathname.startsWith("/api/")) return NextResponse.next();
   if (!request.nextUrl.searchParams.has(VERIFIER) || !authEnabled()) return NextResponse.next();
@@ -38,6 +42,29 @@ export async function proxy(request: NextRequest) {
   // The login check runs before the exchange, so loginUrl must never be a real callback page.
   // Marking this page public means a failed exchange shows the page (signed out) instead of a login redirect.
   return getAuth().middleware({ loginUrl: "/sign-in-unused", publicRoutes: [path] })(request);
+}
+
+/** The old address forwards to the main one. API calls keep working there (older app versions and
+ *  the browser extension sync through it); pages carry the browser's saved data across. */
+function moveOldHost(request: NextRequest): NextResponse | null {
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  const target = SITE.url;
+  if (!OLD_HOSTS.includes(host) || !target.startsWith("http") || new URL(target).host === host) return null;
+  const path = request.nextUrl.pathname;
+  if (path.startsWith("/api/") || path.startsWith("/.well-known/")) return null;
+  if (request.cookies.get(STAY_COOKIE)) return null;
+  // "Sign in first": the old address works normally for 15 minutes, so photos can reach the cloud.
+  if (request.nextUrl.searchParams.get("stay") === "1") {
+    const res = NextResponse.next();
+    res.cookies.set(STAY_COOKIE, "1", { maxAge: 900, path: "/", secure: true, sameSite: "lax" });
+    return res;
+  }
+  const dest = `${target}${path}${request.nextUrl.search}`;
+  // Real page visits (browsers send Sec-Fetch-Mode: navigate) get the moving page; crawlers, shared
+  // images and downloads get a permanent redirect.
+  if (request.method === "GET" && request.headers.get("sec-fetch-mode") === "navigate")
+    return new NextResponse(movePage(target), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  return new NextResponse(null, { status: 308, headers: { Location: dest } });
 }
 
 export const config = {

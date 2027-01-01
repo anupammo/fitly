@@ -82,8 +82,9 @@ site opened later in a normal Chrome tab does not show Sync now.
 
 * **v1.2.0 (1 Jan 2027, versionCode 4) opens fitly.anupammondal.in** instead of fitly-virid-phi.vercel.app.
   The phone keeps app data per web address, so after updating, people sign in with Google again and
-  their family comes back from the cloud copy. Anything kept only on the phone, never synced, stays with
-  the old address and does not move over.
+  their family comes back from the cloud copy. Older versions still open the old address, which now forwards
+  to the new one and carries the saved data with it (with a browser bar, since the old app only trusts
+  the old address); updating to v1.2.0 removes the bar.
 
 * The permission dialog and the settings screen survive a rotation or process death: a `waiting`
   flag in the saved state stops the flow starting twice, and the result is delivered as usual.

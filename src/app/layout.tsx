@@ -9,6 +9,7 @@ import { HeaderShare } from "@/components/app/LinkShare";
 import TabBar from "@/components/app/TabBar";
 import Celebrations from "@/components/app/Celebrations";
 import ReminderAgent from "@/components/app/ReminderAgent";
+import OldDataProbe from "@/components/app/OldDataProbe";
 import AlertWatcher from "@/components/app/AlertWatcher";
 import SyncAgent from "@/components/app/SyncAgent";
 import AppNotice from "@/components/app/AppNotice";
@@ -121,6 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Celebrations />
         <ReminderAgent />
         <AlertWatcher />
+        <OldDataProbe />
         <SyncAgent />
         <PwaManager />
         <SiteAnalytics />

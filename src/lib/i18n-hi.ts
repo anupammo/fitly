@@ -3280,4 +3280,7 @@ export const HI: Record<string, string> = {
   "Add the birth date and Fitly lists every dose, marks what is due and reminds you.": "जन्म तिथि डालें, Fitly हर खुराक की सूची बनाता है, बकाया खुराक दिखाता है और याद दिलाता है।",
   "Blood donation board": "रक्तदान बोर्ड",
   "Offer to donate, or find donors of a blood group in your city.": "रक्तदान की पेशकश करें, या अपने शहर में किसी ब्लड ग्रुप के दाता खोजें।",
+  "Bringing your family's data to the new address…": "आपके परिवार का डेटा नए पते पर लाया जा रहा है…",
+  "Your data could not be moved. It is still safe at the old address.": "आपका डेटा नहीं लाया जा सका। यह पुराने पते पर सुरक्षित है।",
+  "Sign in there to copy it to the cloud": "वहाँ साइन इन करके इसे क्लाउड में रखें",
 };

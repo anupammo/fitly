@@ -52,7 +52,7 @@
 | ✓ | Item | Owner | Level |
 |---|---|---|---|
 | ☐ 🔑 | Own Google OAuth app with the Fitly name and logo on the consent screen (06 #1) | Ops | Blocker |
-| ✅ | Custom domain: **fitly.anupammondal.in** is the main address (1 Jan 2027), with HTTPS. `NEXT_PUBLIC_SITE_URL`, canonical links, sitemap, Neon Auth trusted domains, Digital Asset Links and the Android app (v1.2.0) all use it. The old vercel.app address still works and points search to the new one. A shorter domain such as fitly.in can come later | Ops | Blocker |
+| ✅ | Custom domain: **fitly.anupammondal.in** is the main address (1 Jan 2027), with HTTPS. `NEXT_PUBLIC_SITE_URL`, canonical links, sitemap, Neon Auth trusted domains, Digital Asset Links and the Android app (v1.2.0) all use it. The old vercel.app address now forwards: page visits carry the browser's saved data to the new address (`src/lib/moveSite.ts`, `/move`), crawlers and links get a 308, and its API keeps working for older app versions. A shorter domain such as fitly.in can come later | Ops | Blocker |
 | ✅ | Web push keys (VAPID) and the 15-minute scheduled sender (Neon function → `/api/push/tick`) | Dev | Blocker |
 | ☐ 🔑 | Twilio keys for mobile and WhatsApp verification (12 §3) | Ops | Should |
 | ✅ | Database: point-in-time restore on and a daily snapshot schedule | Ops | Blocker |

@@ -8,7 +8,7 @@
 |---|---|
 | Product | Fitly: "Your family's daily health game" |
 | Audience | Indian families (parents, kids, grandparents) on Android phones first, then iPhone and desktop |
-| Live URL | https://fitly.anupammondal.in (main address since 1 Jan 2027; https://fitly-virid-phi.vercel.app still works) |
+| Live URL | https://fitly.anupammondal.in (main address since 1 Jan 2027; https://fitly-virid-phi.vercel.app forwards to it) |
 | Repository | `anupammo/fitly` (work happens on branch `claude/beautiful-goodall-l2upu5`) |
 | Hosting | Vercel (team "Anupam's projects", project `fitly`), with production deploys from the branch |
 | Database and sign-in | Neon Postgres plus Neon Auth (Google), project `mute-lab-04308972` |
