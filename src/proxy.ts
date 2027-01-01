@@ -67,6 +67,23 @@ function moveOldHost(request: NextRequest): NextResponse | null {
   return new NextResponse(null, { status: 308, headers: { Location: dest } });
 }
 
+// Runs only where it has something to do. On the main address an ordinary page visit needs none of
+// it, and running it anyway used hosting CPU on every view (crawlers open hundreds of food pages).
+// Next.js reads this list as literal text at build time, so nothing here can come from a variable;
+// src/proxy.test.ts checks it. If the main address ever changes, change it below too.
 export const config = {
-  matcher: ["/api/:path*", "/((?!api|_next|icons|.*\\.(?:js|css|png|svg|ico|webmanifest|txt|xml)$).*)"],
+  matcher: [
+    // API writes from other sites are blocked.
+    "/api/:path*",
+    // Coming back from Google sign-in.
+    {
+      source: "/((?!api|_next|icons|.*\\.(?:js|css|png|svg|ico|webmanifest|txt|xml)$).*)",
+      has: [{ type: "query", key: "neon_auth_session_verifier" }],
+    },
+    // Any address but the main one: the old address moves people over.
+    {
+      source: "/((?!api|_next|icons|.*\\.(?:js|css|png|svg|ico|webmanifest|txt|xml)$).*)",
+      missing: [{ type: "host", value: "fitly\\.anupammondal\\.in" }],
+    },
+  ],
 };
