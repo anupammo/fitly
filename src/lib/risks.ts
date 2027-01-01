@@ -193,10 +193,10 @@ export function lifestyleRisks(s: FamilyState, m: Member, today: string): RiskRe
   const outs = wb.map((h) => h.outdoor).filter((v): v is number => typeof v === "number");
   const out_ = avg(outs);
   if (outs.length >= 5 && out_ !== null && out_ < 10)
-    add({ id: "outdoor", level: "watch", emoji: "☀️", title: "Little time outdoors", seen: "Under 15 minutes of daylight on most days.", leads: ["Vitamin D deficiency", "Weak bones and muscle aches", "Low mood"], act: "15 to 20 minutes of morning sun on arms and face, most days.", doctor: "Aches and tiredness? Ask about a vitamin D test." });
+    add({ id: "outdoor", level: "watch", emoji: "☀️", title: "Little time outdoors", seen: "About {n} minutes of daylight a day on average.", vars: { n: Math.round(out_) }, leads: ["Vitamin D deficiency", "Weak bones and muscle aches", "Low mood"], act: "15 to 20 minutes of morning sun on arms and face, most days.", doctor: "Aches and tiredness? Ask about a vitamin D test." });
   const drinks = wb.reduce((a, h) => a + (h.drinks ?? 0), 0) / (RISK_DAYS / 7);
   if (drinks > (m.sex === "female" ? 7 : 14))
-    add({ id: "drinks", level: "high", emoji: "🍺", title: "Above safe alcohol limits", seen: "About {n} drinks a week.", vars: { n: Math.round(drinks) }, leads: ["Fatty liver and cirrhosis", "High blood pressure", "Several cancers", "Accidents"], act: "Set alcohol-free days and halve the amount; there is no fully safe level." });
+    add({ id: "drinks", level: "high", emoji: "🍺", title: "More alcohol than advised", seen: "About {n} drinks a week.", vars: { n: Math.round(drinks) }, leads: ["Fatty liver and cirrhosis", "High blood pressure", "Several cancers", "Accidents"], act: "Set alcohol-free days and halve the amount; there is no fully safe level." });
   const cyc = m.sex === "female" ? cycles(s, m) : null;
   if (cyc?.irregular)
     add({ id: "cycle", level: "watch", emoji: "🌸", title: "Irregular periods", seen: "Your recent cycles were {list} days long.", vars: { list: cyc.lengths.slice(-4).join(", ") }, leads: ["PCOS", "Thyroid problems", "Anaemia"], act: "Keep marking period days so the pattern is clear.", doctor: "Cycles shorter than 21 or longer than 35 days, or very heavy bleeding, are worth a gynaecologist visit." });

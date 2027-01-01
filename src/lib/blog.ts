@@ -12,6 +12,8 @@ export type Post = {
   reviewedBy: string;
   tags: string[];
   relatedTool?: string;
+  /** A Fitly screen to point to when no calculator fits: link, name and one line. */
+  relatedPage?: { href: string; name: string; short: string };
   html: string;
   readingMinutes: number;
   /** Hindi and Bengali versions from content/blog/hi and content/blog/bn, when present. */
@@ -32,6 +34,10 @@ function load(file: string): Post {
     reviewedBy: String(data.reviewedBy ?? ""),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     relatedTool: data.relatedTool ? String(data.relatedTool) : undefined,
+    relatedPage:
+      data.relatedPage && typeof data.relatedPage === "object" && String(data.relatedPage.href ?? "").startsWith("/")
+        ? { href: String(data.relatedPage.href), name: String(data.relatedPage.name ?? ""), short: String(data.relatedPage.short ?? "") }
+        : undefined,
     html: marked.parse(content, { async: false }),
     readingMinutes: Math.max(1, Math.round(content.split(/\s+/).length / 200)),
     local: Object.fromEntries(

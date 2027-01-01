@@ -4,6 +4,10 @@ description: "Why following the national immunisation schedule protects your chi
 date: "2026-12-28"
 author: "Fitly Editorial Team"
 reviewedBy: ""
+relatedPage:
+  href: "/health#vaccines"
+  name: "Vaccine dates for your child"
+  short: "Add the birth date and Fitly lists every dose, marks what is due and reminds you."
 tags: ["Vaccines", "Children", "Parenting"]
 ---
 

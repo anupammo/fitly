@@ -62,6 +62,11 @@ export default async function PostPage({ params }: Props) {
           <T>Try it:</T> <Link href={`/tools/${tool.slug}`}><T>{tool.name}</T></Link> — <T>{tool.short}</T>
         </p>
       )}
+      {!tool && p.relatedPage && (
+        <p className="notice" style={{ borderColor: "var(--brand)" }}>
+          <T>In Fitly:</T> <Link href={p.relatedPage.href}><T>{p.relatedPage.name}</T></Link> — <T>{p.relatedPage.short}</T>
+        </p>
+      )}
       <p className="muted small"><T>This article is for general information and is not a substitute for medical advice.</T></p>
       <JsonLd
         data={{

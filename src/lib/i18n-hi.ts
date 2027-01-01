@@ -3273,4 +3273,11 @@ export const HI: Record<string, string> = {
   "Open Fitly": "Fitly खोलें",
   "{name} (you)": "{name} (आप)",
   "{a} of {b} done today": "आज {b} में से {a} पूरे",
+  "About {n} minutes of daylight a day on average.": "औसतन रोज़ लगभग {n} मिनट धूप।",
+  "More alcohol than advised": "सलाह से ज़्यादा शराब",
+  "In Fitly:": "Fitly में:",
+  "Vaccine dates for your child": "आपके बच्चे के टीकों की तारीख़ें",
+  "Add the birth date and Fitly lists every dose, marks what is due and reminds you.": "जन्म तिथि डालें, Fitly हर खुराक की सूची बनाता है, बकाया खुराक दिखाता है और याद दिलाता है।",
+  "Blood donation board": "रक्तदान बोर्ड",
+  "Offer to donate, or find donors of a blood group in your city.": "रक्तदान की पेशकश करें, या अपने शहर में किसी ब्लड ग्रुप के दाता खोजें।",
 };

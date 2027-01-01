@@ -22,6 +22,7 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
 **Tested here:**
 - Chromium with the real extension loaded and Fitly's answers faked: signed out, signed in, tick and untick, water +, offline tick sent later, badge, Hindi, switching person.
 - Firefox package: Mozilla's `web-ext lint` gives 0 errors and 0 warnings.
+- Accessibility: the axe check (WCAG 2.1 A/AA plus best practice) finds no problems on the sign-in and checklist screens, in light and dark mode. Every control can be reached with the keyboard; buttons name their task for screen readers.
 - Server: extension origins reach sync; a website origin and other endpoints are refused.
 
 **Not tested yet:**

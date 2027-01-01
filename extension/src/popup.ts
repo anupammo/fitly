@@ -87,11 +87,11 @@ function render() {
   const who: Member = s.members.find((m) => m.id === person) ?? me ?? s.members[0];
 
   const chips = el("div", "chips");
-  chips.setAttribute("role", "tablist");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", t("Family"));
   for (const m of s.members) {
     const c = el("button", "chip", m.id === me?.id ? t("{name} (you)", { name: m.name }) : m.name);
-    c.setAttribute("role", "tab");
-    c.setAttribute("aria-selected", String(m.id === who.id));
+    c.setAttribute("aria-pressed", String(m.id === who.id));
     c.onclick = () => {
       person = m.id;
       void ext.storage.local.set({ person: m.id });
@@ -130,11 +130,11 @@ function row(s: FamilyState, m: Member, task: Task, v: number): HTMLLIElement {
   if (task.target > 1) {
     const ctl = el("div", "count");
     const minus = el("button", "", "−");
-    minus.setAttribute("aria-label", t("Less"));
+    minus.setAttribute("aria-label", `${t("Less")}: ${t(task.title)}`);
     minus.disabled = v <= 0 || busy;
     minus.onclick = () => set(m, task, v - 1);
     const plus = el("button", "", "+");
-    plus.setAttribute("aria-label", t("More"));
+    plus.setAttribute("aria-label", `${t("More")}: ${t(task.title)}`);
     plus.disabled = busy;
     plus.onclick = () => set(m, task, v + 1);
     ctl.append(minus, el("span", "", `${v}/${task.target}`), plus);

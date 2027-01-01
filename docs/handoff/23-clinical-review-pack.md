@@ -43,8 +43,8 @@ Each point names the rows it concerns. Stated neutrally for the reviewer to judg
 8. **Pregnancy weight gain uses WHO BMI bands** (IOM 2009: 18.5 / 25 / 30) (`calculators.ts:232-235`), while the rest of the app uses the Asian-Indian bands (23 / 25). A woman with BMI 24 is "Overweight" in the BMI tool but gets the normal-weight gain of 11.5–16 kg. Rows 5.27, 7.10.
 9. **Water target and heart disease.** Adults get 8–12 glasses a day (2–3 L; `family.ts:482`), pregnant women 2 more, up to 14 (`:483`), and summer tips add 2 more glasses (`src/lib/regions.ts:239`). There is no change for "Heart condition" or kidney disease, where fluid may be restricted. Also the post-workout tip "add a pinch of salt and lemon to one glass of water" (`regions.ts:251`) is shown to people with high BP. Rows 1.1, 1.4, 4.57, 4.60.
 10. **Thyroid tablet timing.** "Keep tea, coffee, calcium and iron 4 hours away from it" (`family.ts:973`) puts tea and coffee in the same 4-hour gap as calcium and iron. Row 3.5.
-11. **Alcohol wording.** The title is "Above safe alcohol limits" (more than 7 drinks a week for women, 14 for men), and the same card says "there is no fully safe level" (`risks.ts:196-197`). Row 4.40.
-12. **Daylight message does not match its trigger.** The card says "Under 15 minutes of daylight on most days" but fires on an average under 10 minutes (`risks.ts:193-194`). Row 4.39.
+11. **Alcohol wording.** The title is "Above safe alcohol limits" (more than 7 drinks a week for women, 14 for men), and the same card says "there is no fully safe level" (`risks.ts:196-197`). Row 4.40. **Reworded 2027-01-01:** the title is now "More alcohol than advised"; please confirm.
+12. **Daylight message does not match its trigger.** The card says "Under 15 minutes of daylight on most days" but fires on an average under 10 minutes (`risks.ts:193-194`). Row 4.39. **Reworded 2027-01-01:** the card now says "About {n} minutes of daylight a day on average." Please confirm the 10-minute trigger.
 13. **Children 4–12 share one nutrient row, and teen iron values.** `diary.ts:127` uses one set of needs for ages 4–12 (iron 13 mg, calcium 600 mg…). ICMR-NIN 2020 has separate 4–6, 7–9 and 10–12 year bands. For teens (`diary.ts:128`) iron is 32 mg for boys and 28 mg for girls; please check these are the intended way round. Rows 10.2, 10.3.
 14. **Vaccine schedule details.** Only the first Vitamin A dose is listed (`src/lib/vaccines.ts:222`), not the later doses to age 5. Japanese Encephalitis (given in endemic districts) is not listed. The Hepatitis B and OPV birth doses count as "overdue" only 14 days after birth (`vaccines.ts:249`). HPV is listed as a 2-dose IAP vaccine for girls only (`vaccines.ts:231-232`). Rows 6.1–6.36.
 15. **Blood donation rules.** Pregnancy deferral is "Not during pregnancy or for 6 months after delivery" (`src/lib/donate.ts:135`). Age is 18–65 with no rule for first-time donors over 60 (`donate.ts:132-133`). Haemoglobin is not checked in the app. Please confirm against current NBTC guidelines. Rows 9.1–9.6.
@@ -443,8 +443,8 @@ Ten English articles in `content/blog/` (Hindi and Bengali translations in `cont
 
 | # | Title (exact) | File | relatedTool | Approve / Change / Remove | Corrections |
 |---|---|---|---|---|---|
-| 11.1 | "Blood donation basics: who can donate and what to expect" (age 18 to 65, 45 kg or more, about 3 months men / 4 months women) | content/blog/blood-donation-basics.md | none set | | |
-| 11.2 | "Childhood vaccines in India: why the schedule matters" | content/blog/childhood-vaccines-india.md | none set | | |
+| 11.1 | "Blood donation basics: who can donate and what to expect" (age 18 to 65, 45 kg or more, about 3 months men / 4 months women) | content/blog/blood-donation-basics.md | none; links to the donation board (/donate) | | |
+| 11.2 | "Childhood vaccines in India: why the schedule matters" | content/blog/childhood-vaccines-india.md | none; links to vaccine dates (/health#vaccines) | | |
 | 11.3 | "Lower your diabetes risk with everyday Indian food swaps" | content/blog/diabetes-prevention-indian-diet.md | waist-to-hip-ratio-calculator | | |
 | 11.4 | "Calories in 10 popular Indian breakfasts" | content/blog/healthy-indian-breakfasts.md | calorie-calculator | | |
 | 11.5 | "Why Indians need a lower BMI cut-off" | content/blog/indian-bmi-cut-off.md | bmi-calculator | | |

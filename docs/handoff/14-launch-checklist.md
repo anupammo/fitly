@@ -91,7 +91,7 @@
 |---|---|---|---|
 | ✅ | Share cards (4:5 post and 9:16 story), link previews per page, UTM tags on every shared link | Dev | Should |
 | ◐ | Launch page copy and a 30-second demo video (Hindi and Bengali voice-over): copy and script ready in `21-launch-copy.md`; recording still to do | Mkt | Should |
-| ☐ | 20–50 beta families for two weeks; collect bugs and quotes; fix blockers | Prod | Blocker |
+| ☐ | 20–50 beta families for two weeks; collect bugs and quotes; fix blockers. **Kit ready:** `26-beta-kit.md` (invites, plan, exit questions, pass marks) | Prod | Blocker |
 | ☐ | WhatsApp community or channel for early users (the feedback form is already in Help) | Mkt | Nice |
 | ◐ | Blog: 10 posts on Indian food and family health, each in English, Hindi and Bengali. All stay out of search until a doctor reviews them | Mkt | Nice |
 | ◐ | Press and partner list (schools, housing societies, clinics, gyms): `22-partners.md`; contacts to fill in | Mkt | Nice |

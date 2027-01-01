@@ -4,6 +4,10 @@ description: "General eligibility rules for blood donation in India, what happen
 date: "2026-12-28"
 author: "Fitly Editorial Team"
 reviewedBy: ""
+relatedPage:
+  href: "/donate"
+  name: "Blood donation board"
+  short: "Offer to donate, or find donors of a blood group in your city."
 tags: ["Blood donation", "Community health"]
 ---
 

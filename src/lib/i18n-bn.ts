@@ -3238,4 +3238,11 @@ export const BN: Record<string, string> = {
   "Open Fitly": "Fitly খুলুন",
   "{name} (you)": "{name} (আপনি)",
   "{a} of {b} done today": "আজ {b}-এর মধ্যে {a}টি হয়েছে",
+  "About {n} minutes of daylight a day on average.": "গড়ে দিনে প্রায় {n} মিনিট দিনের আলো।",
+  "More alcohol than advised": "পরামর্শের চেয়ে বেশি মদ",
+  "In Fitly:": "Fitly-তে:",
+  "Vaccine dates for your child": "আপনার শিশুর টিকার তারিখ",
+  "Add the birth date and Fitly lists every dose, marks what is due and reminds you.": "জন্মতারিখ দিন, Fitly প্রতিটি ডোজের তালিকা করে, কোনটি বাকি দেখায় আর মনে করিয়ে দেয়।",
+  "Blood donation board": "রক্তদান বোর্ড",
+  "Offer to donate, or find donors of a blood group in your city.": "রক্ত দিতে চান জানান, বা আপনার শহরে কোনও ব্লাড গ্রুপের দাতা খুঁজুন।",
 };
