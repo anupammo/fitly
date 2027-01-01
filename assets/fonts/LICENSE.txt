@@ -1,0 +1,3 @@
+Inter (https://github.com/rsms/inter) by Rasmus Andersson, from Google Fonts.
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Used to draw Fitly's link-preview and share images.

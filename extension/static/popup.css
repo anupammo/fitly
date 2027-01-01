@@ -1,0 +1,45 @@
+:root { --green: #067a52; --bright: #0f9d6b; --ink: #12261d; --muted: #5b6b63; --line: #e3ebe7; --bg: #f6faf8; color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; width: 360px; min-height: 200px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Bengali", sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 17px; margin: 0; flex: 0 0 auto; }
+#status { flex: 1; font-size: 12px; color: var(--muted); text-align: right; }
+#status[data-tone="warn"] { color: #b45309; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; }
+.icon { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 32px; height: 32px; font-size: 16px; color: var(--ink); }
+main { padding: 10px 12px; max-height: 470px; overflow-y: auto; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+.chip { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 12px; }
+.chip[aria-pressed="true"] { background: var(--green); color: #fff; border-color: var(--green); }
+.progress { margin: 8px 0 10px; }
+.progress b { display: block; margin-bottom: 6px; }
+.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #4ade80, var(--bright)); border-radius: inherit; }
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tasks li { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.tasks li.done { background: #ecfdf3; border-color: #bbf7d0; }
+.ico { font-size: 20px; width: 26px; text-align: center; }
+.txt { flex: 1; min-width: 0; }
+.txt b { display: block; font-size: 13.5px; }
+.txt small { display: block; color: var(--muted); font-size: 12px; }
+.tick { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #b7c7bf; background: #fff; color: #fff; font-weight: 700; }
+.tick[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+.count { display: flex; align-items: center; gap: 6px; }
+.count button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 16px; color: var(--ink); }
+.count span { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+button:disabled { opacity: 0.5; cursor: default; }
+.msg { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center; margin: 8px 0; }
+.msg h2 { font-size: 16px; margin: 0 0 6px; }
+.msg p { margin: 0 0 12px; color: var(--muted); }
+.primary { background: var(--green); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+.remind { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.remind input { width: 18px; height: 18px; accent-color: var(--green); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); background: #fff; }
+footer select { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: #fff; color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e7f2ec; --muted: #a3b5ac; --line: #2b3a33; --bg: #111a16; }
+  header, footer, .msg, .tasks li, .chip, .icon, .count button, footer select, .tick { background: #18241f; }
+  .tasks li.done { background: #12362a; border-color: #1f5c45; }
+  .tick[aria-pressed="true"] { background: var(--green); }
+}
