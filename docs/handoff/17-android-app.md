@@ -80,6 +80,11 @@ site opened later in a normal Chrome tab does not show Sync now.
   enables ManageDataLauncherActivity by name on every launch; v1.1.0 shipped with it renamed by R8
   and crashed on start ("Component class j2.e does not exist"). Found on an emulator; v1.1.1 fixes it.
 
+* **v1.2.0 (1 Jan 2027, versionCode 4) opens fitly.anupammondal.in** instead of fitly-virid-phi.vercel.app.
+  The phone keeps app data per web address, so after updating, people sign in with Google again and
+  their family comes back from the cloud copy. Anything kept only on the phone, never synced, stays with
+  the old address and does not move over.
+
 * The permission dialog and the settings screen survive a rotation or process death: a `waiting`
   flag in the saved state stops the flow starting twice, and the result is delivered as usual.
 * The Health Connect "why" screen (RationaleActivity) opens the privacy page in a Custom Tab of a
@@ -91,7 +96,7 @@ site opened later in a normal Chrome tab does not show Sync now.
 | Item | Value |
 |---|---|
 | Package | `app.fitly.android` |
-| Site | `fitlyHost` in `android/gradle.properties` (now `fitly-virid-phi.vercel.app`) |
+| Site | `fitlyHost` in `android/gradle.properties` (now `fitly.anupammondal.in`, from v1.2.0) |
 | SDK | minSdk 26 (Android 8), target/compile 36 |
 | Libraries | androidbrowserhelper 2.8.0, health connect-client 1.1.0, AGP 8.13.2, Kotlin 2.3.21, Gradle 8.14.3 |
 | Permissions | INTERNET, POST_NOTIFICATIONS, `health.READ_STEPS` only |

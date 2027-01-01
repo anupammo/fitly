@@ -6,7 +6,7 @@ export const pushEnabled = () => Boolean(process.env.VAPID_PRIVATE_KEY && proces
 
 export function getWebPush() {
   if (!ready) {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "https://fitly-virid-phi.vercel.app", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "https://fitly.anupammondal.in", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
     ready = true;
   }
   return webpush;

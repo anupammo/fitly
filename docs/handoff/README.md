@@ -4,7 +4,7 @@
 
 This pack explains how Fitly works and how to reuse its design and systems for other apps.
 
-Fitly is a health and fitness PWA for Indian families. It is live at https://fitly-virid-phi.vercel.app. Its parts were built so the same patterns work in other fields: education, personal finance, astrology, cars and bikes, travel, and more.
+Fitly is a health and fitness PWA for Indian families. It is live at https://fitly.anupammondal.in (the old https://fitly-virid-phi.vercel.app still works). Its parts were built so the same patterns work in other fields: education, personal finance, astrology, cars and bikes, travel, and more.
 
 Each file stands on its own, so you can share one without the others.
 

@@ -81,7 +81,7 @@ const SECTIONS: Section[] = [
     for: ["android-other"],
     body: (
       <p>
-        Many of these browsers can&apos;t install apps properly. Open <b>fitly-virid-phi.vercel.app</b> in <b>Chrome</b> and follow the
+        Many of these browsers can&apos;t install apps properly. Open <b>fitly.anupammondal.in</b> in <b>Chrome</b> and follow the
         Chrome steps.
       </p>
     ),
