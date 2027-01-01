@@ -7,8 +7,8 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
 - **Sign-in:** it uses the browser's own Fitly sign-in (the website's session cookie). There is no separate login, password or token. If you are signed out of Fitly in that browser, it asks you to sign in on the website.
 - **Sync:** it reads and writes the same cloud copy as the phones (`/api/sync`). Each change carries the app's change stamps, so the server's merge keeps the newest tick from any device. A change made offline is kept and sent first next time.
 - **Shared code:** the checklist, targets (including the interim baby and pregnancy rules), merge stamps and Hindi/Bengali text are bundled from `src/lib`, so it always matches the app.
-- **Badge:** refreshed every 30 minutes, at browser start, and after every change.
-- **Reminders (optional):** "Reminders on this computer" in the popup, off by default. It shows the family's reminder list as desktop notifications, with the same texts as the app, checked once a minute from the saved copy. Clicking one opens that Fitly page. Tell people to switch off web reminders for this browser on the website if they turn it on, or they get both.
+- **Badge:** refreshed every 30 minutes (every 5 with reminders on), at browser start, and after every change.
+- **Reminders (optional):** "Reminders on this computer" in the popup, off by default. It shows the family's reminder list as desktop notifications, with the same texts as the app, checked once a minute from the saved copy. While it is on, that copy is fetched again every 5 minutes, so a reminder added on the website or a phone can be up to about 6 minutes late if it is due almost at once. Clicking one opens that Fitly page. Tell people to switch off web reminders for this browser on the website if they turn it on, or they get both.
 - **Server change:** writes from extension origins (`chrome-extension://`, `moz-extension://`) are now accepted on `/api/sync` only (`src/proxy.ts`). Every other write still refuses them, and websites stay blocked.
 - **Addresses:** fitly.anupammondal.in and fitly-virid-phi.vercel.app. If the domain changes, update `SITES` in `extension/src/api.ts` and `extension/build.mjs`, bump `VERSION`, rebuild and upload again.
 
@@ -21,6 +21,7 @@ The Fitly extension puts the family's daily checklist in the browser toolbar. Yo
 | Permissions | `storage` (offline copy, chosen person, language), `alarms` (badge refresh and the reminder check), `notifications` (optional reminders), the two Fitly addresses |
 
 **Tested here:**
+- `extension/e2e.mjs`: the packaged extension against this website code, with a made-up family (sign-in and database replaced). Ticks both ways, water +, reminders, Hindi. Setup is at the top of the file.
 - Chromium with the real extension loaded and Fitly's answers faked: signed out, signed in, tick and untick, water +, offline tick sent later, badge, Hindi, switching person.
 - Firefox package: Mozilla's `web-ext lint` gives 0 errors and 0 warnings.
 - Accessibility: the axe check (WCAG 2.1 A/AA plus best practice) finds no problems on the sign-in and checklist screens, in light and dark mode. Every control can be reached with the keyboard; buttons name their task for screen readers.
